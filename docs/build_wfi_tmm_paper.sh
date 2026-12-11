@@ -3,8 +3,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUTPUT="$ROOT/docs/WFI_TMM_PRODUCTION_MODEL.pdf"
-TEMP_OUTPUT="$(mktemp --tmpdir="$ROOT/docs" --suffix=.pdf ".WFI_TMM_PRODUCTION_MODEL.XXXXXX")"
-trap 'rm -f -- "$TEMP_OUTPUT"' EXIT
+TEMP_DIR="$(mktemp -d "$ROOT/docs/.WFI_TMM_PRODUCTION_MODEL.XXXXXX")"
+TEMP_OUTPUT="$TEMP_DIR/WFI_TMM_PRODUCTION_MODEL.pdf"
+trap 'rm -rf -- "$TEMP_DIR"' EXIT
 
 pandoc "$ROOT/docs/WFI_TMM_PRODUCTION_MODEL.md" \
     --from=markdown-implicit_figures \
@@ -18,4 +19,5 @@ pandoc "$ROOT/docs/WFI_TMM_PRODUCTION_MODEL.md" \
     --variable=linkcolor:blue
 
 mv -f -- "$TEMP_OUTPUT" "$OUTPUT"
+rm -rf -- "$TEMP_DIR"
 trap - EXIT

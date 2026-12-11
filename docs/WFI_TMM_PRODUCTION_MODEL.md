@@ -35,8 +35,7 @@ and reddest filters. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding
 mid-season decontaminations across 70.5-day seasons requires rates near 4 nm/day,
 unless extended dryouts deplete the local volatile reservoir. Correcting ice in
 microlensing light curves is further complicated by time-varying composite
-spectral energy distributions from blended magnified and unmagnified stars
-[Placeholder: summary of microlensing event ice-correction findings to be added].
+spectral energy distributions from blended magnified and unmagnified stars.
 Slitless-prism spectroscopy can independently test the reconstruction.
 
 ## 1. Introduction
@@ -1152,7 +1151,7 @@ anchors: in F062 the RCS-only model underpredicts the brightening peak, and in
 F213 it overpredicts the dimming slope, whereas the joint fit's spectral
 modulation brings both filters into close agreement with the observations.
 
-![Figure 6. Amber CAR201 data and fitted ice-induced magnitude response relative to a zero-ice stack for WFI02.](./figures/wfi02_full_car201_model_data.png)
+![Figure 6. CAR201 data and fitted ice-induced magnitude response relative to a zero-ice stack for WFI02.](./figures/wfi02_full_car201_model_data.png)
 
 **Figure 6. CAR201 ice-induced magnitude response relative to zero ice for
 WFI02.** The panels summarize 33,645 valid measurements from 604 stars in eight
@@ -1333,14 +1332,6 @@ wavelength-dependent ice transmission must be applied separately to the
 unmagnified and magnified spectral components, or incorporated directly into
 the microlensing forward model.
 
-#### Application to a Microlensing Event (In Preparation)
-
-*[Placeholder (Amber Malpas): Forward-modeling and correction of the
-reconstructed WFI thin-film ice response on a microlensing event, quantifying
-the impact of time-varying source-plus-blend SEDs in F146, F087, and F213 and
-the recovery of microlensing parameters with and without ice modeling. Text,
-metrics, and supporting figures to be added here.]*
-
 ### 7.2 Mid-Season Decontamination Scheduling and Survey Yields
 
 The measured commissioning deposition rates also place tight constraints on
@@ -1406,8 +1397,7 @@ LED bands. The commissioning results have five main implications:
    deplete the resident volatile reservoir. In microlensing light curves,
    blending of magnified source and unmagnified background or lens light creates
    a time-varying composite SED that requires component-level or joint ice
-   modeling rather than a static single-star correction. *[Placeholder: summary
-   of Amber Malpas's microlensing event ice-correction findings to be added.]*
+   modeling rather than a static single-star correction.
 5. **Limitations and independent validation.** Stellar predictions use
    posterior-median SEDs without propagating the full spectral-parameter
    covariance, and the remaining millimagnitude residuals are not calibrated
