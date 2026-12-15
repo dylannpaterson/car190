@@ -1,20 +1,37 @@
 ---
-title: WFI Ice-Deposition from RCS and Stellar Photometry
-author:
-  - Dylan Paterson
-  - Amber Malpas
+title: Water-Ice Deposition on the Roman Wide Field Instrument During Commissioning from RCS Flat Fields and Stellar Photometry
+author: 'Dylan\ Paterson$^{1}$ and Amber\ Malpas$^{1}$'
 header-includes:
   - \usepackage{titling}
-  - \pretitle{\begin{center}\Large\bfseries}
+  - \pretitle{\begin{center}\fontsize{13pt}{16.5pt}\selectfont\bfseries}
   - \posttitle{\end{center}}
+  - \preauthor{\begin{center}\large}
+  - \postauthor{\end{center}}
+  - \predate{}
+  - \postdate{}
+  - \date{}
   - \renewcommand{\[}{\begin{equation}}
   - \renewcommand{\]}{\end{equation}}
 ---
 
+\vspace{-1.4em}
 \begin{center}
-\small Department of Astronomy, The Ohio State University\\
-4055 McPherson Laboratory, 140 West 18th Avenue\\
-Columbus, OH 43210, USA
+{\small\textit{with}}\\[3pt]
+{\small Jay~Anderson$^{2}$, Thomas~Barclay$^{3}$, Andrea~Bellini$^{2}$, David~P.~Bennett$^{4}$, Aparna~Bhattacharya$^{4}$, Luke~Bouma$^{5}$, Alison~Crisp$^{1}$, Alison~Duck$^{6}$, Ashley~Elliott$^{3}$, B.~Scott~Gaudi$^{1}$, Ryusei~Hamada$^{7}$, Casey~Lam$^{5}$, Jessica~R.~Lu$^{8}$, Peter~McGill$^{9}$, Matthew~Penny$^{10}$, Jennifer~Sobeck$^{5}$, Sean~K.~Terry$^{4}$, and Himanshu~Verma$^{10}$}
+\end{center}
+
+\begin{center}
+\footnotesize
+$^{1}$Department of Astronomy, The Ohio State University, 4055 McPherson Laboratory, 140 West 18th Avenue, Columbus, OH 43210, USA\\
+$^{2}$Space Telescope Science Institute, Baltimore, MD 21218, USA\\
+$^{3}$NASA Goddard Space Flight Center, Greenbelt, MD 20771, USA\\
+$^{4}$Department of Astronomy, University of Maryland, College Park, MD 20742, USA\\
+$^{5}$IPAC, California Institute of Technology, Pasadena, CA 91125, USA\\
+$^{6}$Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 91109, USA\\
+$^{7}$Department of Earth and Space Science, Osaka University, Toyonaka, Osaka 560-0043, Japan\\
+$^{8}$Department of Astronomy, University of California, Berkeley, CA 94720, USA\\
+$^{9}$Lawrence Livermore National Laboratory, Livermore, CA 94550, USA\\
+$^{10}$Department of Physics and Astronomy, Louisiana State University, Baton Rouge, LA 70803, USA
 \end{center}
 
 **Abstract.** Water ice deposited on the Nancy Grace Roman Space Telescope's
@@ -52,8 +69,9 @@ broad spectral coverage.
 The Relative Calibration System (RCS) repeatedly illuminates the 18 WFI detectors in
 six narrow LED bands, providing a high-cadence flat-field record of the evolving
 optical stack and its sensitivity to ice across four modeled intervals from
-September through December 2026. The intervals are separated by Decon2, Decon3,
-and the first RCS observation after the extended Decon4 dryout. The RCS
+September through December 2026, separated by the second and third spacecraft
+decontaminations and the first RCS observation after the extended fourth
+decontamination dryout. The RCS
 observations analyzed here come from Commissioning Activity Requests (CARs) 190
 and 216. CAR201 stellar photometry measures field stars through eight broad WFI
 filters, providing complementary wavelength information between and beyond the
@@ -100,12 +118,12 @@ The analysis combines three observational data sets: two RCS flat-field programs
 Figure 1 compares the six LED spectra with the broad-filter effective areas,
 showing their complementary wavelength coverage.
 
-We use the calibrated Level-2 RCS flats as archived at MAST and use MAST
-exposure records for observation times and program metadata. The calibration
-metadata retrieved on 2026 December 15 identify the CAR190 products as RomanCal
-1.2.0 with CRDS context `roman_0104.pmap`. CAR216 products span RomanCal 1.0.2
-and 1.0.3, with CRDS contexts `roman_0072.pmap`, `roman_0075.pmap`,
-`roman_0076.pmap`, and `roman_0077.pmap`. We do not recalibrate these products.
+We use the calibrated Level-2 RCS flats and exposure metadata (observation times
+and program identifiers) as archived at MAST, without recalibration. Calibration
+metadata retrieved on 15 December 2026 identify the CAR190 products as RomanCal
+1.2.0 with CRDS context `roman_0104.pmap`, while CAR216 products span RomanCal
+1.0.2 and 1.0.3 with CRDS contexts `roman_0072.pmap`, `roman_0075.pmap`,
+`roman_0076.pmap`, and `roman_0077.pmap`.
 From the higher-cadence CAR216 sequence, we retain complete six-LED cycles at
 nominal four-hour cadence where available, preserving gaps in the observing
 sequence.
@@ -204,21 +222,23 @@ correction is zero at $T_{\mathrm{ref}}$ and is applied equally to all six LEDs 
 tile. ACM steps are constant log-count offsets beginning at identified event
 times. Some offsets are shared across all LEDs; others are LED-specific.
 
-After photodiode and side-swap corrections, we estimate a residual
-program-dependent throughput offset separately for each tile. At each suitably
-sampled transition between Programs 1039 and 1063, local linear trends in the
-temperature-adjusted log counts from the three measurements immediately before
-and after the transition are extrapolated to the transition time. We exclude
-windows when the observations adjacent to the transition are more than one day
-apart, any interval in the six-measurement window exceeds 1.5 days, the
+Because the archived CAR190 (Program 1039) and CAR216 (Program 1063) flats use
+different RomanCal and CRDS calibration versions (Section 2), we estimate a
+residual program-dependent throughput offset separately for each tile after
+photodiode and side-swap corrections and before fitting ACM steps. At each
+suitably sampled transition between Programs 1039 and 1063, local linear trends
+in the temperature-adjusted log counts from the three measurements immediately
+before and after the transition are extrapolated to the transition time. We
+exclude windows when the observations adjacent to the transition are more than
+one day apart, any interval in the six-measurement window exceeds 1.5 days, the
 temperature range exceeds 1 K, or an identified count-step event occurs.
-Estimates supported by at least four LEDs are
-combined within each transition, then across transitions in both directions
-using robust medians. We apply the resulting single grey offset to all six
-Program 1063 series, relative to Program 1039, only when at least three
-transitions support a common offset exceeding both 0.001 in log counts and
-three times the robust scatter (1.4826 times the median absolute deviation);
-otherwise the offset is set to zero.
+Estimates supported by at least four LEDs are combined within each transition,
+then across transitions in both directions using robust medians. We apply the
+resulting single grey offset to all six Program 1063 series, relative to
+Program 1039, only when at least three transitions support a common offset
+consistent in sign across both transition directions and exceeding both 0.001 in
+log counts and three times the robust scatter (1.4826 times the median absolute
+deviation); otherwise the offset is set to zero.
 
 For each tile, LED, and observation group, let $N$ be the valid-pair count and
 define the raw sufficient statistics $S=\sum_{i=1}^{N}x_i^{\mathrm{raw}}$ and
@@ -552,14 +572,12 @@ where $t_s$ and $d_{0,k,s}$ are that segment's start time and fitted starting
 ice thickness. The integral is evaluated interval by interval with 8-point
 Gauss-Legendre quadrature.
 
-Decon2 and Decon3 (Section 2) each initiate a new thickness-history segment.
-We also begin a segment at the first RCS observation after the Decon4 dryout.
-Each segment has its own fitted starting thickness; the model does not assume
-that a decontamination removes all ice.
-
-The third decontamination was brief, so the model does not assume that all ice
-was removed. A nonzero post-event ice thickness can represent residual ice that
-remained on the detector or ice deposited again soon after the event.
+Decon2, Decon3, and the first RCS observation after the Decon4 dryout
+(Section 2) each initiate a new thickness-history segment with its own fitted
+starting thickness. The model does not assume that any decontamination removes
+all ice—particularly for the brief third decontamination; a nonzero post-event
+thickness can represent residual ice remaining on the detector or ice deposited
+soon after the event.
 
 ### 3.3 RCS Sufficient Statistics and Likelihood
 
