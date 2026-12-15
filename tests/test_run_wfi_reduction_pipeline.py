@@ -78,6 +78,27 @@ class ReductionPipelineSourceModeTests(unittest.TestCase):
                 reducer._read_mast_token(Path(temporary) / "missing-token.txt")
             )
 
+    def test_roman_telem_resolves_from_active_conda_environment(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            conda_prefix = root / "conda"
+            binary = conda_prefix / "bin" / "roman-telem"
+            binary.parent.mkdir(parents=True)
+            binary.write_text("#!/bin/sh\n")
+            binary.chmod(0o755)
+
+            with (
+                patch.object(reducer.sys, "executable", str(root / "other" / "python")),
+                patch.object(reducer.sys, "prefix", str(root / "venv")),
+                patch.object(reducer.sys, "exec_prefix", str(root / "base")),
+                patch.dict(reducer.os.environ, {"CONDA_PREFIX": str(conda_prefix)}),
+                patch.object(reducer.shutil, "which", return_value=None),
+            ):
+                self.assertEqual(
+                    reducer.resolve_roman_telem_binary(),
+                    str(binary),
+                )
+
     def test_ice_monitor_telemetry_passes_mast_token_only_in_environment(self):
         secret = "test-mast-token-not-for-logs"
         telemetry = {"source": "roman-telem-ice-monitor", "values": {}}
@@ -104,6 +125,11 @@ class ReductionPipelineSourceModeTests(unittest.TestCase):
                     reducer,
                     "load_ice_monitor_photodiode_exposure_summary",
                     return_value=telemetry,
+                ),
+                patch.object(
+                    reducer,
+                    "resolve_roman_telem_binary",
+                    return_value="/env/bin/roman-telem",
                 ),
                 patch.object(reducer, "status", side_effect=status_messages.append),
             ):

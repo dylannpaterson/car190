@@ -1342,6 +1342,36 @@ def apply_first_non_warmup_references(telemetry):
     return telemetry
 
 
+def resolve_roman_telem_binary():
+    """Find the telemetry CLI in the active Python/Conda environment or PATH."""
+    candidate_directories = [
+        Path(sys.executable).parent,
+        Path(sys.prefix) / "bin",
+        Path(sys.exec_prefix) / "bin",
+    ]
+    for variable in ("CONDA_PREFIX", "VIRTUAL_ENV"):
+        prefix = os.environ.get(variable)
+        if prefix:
+            candidate_directories.append(Path(prefix) / "bin")
+
+    seen = set()
+    for directory in candidate_directories:
+        candidate = directory / DEFAULT_ROMAN_TELEM_BINARY
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+
+    binary = shutil.which(DEFAULT_ROMAN_TELEM_BINARY)
+    if binary is not None:
+        return binary
+    raise FileNotFoundError(
+        "Cannot locate roman-telem in the active Python/Conda environment or "
+        "PATH; activate the environment that provides roman-mast-tools."
+    )
+
+
 def run_ice_monitor_telemetry(index_rows, token_path, channel, program, output_path):
     """Run ``roman-telem`` and return its validated dark-subtracted summary."""
     if channel not in PHOTODIODE_MNEMONICS:
@@ -1363,8 +1393,7 @@ def run_ice_monitor_telemetry(index_rows, token_path, channel, program, output_p
     query_end = max(end for _, end in windows)
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    binary = Path(sys.executable).with_name(DEFAULT_ROMAN_TELEM_BINARY)
-    binary = str(binary if binary.exists() else DEFAULT_ROMAN_TELEM_BINARY)
+    binary = resolve_roman_telem_binary()
     command = [
         binary,
         "--ice-monitor",
