@@ -22,3 +22,12 @@ events:
     h5_prior:
       center: base_h5
       log_sigma: 0.1
+
+  - name: dry_out
+    day: 77.67609260416666
+    thickness_prior:
+      median_nm: 10
+      log_sigma: 1.5
+    h5_prior:
+      center: configured_median
+      log_sigma: 1.5

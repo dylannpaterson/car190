@@ -11,9 +11,19 @@ def test_repository_reset_config_preserves_validated_boundary_and_priors():
     assert [event["name"] for event in config["events"]] == [
         "second_decon",
         "third_decon",
+        "dry_out",
     ]
     assert config["events"][0]["day"] == pytest.approx(12.907397928240743)
     assert config["events"][1]["day"] == pytest.approx(38.79784510416666)
+    assert config["events"][2]["day"] == pytest.approx(77.67609260416666)
+    assert config["events"][2]["thickness_prior"] == {
+        "median_nm": 10.0,
+        "log_sigma": 1.5,
+    }
+    assert config["events"][2]["h5_prior"] == {
+        "center": "configured_median",
+        "log_sigma": 1.5,
+    }
     assert config["events"][1]["relative_response_warmup"] == {
         "start_nm": 40.0,
         "log_sigma": 0.1,
@@ -59,12 +69,12 @@ def test_configured_reset_events_keep_the_explicit_decon_days():
 
     np.testing.assert_allclose(
         [event["day"] for event in events],
-        [12.907397928240743, 38.79784510416666],
+        [12.907397928240743, 38.79784510416666, 77.67609260416666],
     )
     events_for_different_statistics = resolve_reset_events(config, 40.0)
     np.testing.assert_allclose(
         [event["day"] for event in events_for_different_statistics],
-        [12.907397928240743, 38.79784510416666],
+        [12.907397928240743, 38.79784510416666, 77.67609260416666],
     )
 
 

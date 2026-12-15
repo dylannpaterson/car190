@@ -183,31 +183,40 @@ CAR190 S3 prefix, refreshes one unified all-detector MAST index for Programs
 uses the first non-warm-up dark-subtracted signal per LED as the shared
 reference, fetches the sporadic `WFI_MCE_ADC_WTSM00` MPA/CPR-strap
 temperature telemetry, uses the MAST supplement by default, and writes each
-run below a UTC `YYYYMMDD` directory.
+run below a UTC `YYYYMMDD` directory. For an S3-free fresh rerun of one
+detector, pass `--mast-only --detector WFI##`; this forces raw-statistics
+rebuilding and refits corrections without using S3 or prior correction tables.
 Image products are streamed into memory only; the pipeline does not create an
 S3 image cache.
 
 The Nexus deployment needs `run_wfi_reduction_pipeline.py`,
-`fit_wfi_side_swap.py`, `wfi_side_swap.py`, and the repository-root
-`mast_api_token.txt`; install the base packages in
+`fit_wfi_side_swap.py`, and `wfi_side_swap.py`; install the base packages in
 `requirements-wfi01-ice.txt` and the local `roman-mast-tools` checkout
-separately. The standalone script does not import the other reduction modules
-or require local ASDF products, index files, telemetry CSVs, or correction
-CSVs.
+separately. Public MAST access is anonymous; an optional `mast_api_token.txt`
+can be used for authenticated access, but a rejected token falls back to
+anonymous access. The standalone script does not require local ASDF products,
+index files, or telemetry CSVs.
 
 ```bash
 ./run_wfi_reduction_pipeline.py --detector WFI01
 ```
 
-Omit `--detector WFI01` to reduce every WFI detector, or replace it with one
-detector identifier such as `WFI02`. The source, default output root, MAST token
-path, MAST supplement, PD2 telemetry channel, and unified program set are fixed
-production defaults. The tile edge length defaults to 512 pixels and can be
-overridden with `--tile-size`; for example, `--tile-size 256` emits
-256x256-pixel tiles. Only the newest available `raw_statistics/`
-file is reused by file-set name; existing scaled `statistics/` files are never
-used as inputs. Newly discovered products are streamed and reduced, and changed
-or removed source products trigger a safe full rebuild. At most the
+For a MAST-only fresh reduction of one detector:
+
+```bash
+./run_wfi_reduction_pipeline.py --mast-only --detector WFI17 --tile-size 256
+```
+
+Omit `--detector WFI01` to reduce every WFI detector in the standard mode, or
+replace it with one detector identifier such as `WFI02`. The default source,
+output root, MAST token path, PD2 telemetry channel, and unified program set
+are fixed production defaults. The tile edge length defaults to 512 pixels and
+can be overridden with `--tile-size`; for example, `--tile-size 256` emits
+256x256-pixel tiles. In standard incremental mode, only the newest available
+`raw_statistics/` file is reused by file-set name; existing scaled
+`statistics/` files are never used as inputs. Newly discovered products are
+streamed and reduced, and changed or removed source products trigger a safe full
+rebuild. At most the
 baseline/current image pair for the active LED is held in memory. The default
 statistics output is the `512x512` tile grid, which is 64 tiles per detector.
 A `256x256` override produces 256 tiles per 4096x4096 detector and is for

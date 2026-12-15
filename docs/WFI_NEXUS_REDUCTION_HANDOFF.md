@@ -1,10 +1,10 @@
 # WFI Nexus Reduction Handoff
 
-The calibrated-data reducer runs on Nexus only. Keep its runtime, MAST access,
-S3 reads, and telemetry queries on Nexus; the local model-pipeline refactor
-starts from the corrected-statistics directory transferred from the dated
-Nexus run. This document records the operator command and artifact contract; it
-does not replace or change the Nexus implementation.
+The calibrated-data reducer runs on Nexus. Its standard mode uses S3 with a MAST
+supplement; an explicit single-detector mode can instead fetch all calibrated
+images from MAST without accessing S3. Keep reduction runtime, MAST access, and
+telemetry queries on Nexus; the local model-pipeline refactor starts from the
+corrected-statistics directory transferred from the dated Nexus run.
 
 ## Run on Nexus
 
@@ -28,12 +28,38 @@ only when the desired dated data root is elsewhere. A single-detector example is
   --run-root /path/to/wfi_data/20261113
 ```
 
-The Nexus installation uses the local `mast_api_token.txt`, the Nexus MAST
-supplement, the CAR190 calibrated-product S3 prefix, explicit PD2
-photodiode-telemetry queries, and the `WFI_MCE_ADC_WTSM00` detector-temperature
-stream. Images are streamed into memory; there is no persistent S3 image cache.
-The side-swap, photodiode, ACM, and count-space temperature/decon corrections
-are applied during this reduction stage.
+To rebuild one detector using MAST only, pass `--mast-only` and an explicit
+detector. This mode does not list, download, or otherwise access the S3 bucket.
+It also rebuilds raw detector statistics and refits the side-swap and
+count-space corrections rather than reusing earlier statistics or correction
+tables:
+
+```bash
+./run_wfi_reduction_pipeline.py \
+  --mast-only \
+  --detector WFI17 \
+  --tile-size 256 \
+  --run-root /path/to/CAR190_reduction
+```
+
+Both modes use the MAST index, explicit PD2 photodiode-telemetry queries, and
+the `WFI_MCE_ADC_WTSM00` detector-temperature stream. Public MAST access works
+anonymously; an optional local `mast_api_token.txt` is used when valid, and a
+rejected token falls back to anonymous access. Images are streamed into memory;
+there is no persistent image cache.
+After photodiode and side-swap scaling, each detector's reduction estimates a
+grey log gain per tile for program 1063 relative to 1039 before fitting ACM.
+It compares local log-count trends (three samples per side, temperature
+adjusted when available) at program switches. At least four LEDs must contribute
+to a switch. Known step windows, long gaps and large temperature excursions
+are excluded. A tile needs at least three usable switches, both directions
+with consistent sign, and a median offset of at least 0.001 in log counts
+and three robust scatter widths. Otherwise the applied offset is zero.
+
+Check `program_switch_count` and `program_1063_log_correction` in the tile
+fit summary. `program_log_correction` in the exposure table is already part
+of `count_log_correction`. Version 2 correction caches predate this fit and
+must be regenerated. No detector-specific offset or extra CLI flag is needed.
 
 ## Handoff artifacts
 

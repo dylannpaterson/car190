@@ -15,6 +15,20 @@ cd /teams/romcom/data/dpaterson/CAR190
 python run_wfi_reduction_pipeline.py --tile-size 256 --workers 18
 ```
 
+For an S3-free fresh reduction of a single detector, explicitly select it:
+
+```bash
+python run_wfi_reduction_pipeline.py \
+  --mast-only \
+  --detector WFI17 \
+  --tile-size 256
+```
+
+This mode fetches calibrated images from MAST only, rebuilds raw detector
+statistics, and refits side-swap and count-space corrections. It cannot reuse
+earlier correction tables; MAST access and the MAST telemetry tools are still
+required. Public MAST access is anonymous; a token is optional.
+
 The reduction applies the photodiode, side-swap, temperature, ACM, and
 decontamination count-space corrections. Its dated run root contains the
 handoff statistics and provenance:
@@ -74,21 +88,22 @@ The model fit frontends read the shared configuration at
 `wfi_pipeline/reset_events.yaml` in the modeling checkout. Event `day` values
 are elapsed days from `2026-09-12T01:25:50.714 UTC`, not UTC day numbers, and
 must be strictly increasing. The first entry is `second_decon` because the
-model timeline starts after Decon1; the second entry is `third_decon`. To move
-the configured third reset, edit the existing `third_decon.day`; the root
-pipeline commands take the date from this YAML.
+model timeline starts after Decon1; the second is `third_decon`; the current
+third event is `dry_out` at day `77.67609260416666`. To move the configured
+third reset, edit the existing `third_decon.day`; the root pipeline commands
+take event dates from this YAML.
 
-Append one entry per additional decontamination, with a unique name and a
-measured elapsed day later than the previous event. For example:
+Append one entry per additional decontamination or dryout, with a unique name
+and an elapsed day later than the previous event. For example:
 
 ```yaml
-  - name: fourth_decon
-    day: 65.0  # illustrative only; replace with the measured elapsed day
+  - name: fifth_decon
+    day: 90.0  # illustrative only; replace with the measured elapsed day
     thickness_prior:
       median_nm: 10
       log_sigma: 1.5
     h5_prior:
-      center: base_h5
+      center: configured_median
       log_sigma: 1.5
     # Optional, cached-relative-response initialization only:
     # relative_response_warmup:

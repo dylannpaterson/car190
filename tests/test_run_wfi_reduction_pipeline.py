@@ -1,0 +1,158 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from astroquery.exceptions import LoginError
+import numpy as np
+from wfi_pipeline import run_wfi_reduction_pipeline as reducer
+
+
+class ProgramAlignmentTests(unittest.TestCase):
+    def series(self, gain):
+        repeat = np.arange(35)
+        days = repeat * 0.2 + 0.01 * np.sin(repeat)
+        alternate = (repeat // 7) % 2 == 1
+        acm = (repeat >= 14).astype(float)
+        return [
+            dict(
+                days=days,
+                repeat=repeat,
+                program=np.where(alternate, "1063", "1039"),
+                values=np.exp(0.01 * (led - 3) * days + gain * alternate + 0.023 * acm),
+                day26_step=acm,
+            )
+            for led in range(1, 7)
+        ]
+
+    def test_recovers_either_gain_sign_without_absorbing_acm(self):
+        for gain in (-0.004, 0.0, 0.009):
+            data = self.series(gain)
+            data[0]["values"][21:] *= 1.02  # one anomalous LED
+            correction, count = reducer.fit_program_alignment(data, None)
+            self.assertEqual(count, 3)
+            self.assertAlmostEqual(correction, -gain)
+
+    def test_one_transition_or_opposing_evidence_cannot_set_gain(self):
+        data = self.series(0.006)
+        for entry in data:
+            entry["values"][28:] *= np.exp(0.012)
+        self.assertEqual(reducer.fit_program_alignment(data, None), (0.0, 3))
+        for entry in data:
+            entry["days"][20:] += 10
+            entry["days"][21:] += 10
+            entry["days"][28:] += 10
+        self.assertEqual(reducer.fit_program_alignment(data, None), (0.0, 1))
+
+
+class ReductionPipelineSourceModeTests(unittest.TestCase):
+    def test_local_defaults_resolve_from_repository_root(self):
+        repository_root = Path(reducer.__file__).resolve().parents[1]
+        self.assertEqual(reducer.ROOT, repository_root)
+        self.assertEqual(reducer.DEFAULT_MAST_TOKEN, repository_root / "mast_api_token.txt")
+        self.assertEqual(
+            reducer.DEFAULT_TEMPERATURE_QUADRATIC_COEFFICIENTS,
+            repository_root / "temperature_quadratic_coefficients.csv",
+        )
+
+    def test_invalid_local_mast_token_falls_back_to_anonymous_session(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            token_path = Path(temporary) / "mast_api_token.txt"
+            token_path.write_text("invalid-token")
+            authenticated_session = Mock()
+            authenticated_session.login.side_effect = LoginError("invalid token")
+            anonymous_session = Mock()
+            with patch(
+                "astroquery.mast.MastMissions",
+                side_effect=[authenticated_session, anonymous_session],
+            ):
+                session = reducer.login_to_mast(token_path)
+
+        self.assertIs(session, anonymous_session)
+        authenticated_session.login.assert_called_once_with(token="invalid-token")
+
+    def test_missing_mast_token_is_optional(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            self.assertIsNone(
+                reducer._read_mast_token(Path(temporary) / "missing-token.txt")
+            )
+
+    def test_mast_only_requires_one_detector_and_disallows_correction_reuse(self):
+        with self.assertRaises(SystemExit):
+            reducer.parse_args(["--mast-only"])
+        with self.assertRaises(SystemExit):
+            reducer.parse_args(
+                [
+                    "--mast-only",
+                    "--detector",
+                    "WFI17",
+                    "--reuse-corrections-from",
+                    "20261202",
+                ]
+            )
+
+        args = reducer.parse_args(["--mast-only", "--detector", "WFI17"])
+        self.assertTrue(args.mast_only)
+        self.assertEqual(args.detector, "WFI17")
+
+    def test_mast_only_main_skips_s3_and_requests_a_fresh_raw_rebuild(self):
+        rows = [
+            {"detector": "WFI17", "program": program}
+            for program in reducer.UNIFIED_PROGRAMS
+        ]
+        telemetry = {
+            "source": "roman-telem-ice-monitor",
+            "channel": "pd2",
+            "mnemonic": "test",
+            "summary_path": "telemetry.csv",
+            "exposure_summary_path": "",
+            "values": {},
+            "reference_mode": "first_non_warmup_per_led",
+            "reference_values": {},
+        }
+
+        with tempfile.TemporaryDirectory() as temporary:
+            run_root = Path(temporary) / "reduction"
+            with (
+                patch.object(reducer, "list_s3_products") as list_s3,
+                patch.object(reducer, "refresh_index", return_value=rows) as refresh,
+                patch.object(reducer, "read_index_rows", return_value=rows),
+                patch.object(reducer, "prepare_temperature_telemetry", return_value=(None, None)),
+                patch.object(reducer, "read_optional_index", return_value={}),
+                patch.object(reducer.shutil, "copy2"),
+                patch.object(reducer, "run_ice_monitor_telemetry", return_value=telemetry),
+                patch.object(reducer, "merge_telemetry_summaries", return_value=telemetry),
+                patch.object(reducer, "login_to_mast", return_value=object()),
+                patch.object(reducer, "make_image_fetcher", return_value=object()),
+                patch.object(reducer, "run_detector") as run_detector,
+                patch.object(reducer, "configure_pipeline_log", return_value=Path("pipeline.log")),
+            ):
+                reducer.main(
+                    [
+                        "--mast-only",
+                        "--detector",
+                        "WFI17",
+                        "--tile-size",
+                        "256",
+                        "--run-root",
+                        str(run_root),
+                    ]
+                )
+
+            list_s3.assert_not_called()
+            refresh.assert_called_once()
+            self.assertEqual(refresh.call_args.kwargs["detectors"], ["WFI17"])
+            run_detector.assert_called_once()
+            self.assertEqual(run_detector.call_args.args[0], [])
+            self.assertTrue(run_detector.call_args.kwargs["force_raw_rebuild"])
+
+            run_dir = run_root / reducer.utc_run_date()
+            manifest = json.loads((run_dir / "pipeline_manifest.json").read_text())
+            self.assertEqual(manifest["source_mode"], "mast_only")
+            self.assertFalse(manifest["s3_listing_performed"])
+            self.assertTrue(manifest["mast_only"])
+
+
+if __name__ == "__main__":
+    unittest.main()
