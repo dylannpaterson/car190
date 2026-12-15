@@ -168,7 +168,7 @@ Program 1063 reduction; use the Nexus pipeline below for that reduction.
 
 The MAST token is read from `mast_api_token.txt` in the repository root.
 
-### 1a. Nexus S3 reduction and correction pipeline
+### 1a. Nexus MAST-only reduction and correction pipeline
 
 This reducer runs on Nexus only. See
 [`docs/WFI_NEXUS_REDUCTION_HANDOFF.md`](docs/WFI_NEXUS_REDUCTION_HANDOFF.md)
@@ -176,18 +176,17 @@ for its data handoff to the local model pipeline. The concise end-to-end
 operator sequence and model-output map are in
 [`docs/WFI_NEXUS_PIPELINE_USER_GUIDE.md`](docs/WFI_NEXUS_PIPELINE_USER_GUIDE.md).
 
-On the Nexus, use the one-step pipeline instead of copying products from a
-user-owned CAR190 directory. It lists calibrated ASDF products under the
-CAR190 S3 prefix, refreshes one unified all-detector MAST index for Programs
-1039 and 1063, explicitly fetches PD2 photodiode telemetry for each program,
-uses the first non-warm-up dark-subtracted signal per LED as the shared
-reference, fetches the sporadic `WFI_MCE_ADC_WTSM00` MPA/CPR-strap
-temperature telemetry, uses the MAST supplement by default, and writes each
-run below a UTC `YYYYMMDD` directory. For an S3-free fresh rerun of one
-detector, pass `--mast-only --detector WFI##`; this forces raw-statistics
-rebuilding and refits corrections without using S3 or prior correction tables.
-Image products are streamed into memory only; the pipeline does not create an
-S3 image cache.
+On Nexus, the default one-step pipeline uses MAST only for all 18 detectors and
+writes each run below a UTC `YYYYMMDD` directory. It refreshes one unified
+MAST index for Programs 1039 and 1063, explicitly fetches PD2 photodiode
+telemetry for each program, uses the first non-warm-up dark-subtracted signal
+per LED as the shared reference, and fetches the sporadic
+`WFI_MCE_ADC_WTSM00` MPA/CPR-strap temperature telemetry. The default forces
+raw-statistics rebuilding and refits corrections without accessing S3 or
+reusing correction tables. Image products are streamed into memory only.
+Pass `--detector WFI##` to select one detector. The legacy S3 plus MAST
+supplement route remains available only by passing
+`--s3-with-mast-supplement`.
 
 The Nexus deployment needs `run_wfi_reduction_pipeline.py`,
 `fit_wfi_side_swap.py`, and `wfi_side_swap.py`; install the base packages in
@@ -198,34 +197,32 @@ anonymous access. The standalone script does not require local ASDF products,
 index files, or telemetry CSVs.
 
 ```bash
-./run_wfi_reduction_pipeline.py --detector WFI01
+./run_wfi_reduction_pipeline.py --tile-size 256
 ```
 
-For a MAST-only fresh reduction of one detector:
+This default command reduces all 18 detectors. To run just one:
 
 ```bash
-./run_wfi_reduction_pipeline.py --mast-only --detector WFI17 --tile-size 256
+./run_wfi_reduction_pipeline.py --detector WFI17 --tile-size 256
 ```
 
-Omit `--detector WFI01` to reduce every WFI detector in the standard mode, or
-replace it with one detector identifier such as `WFI02`. The default source,
-output root, MAST token path, PD2 telemetry channel, and unified program set
-are fixed production defaults. The tile edge length defaults to 512 pixels and
-can be overridden with `--tile-size`; for example, `--tile-size 256` emits
-256x256-pixel tiles. In standard incremental mode, only the newest available
-`raw_statistics/` file is reused by file-set name; existing scaled
-`statistics/` files are never used as inputs. Newly discovered products are
-streamed and reduced, and changed or removed source products trigger a safe full
-rebuild. At most the
+To opt into the legacy S3 plus MAST supplement workflow, pass
+`--s3-with-mast-supplement`. The output root, optional MAST token path, PD2
+telemetry channel, and unified program set use fixed production defaults. The
+tile edge length defaults to 512 pixels and can be overridden with
+`--tile-size`; for example, `--tile-size 256` emits 256x256-pixel tiles. In
+the opt-in S3 incremental mode, only the newest available `raw_statistics/`
+file is reused by file-set name; existing scaled `statistics/` files are never
+used as inputs. Newly discovered products are streamed and reduced, and changed
+or removed source products trigger a safe full rebuild. At most the
 baseline/current image pair for the active LED is held in memory. The default
 statistics output is the `512x512` tile grid, which is 64 tiles per detector.
 A `256x256` override produces 256 tiles per 4096x4096 detector and is for
 separate size-specific products. The production fit and plotting chain accepts
 the matching layout when `--tile-size 256` is passed to its entrypoints.
 Pass `--workers N` to reduce multiple detectors concurrently; each worker has
-its own MAST session and the default remains one worker for conservative
-single-detector operation. For example, use `--workers 18` when reducing the
-full WFI set on a 32-core host.
+its own MAST session and the default remains one worker. For example, use
+`--workers 18` when reducing the full WFI set on a 32-core host.
 
 The count-space temperature correction uses five-minute-binned
 `WFI_MCE_ADC_WTSM00` telemetry evaluated through one frozen pure quadratic per

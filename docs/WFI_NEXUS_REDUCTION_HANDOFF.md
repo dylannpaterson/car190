@@ -1,9 +1,10 @@
 # WFI Nexus Reduction Handoff
 
-The calibrated-data reducer runs on Nexus. Its standard mode uses S3 with a MAST
-supplement; an explicit single-detector mode can instead fetch all calibrated
-images from MAST without accessing S3. Keep reduction runtime, MAST access, and
-telemetry queries on Nexus; the local model-pipeline refactor starts from the
+The calibrated-data reducer runs on Nexus. Its default uses MAST only and
+reduces all 18 detectors; `--detector WFI##` narrows the selection. The legacy
+S3 plus MAST supplement workflow is available only with
+`--s3-with-mast-supplement`. Keep reduction runtime, MAST access, and telemetry
+queries on Nexus; the local model-pipeline refactor starts from the
 corrected-statistics directory transferred from the dated Nexus run.
 
 ## Run on Nexus
@@ -16,8 +17,9 @@ environment. For the production 256-pixel tile layout, explicitly pass
 ./run_wfi_reduction_pipeline.py --tile-size 256
 ```
 
-The default reduces WFI01–WFI18 sequentially; use `--detector WFI##` for one
-detector, or `--workers N` to reduce several detectors concurrently. The
+This default runs MAST-only for WFI01–WFI18, rebuilds raw statistics, and
+refits corrections. Use `--detector WFI##` for one detector, or `--workers N`
+to reduce several detectors concurrently. The
 pipeline's default run root is date-named (`YYYYMMDD`); pass `--run-root PATH`
 only when the desired dated data root is elsewhere. A single-detector example is:
 
@@ -28,19 +30,21 @@ only when the desired dated data root is elsewhere. A single-detector example is
   --run-root /path/to/wfi_data/20261113
 ```
 
-To rebuild one detector using MAST only, pass `--mast-only` and an explicit
-detector. This mode does not list, download, or otherwise access the S3 bucket.
-It also rebuilds raw detector statistics and refits the side-swap and
+To rebuild just one detector using the default MAST-only mode, pass its
+identifier. This mode does not list, download, or otherwise access the S3
+bucket. It rebuilds raw detector statistics and refits side-swap and
 count-space corrections rather than reusing earlier statistics or correction
 tables:
 
 ```bash
 ./run_wfi_reduction_pipeline.py \
-  --mast-only \
   --detector WFI17 \
   --tile-size 256 \
   --run-root /path/to/CAR190_reduction
 ```
+
+Use `--s3-with-mast-supplement` only when the legacy S3-backed source is
+specifically required.
 
 Both modes use the MAST index, explicit PD2 photodiode-telemetry queries, and
 the `WFI_MCE_ADC_WTSM00` detector-temperature stream. Public MAST access works

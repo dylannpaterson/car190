@@ -6,8 +6,9 @@ fit route. Run the reduction first, then choose **one** fit route for a run.
 
 ## 1. Reduce and correct the RCS data
 
-Run the maintained reducer from the CAR190 directory on Nexus. For the
-2026-11-17 run, the downstream input root is
+Run the maintained reducer from the CAR190 directory on Nexus. By default it
+uses MAST only and reduces all 18 detectors. For the 2026-11-17 run, the
+downstream input root is
 `/teams/romcom/data/dpaterson/CAR190/CAR190_reduction/20261117/`.
 
 ```bash
@@ -15,19 +16,18 @@ cd /teams/romcom/data/dpaterson/CAR190
 python run_wfi_reduction_pipeline.py --tile-size 256 --workers 18
 ```
 
-For an S3-free fresh reduction of a single detector, explicitly select it:
+To reduce one detector instead of all 18, explicitly select it:
 
 ```bash
 python run_wfi_reduction_pipeline.py \
-  --mast-only \
   --detector WFI17 \
   --tile-size 256
 ```
 
-This mode fetches calibrated images from MAST only, rebuilds raw detector
-statistics, and refits side-swap and count-space corrections. It cannot reuse
-earlier correction tables; MAST access and the MAST telemetry tools are still
-required. Public MAST access is anonymous; a token is optional.
+Both commands use MAST only, rebuild raw detector statistics, and refit
+side-swap and count-space corrections. They cannot reuse earlier correction
+tables. Public MAST access is anonymous; a token is optional. To opt into the
+legacy S3 plus MAST supplement workflow, pass `--s3-with-mast-supplement`.
 
 The reduction applies the photodiode, side-swap, temperature, ACM, and
 decontamination count-space corrections. Its dated run root contains the

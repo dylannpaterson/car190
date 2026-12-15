@@ -78,23 +78,88 @@ class ReductionPipelineSourceModeTests(unittest.TestCase):
                 reducer._read_mast_token(Path(temporary) / "missing-token.txt")
             )
 
-    def test_mast_only_requires_one_detector_and_disallows_correction_reuse(self):
-        with self.assertRaises(SystemExit):
-            reducer.parse_args(["--mast-only"])
+    def test_mast_only_all_detectors_is_default_and_s3_is_opt_in(self):
+        args = reducer.parse_args([])
+        self.assertTrue(args.mast_only)
+        self.assertIsNone(args.detector)
+
+        args = reducer.parse_args(["--detector", "WFI17"])
+        self.assertTrue(args.mast_only)
+        self.assertEqual(args.detector, "WFI17")
+
+        args = reducer.parse_args(["--s3-with-mast-supplement"])
+        self.assertFalse(args.mast_only)
+
         with self.assertRaises(SystemExit):
             reducer.parse_args(
                 [
-                    "--mast-only",
-                    "--detector",
-                    "WFI17",
                     "--reuse-corrections-from",
                     "20261202",
                 ]
             )
+        with self.assertRaises(SystemExit):
+            reducer.parse_args(["--mast-only", "--s3-with-mast-supplement"])
 
-        args = reducer.parse_args(["--mast-only", "--detector", "WFI17"])
-        self.assertTrue(args.mast_only)
-        self.assertEqual(args.detector, "WFI17")
+    def test_default_main_uses_mast_only_and_requests_all_detectors(self):
+        rows = [
+            {"detector": detector, "program": program}
+            for detector in reducer.DEFAULT_DETECTORS
+            for program in reducer.UNIFIED_PROGRAMS
+        ]
+        telemetry = {
+            "source": "roman-telem-ice-monitor",
+            "channel": "pd2",
+            "mnemonic": "test",
+            "summary_path": "telemetry.csv",
+            "exposure_summary_path": "",
+            "values": {},
+            "reference_mode": "first_non_warmup_per_led",
+            "reference_values": {},
+        }
+
+        with tempfile.TemporaryDirectory() as temporary:
+            run_root = Path(temporary) / "reduction"
+            with (
+                patch.object(reducer, "list_s3_products") as list_s3,
+                patch.object(reducer, "refresh_index", return_value=rows) as refresh,
+                patch.object(reducer, "read_index_rows", return_value=rows),
+                patch.object(reducer, "prepare_temperature_telemetry", return_value=(None, None)),
+                patch.object(reducer, "read_optional_index", return_value={}),
+                patch.object(reducer.shutil, "copy2"),
+                patch.object(reducer, "run_ice_monitor_telemetry", return_value=telemetry),
+                patch.object(reducer, "merge_telemetry_summaries", return_value=telemetry),
+                patch.object(reducer, "login_to_mast", return_value=object()),
+                patch.object(reducer, "make_image_fetcher", return_value=object()),
+                patch.object(reducer, "run_detector") as run_detector,
+                patch.object(reducer, "configure_pipeline_log", return_value=Path("pipeline.log")),
+            ):
+                reducer.main(
+                    [
+                        "--tile-size",
+                        "256",
+                        "--run-root",
+                        str(run_root),
+                    ]
+                )
+
+            list_s3.assert_not_called()
+            self.assertEqual(
+                refresh.call_args.kwargs["detectors"],
+                list(reducer.DEFAULT_DETECTORS),
+            )
+            self.assertEqual(run_detector.call_count, len(reducer.DEFAULT_DETECTORS))
+            for call in run_detector.call_args_list:
+                self.assertEqual(call.args[0], [])
+                self.assertTrue(call.kwargs["force_raw_rebuild"])
+
+            run_dir = run_root / reducer.utc_run_date()
+            manifest = json.loads((run_dir / "pipeline_manifest.json").read_text())
+            self.assertEqual(manifest["source_mode"], "mast_only")
+            self.assertFalse(manifest["s3_listing_performed"])
+            self.assertEqual(
+                manifest["detectors_requested"],
+                list(reducer.DEFAULT_DETECTORS),
+            )
 
     def test_mast_only_main_skips_s3_and_requests_a_fresh_raw_rebuild(self):
         rows = [

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Fully automated CAR190 reduction entry point.
 
-The default entry point lists calibrated ASDF products from S3, streams each
-image into memory, refreshes one unified Program 1039 plus Program 1063 MAST
-supplement and per-program photodiode telemetry, and reduces every detector
-chronologically. ``--mast-only`` instead requires one explicit detector and
-uses MAST as the only image source, rebuilding that detector's raw statistics.
+The default entry point uses MAST as the only calibrated-image source and
+rebuilds raw statistics for every detector. ``--detector`` selects one detector;
+``--s3-with-mast-supplement`` opts into streaming S3 products with a MAST
+supplement.
 Photodiode scales use the first non-warm-up dark-subtracted exposure for each
 LED as one shared reference across the unified programs. Each detector receives
 an independent local side-swap calibration with separate LED-dependent image
@@ -6495,14 +6494,23 @@ def parse_args(argv=None):
         choices=DEFAULT_DETECTORS,
         help="Reduce one detector instead of all WFI detectors.",
     )
-    parser.add_argument(
+    source_group = parser.add_mutually_exclusive_group()
+    source_group.add_argument(
         "--mast-only",
+        dest="mast_only",
         action="store_true",
+        help="Use MAST only and rebuild raw statistics (the default).",
+    )
+    source_group.add_argument(
+        "--s3-with-mast-supplement",
+        dest="mast_only",
+        action="store_false",
         help=(
-            "Use MAST as the only calibrated-image source; requires --detector "
-            "and forces a fresh raw-statistics rebuild."
+            "Opt into streamed S3 products with the MAST supplement and "
+            "incremental raw-statistics behavior."
         ),
     )
+    parser.set_defaults(mast_only=True)
     parser.add_argument(
         "--workers",
         type=positive_integer,
@@ -6567,8 +6575,6 @@ def parse_args(argv=None):
         ),
     )
     args = parser.parse_args(argv)
-    if args.mast_only and args.detector is None:
-        parser.error("--mast-only requires an explicit --detector")
     if args.mast_only and args.reuse_corrections_from is not None:
         parser.error("--mast-only cannot reuse existing correction tables")
     return args
