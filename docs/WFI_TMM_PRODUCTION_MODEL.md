@@ -51,8 +51,9 @@ broad spectral coverage.
 
 The Relative Calibration System (RCS) repeatedly illuminates the 18 WFI detectors in
 six narrow LED bands, providing a high-cadence flat-field record of the evolving
-optical stack and its sensitivity to ice across three intervals separated by
-spacecraft decontamination events between September and November 2026. The RCS
+optical stack and its sensitivity to ice across four modeled intervals from
+September through December 2026. The intervals are separated by Decon2, Decon3,
+and the first RCS observation after the extended Decon4 dryout. The RCS
 observations analyzed here come from Commissioning Activity Requests (CARs) 190
 and 216. CAR201 stellar photometry measures field stars through eight broad WFI
 filters, providing complementary wavelength information between and beyond the
@@ -78,16 +79,19 @@ decontamination event (Decon1). The first modeled segment therefore begins just
 after Decon1 and ends at Decon2. Decon2 and Decon3 denote the second and third
 spacecraft decontamination events; they reset the ice-history segments at
 `2026-09-24T23:12:29.895 UTC` and `2026-10-20T20:34:44.531 UTC`, respectively
-(elapsed days 12.90740 and 38.79785). The final analyzed RCS observation was
-`2026-11-17T23:33:33.773 UTC`. The 10-day fourth decontamination dryout (Decon4)
-began on `2026-11-18` and falls outside this analysis.
+(elapsed days 12.90740 and 38.79785). The 10-day fourth decontamination dryout
+(Decon4) began on `2026-11-18`. We begin a new ice-history segment at the first
+RCS observation after the dryout, `2026-11-28T17:39:25.115 UTC` (elapsed day
+77.67609); this observational boundary is distinct from the start of Decon4.
+The RCS observation sequence extends through
+`2026-12-14T05:19:02.725 UTC`.
 
 The analysis combines three observational data sets: two RCS flat-field programs
 (CAR190 and CAR216) and broad-band stellar photometry from CAR201 (Table 1).
 
 | Data set | Program | Measurement | Calibrated products |
 | --- | --- | --- | --- |
-| CAR190 | 1039 | Six-LED RCS observations | Re-reduced S3 Level-2 flats before Decon2; MAST Level-2 flats thereafter; all exposures retained. |
+| CAR190 | 1039 | Six-LED RCS observations | MAST Level-2 WFI flats; all exposures retained. |
 | CAR216 | 1063 | Higher-cadence six-LED RCS cycles beginning at Decon2 | MAST Level-2 WFI flats; complete six-LED cycles retained at nominal four-hour cadence where available. |
 | CAR201 | 1043 | Stellar WFI imaging photometry | MAST Level-2 images for broad-band detector-response measurements. |
 
@@ -96,12 +100,15 @@ The analysis combines three observational data sets: two RCS flat-field programs
 Figure 1 compares the six LED spectra with the broad-filter effective areas,
 showing their complementary wavelength coverage.
 
-The RCS data are calibrated Level-2 WFI flats; MAST exposure records provide
-observation times and program metadata. Before Decon2, CAR190 uses updated
-re-reduced Level-2 products because the calibration was not yet available in
-MAST. At and after Decon2, including CAR216, we use MAST Level-2 products; from
-the higher-cadence CAR216 sequence, we retain complete six-LED cycles at nominal
-four-hour cadence where available, preserving gaps in the observing sequence.
+We use the calibrated Level-2 RCS flats as archived at MAST and use MAST
+exposure records for observation times and program metadata. The calibration
+metadata retrieved on 2026 December 15 identify the CAR190 products as RomanCal
+1.2.0 with CRDS context `roman_0104.pmap`. CAR216 products span RomanCal 1.0.2
+and 1.0.3, with CRDS contexts `roman_0072.pmap`, `roman_0075.pmap`,
+`roman_0076.pmap`, and `roman_0077.pmap`. We do not recalibrate these products.
+From the higher-cadence CAR216 sequence, we retain complete six-LED cycles at
+nominal four-hour cadence where available, preserving gaps in the observing
+sequence.
 
 ![Figure 1. RCS LED spectra, WFI02 effective areas, and an example field-star photon SED.](./figures/wfi02_spectral_coverage.png)
 
@@ -197,6 +204,22 @@ correction is zero at $T_{\mathrm{ref}}$ and is applied equally to all six LEDs 
 tile. ACM steps are constant log-count offsets beginning at identified event
 times. Some offsets are shared across all LEDs; others are LED-specific.
 
+After photodiode and side-swap corrections, we estimate a residual
+program-dependent throughput offset separately for each tile. At each suitably
+sampled transition between Programs 1039 and 1063, local linear trends in the
+temperature-adjusted log counts from the three measurements immediately before
+and after the transition are extrapolated to the transition time. We exclude
+windows when the observations adjacent to the transition are more than one day
+apart, any interval in the six-measurement window exceeds 1.5 days, the
+temperature range exceeds 1 K, or an identified count-step event occurs.
+Estimates supported by at least four LEDs are
+combined within each transition, then across transitions in both directions
+using robust medians. We apply the resulting single grey offset to all six
+Program 1063 series, relative to Program 1039, only when at least three
+transitions support a common offset exceeding both 0.001 in log counts and
+three times the robust scatter (1.4826 times the median absolute deviation);
+otherwise the offset is set to zero.
+
 For each tile, LED, and observation group, let $N$ be the valid-pair count and
 define the raw sufficient statistics $S=\sum_{i=1}^{N}x_i^{\mathrm{raw}}$ and
 $Q=\sum_{i=1}^{N}(x_i^{\mathrm{raw}})^2$. An accumulated per-LED
@@ -219,6 +242,7 @@ scope and timing.
 | RCS side swap | Separate image-count and photodiode factors per detector and LED | Fitted boundaries span 2026-10-06 08:07–08:18 across LEDs |
 | Temperature-dependent sensitivity | Per-tile quadratic, applied equally to all six LEDs | Applied per exposure when five-minute `WFI_MCE_ADC_WTSM00` telemetry is available |
 | ACM signal-level steps | Shared-grey or LED-specific log offsets | Shared-grey: 2026-09-14 23:52, 2026-09-23 08:49, and 2026-10-09 04:49; per LED: 2026-09-27 15:10 and 2026-10-04 04:54 |
+| Program alignment | One grey offset per tile, shared across LEDs; Program 1039 is the reference | Estimated from clean transitions in both directions; applied to Program 1063 |
 
 **Table 2. Scope and timing of count-space corrections applied before forming the RCS statistics.**
 
@@ -528,8 +552,10 @@ where $t_s$ and $d_{0,k,s}$ are that segment's start time and fitted starting
 ice thickness. The integral is evaluated interval by interval with 8-point
 Gauss-Legendre quadrature.
 
-Each decontamination (Decon2 and Decon3; Section 2) initiates a new
-thickness-history segment with its own fitted starting thickness.
+Decon2 and Decon3 (Section 2) each initiate a new thickness-history segment.
+We also begin a segment at the first RCS observation after the Decon4 dryout.
+Each segment has its own fitted starting thickness; the model does not assume
+that a decontamination removes all ice.
 
 The third decontamination was brief, so the model does not assume that all ice
 was removed. A nonzero post-event ice thickness can represent residual ice that
@@ -538,8 +564,9 @@ remained on the detector or ice deposited again soon after the event.
 ### 3.3 RCS Sufficient Statistics and Likelihood
 
 The RCS-only fit uses per-tile sufficient statistics after the fixed
-count-space corrections (Eq. 4); decontamination boundaries define the ice-history
-segments. For each tile, LED, and observation group, the reduction retains:
+count-space corrections (Eq. 4); the reset boundaries in Section 2 define the
+ice-history segments. For each tile, LED, and observation group, the reduction
+retains:
 
 - $N$: valid pixel-pair count;
 - $S'$: corrected sum of pixel log changes;
@@ -622,7 +649,7 @@ fit to stabilize the brief third decontamination boundary.
 | AR $n$ (independent for each layer) and HgCdTe $n,k$ spectral adjustments | Six broad Gaussian wavelength modes anchored at 1050 nm; separate mode coefficients per AR layer; zero-centered normal priors in log scale, standard deviation 0.10 |
 | Ice real-index scale | Positive, wavelength-independent scale per tile; zero-centered normal prior in log scale, standard deviation 0.01 |
 | Ice absorption $k$ and incidence | Ice $k=0$; normal incidence |
-| Initial and post-Decon2 starting ice thickness | Positive per tile; lognormal prior median 10 nm and log standard deviation 1.5 |
+| Initial, post-Decon2, and post-dryout starting ice thickness | Positive per tile; lognormal prior median 10 nm and log standard deviation 1.5 |
 | Post-Decon3 starting ice thickness in the Stage 1 MAP fit | Positive per tile; lognormal prior median set from that tile's independent constant-rate warm-up fit; log standard deviation 0.10 |
 | Ice deposition rate | Positive per-tile log-rate at every RCS repeat node; independent lognormal priors with median 12 nm/day and log standard deviation 1.5; no temporal smoothness penalty |
 | Post-reset response offset $\gamma_{k,s}$ | One wavelength-independent log correction per tile and reset; zero-centered normal prior, standard deviation 0.1 |
@@ -1409,8 +1436,7 @@ LED bands. The commissioning results have five main implications:
 ## Data Availability
 
 - Roman WFI calibrated image products and observation metadata: [MAST](https://mast.stsci.edu/).
-- Updated pre-Decon2 CAR190 calibrated exposures are available from the public Roman CAR190 S3 data collection: `s3://roman-s3-romcom/activities/CAR190/`.
-- Decon2-and-later calibrated RCS exposures: Level-2 products listed in the MAST exposure catalogue.
+- CAR190/Program 1039 and CAR216/Program 1063 calibrated RCS exposures: Level-2 products listed in the [MAST](https://mast.stsci.edu/) exposure catalogue.
 - CAR201/Program 1043 Level-2 WFI images are available from [MAST](https://mast.stsci.edu/); the commissioning forced-aperture photometry catalogs and stellar SED grids used in the joint fit are available from the authors upon request.
 - Detector-specific WFI effective areas: [Roman Space Telescope technical-information repository, revision `14a9b0c98b0da723d0f2e4c6277956183c1fdd06`](https://github.com/RomanSpaceTelescope/roman-technical-information/tree/14a9b0c98b0da723d0f2e4c6277956183c1fdd06).
 - RCS LED spectral-energy distributions: relative output measurements transcribed from the 2024-Oct-25 `sRCS_PersonalityTable.xlsx`, “LED Spectrum” sheet, into the [public Roman WFI technical-information ECSV](https://github.com/RomanSpaceTelescope/roman-technical-information/blob/ff3bcfea58b5693169d7c30fa71dc90fc8346ea3/roman_technical_information/data/WideFieldInstrument/RelativeCalibrationSystem/WFI_RCS_LEDP_spectral_energy_distribution.ecsv) ([data review PR #93](https://github.com/RomanSpaceTelescope/roman-technical-information/pull/93)).
