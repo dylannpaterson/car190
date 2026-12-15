@@ -78,6 +78,53 @@ class ReductionPipelineSourceModeTests(unittest.TestCase):
                 reducer._read_mast_token(Path(temporary) / "missing-token.txt")
             )
 
+    def test_ice_monitor_telemetry_passes_mast_token_only_in_environment(self):
+        secret = "test-mast-token-not-for-logs"
+        telemetry = {"source": "roman-telem-ice-monitor", "values": {}}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            temporary_path = Path(temporary)
+            token_path = temporary_path / "mast_api_token.txt"
+            token_path.write_text(f"MAST_API_TOKEN={secret}\n")
+            output_path = temporary_path / "telemetry" / "pd2.csv"
+            exposure_path = output_path.with_name("pd2_exposures.csv")
+            status_messages = []
+
+            def fake_run(command, *, check, env):
+                exposure_path.parent.mkdir(parents=True, exist_ok=True)
+                exposure_path.write_text("stub")
+                self.assertTrue(check)
+                self.assertNotIn(secret, command)
+                self.assertEqual(env["MAST_API_TOKEN"], secret)
+
+            with (
+                patch.dict(reducer.os.environ, {"MAST_API_TOKEN": "stale-token"}),
+                patch.object(reducer.subprocess, "run", side_effect=fake_run) as run,
+                patch.object(
+                    reducer,
+                    "load_ice_monitor_photodiode_exposure_summary",
+                    return_value=telemetry,
+                ),
+                patch.object(reducer, "status", side_effect=status_messages.append),
+            ):
+                result = reducer.run_ice_monitor_telemetry(
+                    [
+                        {
+                            "exposure_start_time": "2026-09-12T01:25:50.714Z",
+                            "exposure_end_time": "2026-09-12T01:26:50.714Z",
+                        }
+                    ],
+                    token_path,
+                    "pd2",
+                    1039,
+                    output_path,
+                )
+
+            self.assertIs(result, telemetry)
+            run.assert_called_once()
+            self.assertTrue(status_messages)
+            self.assertNotIn(secret, " ".join(status_messages))
+
     def test_mast_only_all_detectors_is_default_and_s3_is_opt_in(self):
         args = reducer.parse_args([])
         self.assertTrue(args.mast_only)

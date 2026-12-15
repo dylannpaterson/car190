@@ -1379,9 +1379,13 @@ def run_ice_monitor_telemetry(index_rows, token_path, channel, program, output_p
         "--quiet",
     ]
     environment = os.environ.copy()
-    # The requested ice-monitor telemetry is public; don't pass a stale
-    # repository token to roman-telem.
-    environment.pop("MAST_API_TOKEN", None)
+    token = _read_mast_token(token_path)
+    if token is None:
+        environment.pop("MAST_API_TOKEN", None)
+    else:
+        # roman-telem's Engineering Database client reads its MAST credential
+        # from the environment; keep it out of the logged command line.
+        environment["MAST_API_TOKEN"] = token
     status(
         f"Running dark-subtracted ice-monitor telemetry for "
         f"{query_start.isoformat()} to {query_end.isoformat()}: {shlex.join(command)}"
