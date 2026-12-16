@@ -671,10 +671,26 @@ def load_asdf_buffer(buffer, source_name):
     buffer.seek(0)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        with asdf.open(buffer, lazy_load=True, ignore_unrecognized_tag=True) as handle:
-            model = handle.tree["roman"]
-            data = np.array(model["data"], copy=True)
-            dq = np.array(model["dq"], copy=True)
+        with asdf.open(
+            buffer,
+            lazy_load=True,
+            lazy_tree=True,
+            ignore_unrecognized_tag=True,
+        ) as handle:
+            # The calibrated-image WCS is not used by this reduction. Keep
+            # ASDF's tagged tree intact and convert only the two arrays we
+            # need, so an unrelated GWCS converter cannot block image loading.
+            raw_tree = handle.tree.data.tagged
+            model = raw_tree["roman"]
+            model = getattr(model, "data", model)
+            data = np.array(
+                asdf.yamlutil.tagged_tree_to_custom_tree(model["data"], handle),
+                copy=True,
+            )
+            dq = np.array(
+                asdf.yamlutil.tagged_tree_to_custom_tree(model["dq"], handle),
+                copy=True,
+            )
     if data.shape != dq.shape:
         raise ValueError(f"Data/DQ shape mismatch in {source_name}")
     if data.ndim != 2:

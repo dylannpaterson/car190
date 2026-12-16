@@ -292,5 +292,99 @@ class ReductionPipelineSourceModeTests(unittest.TestCase):
             self.assertTrue(manifest["mast_only"])
 
 
+class AsdfImageLoadingTests(unittest.TestCase):
+    def test_image_arrays_load_without_converting_an_unrelated_wcs(self):
+        try:
+            import asdf
+            from asdf import tagged
+            from asdf.extension import Converter, Extension, TagDefinition
+        except ModuleNotFoundError:
+            self.skipTest("ASDF is not installed")
+
+        conversion_attempts = []
+
+        class BrokenCelestialFrame:
+            pass
+
+        class BrokenCelestialFrameConverter(Converter):
+            @property
+            def tags(self):
+                return ["tag:example.org:gwcs/celestial_frame-1.0.0"]
+
+            @property
+            def types(self):
+                return [BrokenCelestialFrame]
+
+            def to_yaml_tree(self, obj, tag, ctx):
+                return {"reference_frame": {"name": "ICRS"}}
+
+            def from_yaml_tree(self, node, tag, ctx):
+                conversion_attempts.append(tag)
+                return node["reference_frame"].name
+
+        class BrokenWcsExtension(Extension):
+            @property
+            def extension_uri(self):
+                return "asdf://example.org/extensions/broken-wcs-1.0.0"
+
+            @property
+            def tags(self):
+                return [
+                    TagDefinition(
+                        "tag:example.org:gwcs/celestial_frame-1.0.0"
+                    )
+                ]
+
+            @property
+            def converters(self):
+                return [BrokenCelestialFrameConverter()]
+
+        image = np.arange(6, dtype=np.float32).reshape(2, 3)
+        dq = np.zeros((2, 3), dtype=np.uint32)
+        wcs = tagged.TaggedDict(
+            {
+                "reference_frame": tagged.TaggedDict(
+                    {"name": "ICRS"},
+                    tag="tag:example.org:astropy/coordinates/icrs-1.0.0",
+                )
+            },
+            tag="tag:example.org:gwcs/celestial_frame-1.0.0",
+        )
+        original_open = asdf.open
+
+        def open_with_broken_wcs_extension(*args, **kwargs):
+            kwargs["extensions"] = [BrokenWcsExtension()]
+            return original_open(*args, **kwargs)
+
+        with tempfile.SpooledTemporaryFile() as buffer:
+            with asdf.AsdfFile(
+                {
+                    "roman": {
+                        "data": image,
+                        "dq": dq,
+                        "meta": {"wcs": wcs},
+                    }
+                }
+            ) as handle:
+                handle.write_to(buffer)
+
+            buffer.seek(0)
+            with patch.object(
+                asdf,
+                "open",
+                side_effect=open_with_broken_wcs_extension,
+            ):
+                loaded_data, loaded_dq = reducer.load_asdf_buffer(
+                    buffer,
+                    "synthetic_calibrated_image.asdf",
+                )
+
+        np.testing.assert_array_equal(loaded_data, image)
+        np.testing.assert_array_equal(loaded_dq, dq)
+        self.assertEqual(loaded_data.dtype, image.dtype)
+        self.assertEqual(loaded_dq.dtype, dq.dtype)
+        self.assertEqual(conversion_attempts, [])
+
+
 if __name__ == "__main__":
     unittest.main()
