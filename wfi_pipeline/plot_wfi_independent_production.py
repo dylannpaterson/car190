@@ -34,6 +34,7 @@ from wfi_production_layout import (
     positive_integer,
     tile_directory_entries,
 )
+from wfi_pipeline_defaults import PRODUCTION_RATE_PRIOR_MEAN_NM_DAY
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +95,7 @@ def load_detector_data(detector, output_root, fit_dirs):
     node_count = None
     reset_days = None
     reset_event_names = None
+    rate_prior_mean_nm_day = None
 
     for tile_id, fit_dir in enumerate(fit_dirs):
         with np.load(fit_dir / "posterior_samples.npz", allow_pickle=False) as samples:
@@ -128,6 +130,29 @@ def load_detector_data(detector, output_root, fit_dirs):
                 and np.array_equal(reset_event_names, tile_reset_names)
             ):
                 raise ValueError(f"Reset-event metadata differs in {fit_dir}")
+            tile_rate_prior = np.asarray(
+                samples.get(
+                    "trajectory_rate_prior_mean_nm_day",
+                    PRODUCTION_RATE_PRIOR_MEAN_NM_DAY,
+                ),
+                dtype=float,
+            ).reshape(-1)
+            if (
+                tile_rate_prior.size != 1
+                or not np.isfinite(tile_rate_prior[0])
+                or tile_rate_prior[0] <= 0.0
+            ):
+                raise ValueError(f"Invalid trajectory-rate prior metadata in {fit_dir}")
+            tile_rate_prior_mean = float(tile_rate_prior[0])
+            if rate_prior_mean_nm_day is None:
+                rate_prior_mean_nm_day = tile_rate_prior_mean
+            elif not np.isclose(
+                rate_prior_mean_nm_day,
+                tile_rate_prior_mean,
+                rtol=0.0,
+                atol=1.0e-12,
+            ):
+                raise ValueError(f"Trajectory-rate prior differs in {fit_dir}")
 
             def one_tile_series(name):
                 value = np.asarray(samples[name], dtype=float)
@@ -199,6 +224,7 @@ def load_detector_data(detector, output_root, fit_dirs):
         "node_rates": np.asarray(node_rates, dtype=float),
         "node_thickness": np.asarray(node_thickness, dtype=float),
         "node_multipliers": np.asarray(node_multipliers, dtype=float),
+        "trajectory_rate_prior_mean_nm_day": rate_prior_mean_nm_day,
         "map_histories": map_histories,
         "reset_days": np.asarray(reset_days, dtype=float),
         "reset_event_names": np.asarray(reset_event_names).astype(str),
@@ -476,7 +502,9 @@ def save_detector_plots(
             "np_node_multipliers": np.mean(
                 data["node_multipliers"], axis=0, keepdims=True
             ),
-            "trajectory_rate_prior_mean_nm_day": np.asarray(5.0),
+            "trajectory_rate_prior_mean_nm_day": np.asarray(
+                data["trajectory_rate_prior_mean_nm_day"]
+            ),
         }
         save_np_node_plot(
             output_root / "numpyro_np_trajectory.png",

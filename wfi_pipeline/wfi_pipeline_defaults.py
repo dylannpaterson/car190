@@ -20,6 +20,12 @@ THIRD_DECON_DAY = 38.79784510416666
 SECOND_DECON_DAY = 12.907397928240743
 PRODUCTION_SED_WEIGHTING = "energy"
 PRODUCTION_RATE_PRIOR_MEAN_NM_DAY = 12.0
+FULL_TMM_INITIAL_THICKNESS_PRIOR_MEDIAN_NM = 10.0
+FULL_TMM_INITIAL_THICKNESS_PRIOR_LOG_SIGMA = 1.5
+FULL_TMM_THIRD_DECON_WARMUP_PRIOR_LOG_SIGMA = 0.10
+FULL_TMM_ICE_REAL_INDEX = 1.25
+FULL_TMM_HGCDTE_NK_SCALE_PRIOR_SIGMA_LOG = 0.25
+FULL_TMM_AR_HGCDTE_MODULATION_PRIOR_SIGMA_LOG = 0.10
 ERIC_V3_BASE_MODEL = (
     ROOT
     / "20261111/corrected_statistics_4h_thinned/production/"
@@ -84,6 +90,8 @@ PROFILES = {
         build_tmm_spectral_cache=True,
         build_six_led_cache_from_current_tmm=True,
         use_pinned_six_led_cache=False,
+        fit_led_log_offsets=True,
+        led_log_offset_prior_sigma_log=0.01,
     ),
 }
 

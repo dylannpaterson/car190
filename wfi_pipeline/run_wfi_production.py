@@ -20,6 +20,14 @@ from reset_events import (
     DEFAULT_RESET_CONFIG,
     load_reset_config,
 )
+from wfi_pipeline_defaults import (
+    FULL_TMM_AR_HGCDTE_MODULATION_PRIOR_SIGMA_LOG,
+    FULL_TMM_HGCDTE_NK_SCALE_PRIOR_SIGMA_LOG,
+    FULL_TMM_ICE_REAL_INDEX,
+    FULL_TMM_INITIAL_THICKNESS_PRIOR_LOG_SIGMA,
+    FULL_TMM_INITIAL_THICKNESS_PRIOR_MEDIAN_NM,
+    FULL_TMM_THIRD_DECON_WARMUP_PRIOR_LOG_SIGMA,
+)
 from wfi_production_layout import (
     DEFAULT_TILE_SIZE,
     complete_tile_ids,
@@ -40,15 +48,25 @@ MAX_MAP_WORKERS = 2
 DEFAULT_MAP_WORKERS = 2
 DEFAULT_TILE_TIMEOUT_SECONDS = 1800.0
 PRODUCTION_MODEL_VERSION = (
-    "fixed_ice_n125_normal_incidence_arhgcdte_no_penalty_no_maxent_rate12_v6_initial1nm"
+    "fixed_ice_n125_normal_incidence_arhgcdte_no_penalty_no_maxent_rate12"
+    "_v8_paper_priors"
 )
-PRODUCTION_INITIAL_THICKNESS_LOG_MEDIAN_NM = 1.0
-PRODUCTION_INITIAL_THICKNESS_LOG_SIGMA = production.INITIAL_THICKNESS_LOG_SIGMA
+PRODUCTION_INITIAL_THICKNESS_LOG_MEDIAN_NM = (
+    FULL_TMM_INITIAL_THICKNESS_PRIOR_MEDIAN_NM
+)
+PRODUCTION_INITIAL_THICKNESS_LOG_SIGMA = FULL_TMM_INITIAL_THICKNESS_PRIOR_LOG_SIGMA
 PRODUCTION_FIT_ICE_N_CONSTANT = True
-PRODUCTION_FIXED_ICE_N_LOG_CONSTANT = 0.0
+PRODUCTION_FIXED_ICE_N_LOG_CONSTANT = float(
+    np.log(FULL_TMM_ICE_REAL_INDEX / production.ICE_INDEX_DEFAULT)
+)
 PRODUCTION_ICE_N_CONSTANT_PRIOR_SIGMA_LOG = 0.01
 PRODUCTION_TRAJECTORY_RATE_PRIOR_MEAN_NM_DAY = 12.0
-PRODUCTION_ABSOLUTE_HGCDTE_N_SCALE_PRIOR_SIGMA_LOG = 0.25
+PRODUCTION_ABSOLUTE_HGCDTE_N_SCALE_PRIOR_SIGMA_LOG = (
+    FULL_TMM_HGCDTE_NK_SCALE_PRIOR_SIGMA_LOG
+)
+PRODUCTION_THIRD_DECON_WARMUP_PRIOR_LOG_SIGMA = (
+    FULL_TMM_THIRD_DECON_WARMUP_PRIOR_LOG_SIGMA
+)
 PRODUCTION_THICKNESS_PENALTY_ENABLED = False
 PRODUCTION_THICKNESS_PENALTY_LAMBDA_SHARED = 4.0e8
 PRODUCTION_THICKNESS_PENALTY_LAMBDA_DISAGREEMENT = 1.0e8
@@ -58,7 +76,9 @@ PRODUCTION_THICKNESS_PENALTY_GRID_MAX_NM = 80.0
 PRODUCTION_THICKNESS_PENALTY_GRID_COUNT = 64
 PRODUCTION_FIT_INCIDENCE_ANGLE = False
 PRODUCTION_FIT_AR_HGCDTE_MODULATION = True
-PRODUCTION_AR_HGCDTE_MODULATION_PRIOR_SIGMA_LOG = 0.10
+PRODUCTION_AR_HGCDTE_MODULATION_PRIOR_SIGMA_LOG = (
+    FULL_TMM_AR_HGCDTE_MODULATION_PRIOR_SIGMA_LOG
+)
 PRODUCTION_LED_LOG_OFFSET_PRIOR_SIGMA_LOG = production.LED_LOG_OFFSET_PRIOR_SIGMA_LOG
 DEFAULT_WARMUP_THICKNESS_PRIOR_LOG_SIGMA = 0.10
 DEFAULT_WARMUP_THICKNESS_PRIOR_STAGES = "configured"
@@ -761,6 +781,22 @@ def fit_tile(
             thickness_prior_sigmas[name] = float(
                 prior.get("log_sigma", production.INITIAL_THICKNESS_LOG_SIGMA)
             )
+        if warmup_prior_root is None:
+            for event_index, event in enumerate(reset_events):
+                if event["name"] != "third_decon":
+                    continue
+                name = thickness_names[event_index + 1]
+                if name not in warmup_values:
+                    raise ValueError(
+                        "Constant-rate warmup is missing the third-Decon "
+                        f"thickness site {name}"
+                    )
+                thickness_prior_centers[name] = np.asarray(
+                    warmup_values[name], dtype=float
+                ).copy()
+                thickness_prior_sigmas[name] = (
+                    PRODUCTION_THIRD_DECON_WARMUP_PRIOR_LOG_SIGMA
+                )
     if warmup_prior_root is not None:
         thickness_prior_centers, thickness_prior_sigmas = load_warmup_thickness_prior(
             warmup_prior_root,
@@ -786,6 +822,13 @@ def fit_tile(
         "initial_reset_thickness_prior_log_sigma": float(
             PRODUCTION_INITIAL_THICKNESS_LOG_SIGMA
         ),
+        "reset_event_thickness_prior_median_nm": [
+            float(np.exp(np.asarray(thickness_prior_centers[name]).reshape(-1)[0]))
+            for name in thickness_names[1:]
+        ],
+        "reset_event_thickness_prior_log_sigma": [
+            float(thickness_prior_sigmas[name]) for name in thickness_names[1:]
+        ],
         "trajectory_regularization": (
             "maxent" if entropy_weight else "none"
         ),
@@ -844,6 +887,14 @@ def fit_tile(
             led_log_offset_prior_sigma_log
         ),
         "constant_rate_map_rate_nm_day": warmup_metadata["rate_nm_day"],
+        "third_decon_thickness_prior_source": (
+            "constant_rate_map_warmup"
+            if warmup_prior_root is None
+            and any(event["name"] == "third_decon" for event in reset_events or ())
+            else "configured_reset_prior"
+            if warmup_prior_root is None
+            else "external_warmup_prior"
+        ),
         "constant_rate_map_objective": warmup_diagnostics["objective"],
         "absolute_hgcdte_n_log_scale_fixed": int(
             fixed_absolute_hgcdte_n_log_scale is not None

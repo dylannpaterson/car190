@@ -39,12 +39,32 @@ DEFAULT_MODEL_VALIDATION = (
     / "20261117/production/pipeline_runs/relative_response/production/"
     "wavelength_response_bundle/final/joint_modulated_v2.validation.json"
 )
+DEFAULT_EFFAREA_DIR = ROOT / "external_reference_data/roman_effarea_v8_20240301"
+DEFAULT_SED_POSTERIORS = ROOT / "car201_data/sed/v2/faint-posteriors-v2.h5"
+DEFAULT_SED_GRID = ROOT / "car201_data/sed/v2/btsettl-spectral-grid.h5"
 KEYS = ["detector", "source_id"]
-FILTERS = ("F087", "F158", "F129", "F184")
+DEFAULT_ANOMALY_BLUE = "F129"
+DEFAULT_ANOMALY_RED = "F184"
+DEFAULT_COLOR_BLUE = "F087"
+DEFAULT_COLOR_RED = "F158"
 REFERENCE_PASS = "ep3_pass1"
 DEFAULT_TARGET_PASS = "ep3_pass5"
 MODEL_COLUMN = "joint_modulated_model_delta_mag"
 FULL_HISTORY_COLUMN = "saved_joint_fit_model_delta_mag"
+PASS_TO_EPOCH = {
+    "ep3_pass1": "r010430300100",
+    "ep3_pass2": "r010430300200",
+    "ep3_pass3": "r010430300300",
+    "ep3_pass4": "r010430300400",
+    "ep3_pass5": "r010430300500",
+    "ep3_pass6": "r010430300600",
+    "ep4_pass1": "r010430400100",
+    "ep4_pass2": "r010430400200",
+    "ep4_pass3": "r010430400300",
+    "ep4_pass4": "r010430400400",
+    "ep4_pass5": "r010430400500",
+    "ep4_pass6": "r010430400600",
+}
 
 
 def _parse_args(argv=None):
@@ -52,13 +72,34 @@ def _parse_args(argv=None):
     parser.add_argument("--predictions", type=Path, default=DEFAULT_PREDICTIONS)
     parser.add_argument("--amber-photometry", type=Path, default=DEFAULT_AMBER_PHOTOMETRY)
     parser.add_argument("--model-validation", type=Path, default=DEFAULT_MODEL_VALIDATION)
+    parser.add_argument("--effarea-dir", type=Path, default=DEFAULT_EFFAREA_DIR)
+    parser.add_argument("--sed-posteriors", type=Path, default=DEFAULT_SED_POSTERIORS)
+    parser.add_argument("--sed-grid", type=Path, default=DEFAULT_SED_GRID)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
-    parser.add_argument(
-        "--stem", default="amber_ep3p5_f129_f184_vs_f087_f158_anomaly"
-    )
+    parser.add_argument("--anomaly-blue", default=DEFAULT_ANOMALY_BLUE)
+    parser.add_argument("--anomaly-red", default=DEFAULT_ANOMALY_RED)
+    parser.add_argument("--color-blue", default=DEFAULT_COLOR_BLUE)
+    parser.add_argument("--color-red", default=DEFAULT_COLOR_RED)
+    parser.add_argument("--brightness-filter", default=None)
+    parser.add_argument("--uniform-ice-nm", type=float, default=None)
+    parser.add_argument("--stem", default=None)
     parser.add_argument("--target-pass", default=DEFAULT_TARGET_PASS)
     parser.add_argument("--bins", type=int, default=6)
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.brightness_filter is None:
+        args.brightness_filter = args.anomaly_blue
+    if args.stem is None:
+        pass_slug = args.target_pass.replace("_pass", "p")
+        suffix = (
+            f"_uniform_{int(round(args.uniform_ice_nm))}nm"
+            if args.uniform_ice_nm is not None
+            else ""
+        )
+        args.stem = (
+            f"amber_{pass_slug}_{args.anomaly_blue.lower()}_{args.anomaly_red.lower()}"
+            f"_vs_{args.color_blue.lower()}_{args.color_red.lower()}_anomaly{suffix}"
+        )
+    return args
 
 
 def _pivot_field(frame: pd.DataFrame, field: str, prefix: str) -> pd.DataFrame:
@@ -68,7 +109,7 @@ def _pivot_field(frame: pd.DataFrame, field: str, prefix: str) -> pd.DataFrame:
 
 
 def _reference_errors(
-    amber_path: Path, target_rows: pd.DataFrame
+    amber_path: Path, target_rows: pd.DataFrame, filters: tuple[str, ...]
 ) -> tuple[pd.DataFrame, float]:
     """Match reference magnitudes back to Amber rows to recover their errors."""
     reference_rows = target_rows[
@@ -78,7 +119,7 @@ def _reference_errors(
         amber_path,
         columns=["source_id", "sca", "filter", "mag_obs", "mag_err"],
     )
-    raw = raw.loc[raw["filter"].isin(FILTERS)].copy()
+    raw = raw.loc[raw["filter"].isin(filters)].copy()
     raw["source_id"] = raw["source_id"].astype(str)
     raw["detector"] = raw["sca"].astype(str)
     raw = raw[KEYS + ["filter", "mag_obs", "mag_err"]]
@@ -113,7 +154,13 @@ def _assemble_sample(
     predictions_path: Path,
     amber_path: Path,
     target_pass: str,
+    anomaly_blue: str,
+    anomaly_red: str,
+    color_blue: str,
+    color_red: str,
+    brightness_filter: str,
 ) -> tuple[pd.DataFrame, float]:
+    filters = tuple(dict.fromkeys((color_blue, color_red, anomaly_blue, anomaly_red, brightness_filter)))
     predictions = pd.read_csv(predictions_path, dtype={"source_id": str})
     required = {
         *KEYS,
@@ -132,7 +179,7 @@ def _assemble_sample(
 
     target = predictions.loc[
         predictions["pass"].eq(target_pass)
-        & predictions["filter"].isin(FILTERS)
+        & predictions["filter"].isin(filters)
     ].copy()
     if target.empty:
         raise ValueError(f"No Amber prediction rows found for {target_pass}")
@@ -149,43 +196,47 @@ def _assemble_sample(
         wide = wide.join(_pivot_field(target, column, prefix), how="outer")
 
     reference_errors, maximum_reference_match_difference = _reference_errors(
-        amber_path, target
+        amber_path, target, filters
     )
     wide = wide.join(reference_errors, how="left")
 
-    complete_fields = [
-        "ref_F087",
-        "ref_F158",
-        "ref_F129",
-        "obs_F129",
-        "obs_F184",
-        "model_F129",
-        "model_F184",
-        "full_F129",
-        "full_F184",
-        "err_F129",
-        "err_F184",
-        "referr_F087",
-        "referr_F158",
-        "referr_F129",
-        "referr_F184",
-    ]
+    complete_fields = list(
+        dict.fromkeys(
+            [
+                f"ref_{color_blue}",
+                f"ref_{color_red}",
+                f"ref_{brightness_filter}",
+                f"obs_{anomaly_blue}",
+                f"obs_{anomaly_red}",
+                f"model_{anomaly_blue}",
+                f"model_{anomaly_red}",
+                f"full_{anomaly_blue}",
+                f"full_{anomaly_red}",
+                f"err_{anomaly_blue}",
+                f"err_{anomaly_red}",
+                f"referr_{color_blue}",
+                f"referr_{color_red}",
+                f"referr_{anomaly_blue}",
+                f"referr_{anomaly_red}",
+            ]
+        )
+    )
     sample = wide.dropna(subset=complete_fields).copy()
     numeric = sample[complete_fields].to_numpy(dtype=float)
     sample = sample.loc[np.all(np.isfinite(numeric), axis=1)].copy()
-    sample["reference_color_mag"] = sample["ref_F087"] - sample["ref_F158"]
-    sample["observed_anomaly_mag"] = sample["obs_F129"] - sample["obs_F184"]
-    sample["model_anomaly_mag"] = sample["model_F129"] - sample["model_F184"]
-    sample["full_history_anomaly_mag"] = sample["full_F129"] - sample["full_F184"]
-    sample["source_brightness_mag"] = sample["ref_F129"]
+    sample["reference_color_mag"] = sample[f"ref_{color_blue}"] - sample[f"ref_{color_red}"]
+    sample["observed_anomaly_mag"] = sample[f"obs_{anomaly_blue}"] - sample[f"obs_{anomaly_red}"]
+    sample["model_anomaly_mag"] = sample[f"model_{anomaly_blue}"] - sample[f"model_{anomaly_red}"]
+    sample["full_history_anomaly_mag"] = sample[f"full_{anomaly_blue}"] - sample[f"full_{anomaly_red}"]
+    sample["source_brightness_mag"] = sample[f"ref_{brightness_filter}"]
     sample["sigma_color_mag"] = np.hypot(
-        sample["referr_F087"], sample["referr_F158"]
+        sample[f"referr_{color_blue}"], sample[f"referr_{color_red}"]
     )
     sample["sigma_anomaly_mag"] = np.sqrt(
-        sample["err_F129"] ** 2
-        + sample["referr_F129"] ** 2
-        + sample["err_F184"] ** 2
-        + sample["referr_F184"] ** 2
+        sample[f"err_{anomaly_blue}"] ** 2
+        + sample[f"referr_{anomaly_blue}"] ** 2
+        + sample[f"err_{anomaly_red}"] ** 2
+        + sample[f"referr_{anomaly_red}"] ** 2
     )
     positive_errors = (sample["sigma_color_mag"] > 0.0) & (
         sample["sigma_anomaly_mag"] > 0.0
@@ -244,7 +295,139 @@ def _fit_odr(x, y, x_error, y_error):
     return fit
 
 
-def _plot(sample, output_dir: Path, stem: str, target_pass: str, bins: int):
+def _evaluate_uniform_ice_h5(
+    sample: pd.DataFrame,
+    h5_path: Path,
+    amber_path: Path,
+    effarea_dir: Path,
+    sed_posteriors_path: Path,
+    sed_grid_path: Path,
+    target_pass: str,
+    anomaly_blue: str,
+    anomaly_red: str,
+    ice_thickness_nm: float,
+) -> np.ndarray:
+    """Evaluate reader H5 delta_mag(blue) - delta_mag(red) at uniform thickness vs 0 nm."""
+    import sys
+    import h5py
+
+    pipeline_dir = str(Path(__file__).resolve().parent)
+    if pipeline_dir not in sys.path:
+        sys.path.insert(0, pipeline_dir)
+    import fit_car201_zane_star_reflectance_modulation as stellar
+
+    if target_pass not in PASS_TO_EPOCH:
+        raise ValueError(f"Unsupported target_pass for uniform-ice evaluation: {target_pass}")
+    epoch_id = PASS_TO_EPOCH[target_pass]
+
+    amber = pd.read_parquet(
+        amber_path,
+        columns=["source_id", "sca", "filter", "epoch", "x_pixel", "y_pixel"],
+    )
+    amber = amber.loc[
+        amber["epoch"].eq(epoch_id) & amber["filter"].isin((anomaly_blue, anomaly_red))
+    ].copy()
+    amber["source_id"] = amber["source_id"].astype(str)
+    amber["detector"] = amber["sca"].astype(str)
+    amber = amber.drop_duplicates(KEYS + ["filter"])
+    piv_x = amber.pivot(index=KEYS, columns="filter", values="x_pixel").add_prefix("x_")
+    piv_y = amber.pivot(index=KEYS, columns="filter", values="y_pixel").add_prefix("y_")
+    coords = sample[KEYS].merge(piv_x.reset_index(), on=KEYS, how="left").merge(
+        piv_y.reset_index(), on=KEYS, how="left"
+    )
+    if coords[[f"x_{anomaly_blue}", f"y_{anomaly_blue}", f"x_{anomaly_red}", f"y_{anomaly_red}"]].isna().any().any():
+        raise ValueError("Missing pixel coordinates for uniform-ice evaluation")
+
+    with h5py.File(h5_path, "r") as handle:
+        w_h5 = handle["reflectance/wavelength_nm"][:].astype(float)
+        n_h5 = handle["film/n"][:].astype(float)
+        k_h5 = handle["film/kappa"][:].astype(float)
+        b_h5 = handle["film/b"][:].astype(complex)
+        mean_r = handle["reflectance/mean"][:].astype(complex)
+        modes = handle["reflectance/modes"][:].astype(complex)
+        sca = handle["superpixels/sca"][:]
+        row = handle["superpixels/row"][:]
+        col = handle["superpixels/col"][:]
+        tile_mask = (row % 16 == 0) & (col % 16 == 0)
+        amps = handle["reflectance/amplitudes"][tile_mask].astype(complex)
+        scas_t = sca[tile_mask].astype(int)
+        trows = (row[tile_mask] // 16).astype(int)
+        tcols = (col[tile_mask] // 16).astype(int)
+
+    r_all = mean_r[None, :] + amps @ modes
+    rho = np.abs(r_all)
+    phi = np.angle(r_all)
+    abs_b = np.abs(b_h5)[None, :]
+    arg_b = np.angle(b_h5)[None, :]
+    k_wave = (2.0 * np.pi * n_h5 / w_h5)[None, :]
+    ka_wave = (2.0 * np.pi * k_h5 / w_h5)[None, :]
+    atten = np.exp(-2.0 * ka_wave * ice_thickness_nm)
+    g_d = phi + 2.0 * k_wave * ice_thickness_nm + arg_b
+    g_0 = phi + arg_b
+    s_d = (1.0 - rho**2) * atten / (
+        1.0 + (abs_b * rho * atten) ** 2 + 2.0 * abs_b * rho * atten * np.cos(g_d)
+    )
+    s_0 = (1.0 - rho**2) / (1.0 + (abs_b * rho) ** 2 + 2.0 * abs_b * rho * np.cos(g_0))
+    tile_lookup = {
+        (int(s), int(r), int(c)): i
+        for i, (s, r, c) in enumerate(zip(scas_t, trows, tcols))
+    }
+
+    w_sed = np.arange(475.0, 2350.1, 5.0)
+    sed_post = stellar.load_sed_posteriors(sed_posteriors_path)
+    unique_ids = sample["source_id"].unique().tolist()
+    photon_shapes, _, fallbacks = stellar.reconstruct_sed_photon_shapes(
+        unique_ids, sed_post, sed_grid_path, w_sed
+    )
+    if fallbacks:
+        raise ValueError(f"Unexpected nearest-grid SED fallbacks: {fallbacks}")
+    id_to_sed = {sid: i for i, sid in enumerate(unique_ids)}
+
+    s_d_sed = np.array([np.interp(w_sed, w_h5, s_d[i]) for i in range(s_d.shape[0])])
+    s_0_sed = np.array([np.interp(w_sed, w_h5, s_0[i]) for i in range(s_0.shape[0])])
+    quad = np.full_like(w_sed, 5.0)
+    quad[0] = quad[-1] = 2.5
+
+    ea_sed: dict[int, dict[str, np.ndarray]] = {}
+    for s_num in range(1, 19):
+        df = pd.read_csv(
+            effarea_dir / f"Roman_effarea_v8_SCA{s_num:02d}_20240301.ecsv",
+            comment="#",
+            skipinitialspace=True,
+        )
+        w_ea = df["Wave"].to_numpy(dtype=float) * 1000.0
+        ea_sed[s_num] = {
+            fl: np.interp(w_sed, w_ea, df[fl].to_numpy(dtype=float), left=0.0, right=0.0)
+            for fl in (anomaly_blue, anomaly_red)
+        }
+
+    dm_blue = np.empty(len(sample), dtype=float)
+    dm_red = np.empty(len(sample), dtype=float)
+    for idx in range(len(sample)):
+        s_num = int(str(coords.at[idx, "detector"])[3:])
+        sed = photon_shapes[id_to_sed[str(coords.at[idx, "source_id"])]]
+        for fl, out in ((anomaly_blue, dm_blue), (anomaly_red, dm_red)):
+            tc = int(np.clip(np.floor(float(coords.at[idx, f"x_{fl}"]) / 256.0), 0, 15))
+            tr = int(np.clip(np.floor(float(coords.at[idx, f"y_{fl}"]) / 256.0), 0, 15))
+            ti = tile_lookup[(s_num, tr, tc)]
+            w = ea_sed[s_num][fl] * sed * quad
+            out[idx] = -2.5 * np.log10(np.dot(w, s_d_sed[ti]) / np.dot(w, s_0_sed[ti]))
+    return dm_blue - dm_red
+
+
+def _plot(
+    sample,
+    output_dir: Path,
+    stem: str,
+    target_pass: str,
+    bins: int,
+    anomaly_blue: str,
+    anomaly_red: str,
+    color_blue: str,
+    color_red: str,
+    brightness_filter: str,
+    uniform_ice_nm: float | None = None,
+):
     x = sample["reference_color_mag"].to_numpy(dtype=float)
     y = sample["observed_anomaly_mag"].to_numpy(dtype=float)
     model_y = sample["model_anomaly_mag"].to_numpy(dtype=float)
@@ -260,11 +443,12 @@ def _plot(sample, output_dir: Path, stem: str, target_pass: str, bins: int):
         residual = y - prediction
         offset = float(np.sum(weights * residual) / np.sum(weights))
         chi2 = float(np.sum(weights * (residual - offset) ** 2))
-        reduced = chi2 / max(1, len(sample) - 1)
-        return offset, reduced
+        chi2_raw = float(np.sum(weights * residual**2))
+        dof = max(1, len(sample) - 1)
+        return offset, chi2 / dof, chi2_raw / dof
 
-    h5_offset, h5_reduced_chi2 = comparison_metrics(model_y)
-    full_offset, full_reduced_chi2 = comparison_metrics(full_history_y)
+    h5_offset, h5_reduced_chi2, h5_reduced_chi2_raw = comparison_metrics(model_y)
+    full_offset, full_reduced_chi2, full_reduced_chi2_raw = comparison_metrics(full_history_y)
     model_difference_mmag = 1000.0 * (full_history_y - model_y)
     model_difference_summary = {
         "median_mmag": float(np.median(model_difference_mmag)),
@@ -288,29 +472,44 @@ def _plot(sample, output_dir: Path, stem: str, target_pass: str, bins: int):
         label="Amber observed data",
         zorder=2,
     )
-    axis.scatter(
-        x,
-        model_y,
-        color="#13851b",
-        s=11,
-        alpha=0.60,
-        linewidths=0,
-        rasterized=True,
-        label="Reader H5 (rank-one history export)",
-        zorder=3,
-    )
-    axis.scatter(
-        x,
-        full_history_y,
-        color="#df7810",
-        marker="x",
-        s=13,
-        alpha=0.58,
-        linewidths=0.7,
-        rasterized=True,
-        label="Saved joint fit (full tile histories)",
-        zorder=4,
-    )
+    if uniform_ice_nm is not None:
+        uniform_y = sample["uniform_ice_anomaly_mag"].to_numpy(dtype=float)
+        u_offset, u_chi2_after, u_chi2_raw = comparison_metrics(uniform_y)
+        axis.scatter(
+            x,
+            uniform_y,
+            color="#2b6e1f",
+            s=11,
+            alpha=0.62,
+            linewidths=0,
+            rasterized=True,
+            label=f"Reader H5 (uniform {uniform_ice_nm:.0f} nm ice vs 0 nm)",
+            zorder=3,
+        )
+    else:
+        axis.scatter(
+            x,
+            model_y,
+            color="#13851b",
+            s=11,
+            alpha=0.60,
+            linewidths=0,
+            rasterized=True,
+            label="Reader H5 (rank-one history export)",
+            zorder=3,
+        )
+        axis.scatter(
+            x,
+            full_history_y,
+            color="#df7810",
+            marker="x",
+            s=13,
+            alpha=0.58,
+            linewidths=0.7,
+            rasterized=True,
+            label="Saved joint fit (full tile histories)",
+            zorder=4,
+        )
     line_x = np.linspace(float(np.min(x)), float(np.max(x)), 200)
     slope, intercept = fit.beta
     slope_error, intercept_error = fit.sd_beta
@@ -347,44 +546,77 @@ def _plot(sample, output_dir: Path, stem: str, target_pass: str, bins: int):
     axis.set_xlim(-2.0, 2.0)
     axis.set_ylim(-0.15, 0.15)
     axis.set_xlabel(
-        r"Reference color: $m_{F087}-m_{F158}$ (EP3 pass 1; mag)", fontsize=12
+        rf"Reference color: $m_{{{color_blue}}}-m_{{{color_red}}}$ (EP3 pass 1; mag)",
+        fontsize=12,
     )
     axis.set_ylabel(
-        r"Differential anomaly: $\Delta(m_{F129}-m_{F184})$ "
-        f"(EP3 pass 5 − pass 1; mag)",
+        rf"Differential anomaly: $\Delta(m_{{{anomaly_blue}}}-m_{{{anomaly_red}}})$ "
+        f"({target_pass.replace('_', ' ').upper().replace('PASS', 'pass ')} − EP3 pass 1; mag)",
         fontsize=12,
     )
     axis.grid(True, alpha=0.22)
     axis.legend(loc="upper right", fontsize=9, framealpha=0.94)
-    colorbar = figure.colorbar(points, ax=axis, pad=0.025)
-    colorbar.set_label(r"Source brightness: reference $m_{F129}$ (mag)", fontsize=11)
-
-    figure.suptitle(
-        f"Amber CAR201 differential-color anomaly: F129−F184 | {target_pass} vs EP3 pass 1\n"
-        f"2026-11-17 joint fit: full histories vs reader-H5 export; "
-        f"{len(sample):,} matched stars (in-sample)",
-        fontsize=14,
-        y=0.99,
-    )
-    figure.text(
-        0.015,
-        0.93,
-        f"Reader H5: offset {1000.0 * h5_offset:+.2f} mmag; "
-        f"χ²ν {h5_reduced_chi2:.2f}\n"
-        f"Full histories: offset {1000.0 * full_offset:+.2f} mmag; "
-        f"χ²ν {full_reduced_chi2:.2f}\n"
-        f"Full−H5 anomaly: RMS {model_difference_summary['rms_mmag']:.2f} mmag",
+    if uniform_ice_nm is not None:
+        stats_text = (
+            f"Uniform {uniform_ice_nm:.0f} nm (Reader H5):\n"
+            f"Model median: {1000.0 * float(np.median(uniform_y)):+.2f} mmag\n"
+            f"Weighted offset (data−model): {1000.0 * u_offset:+.2f} mmag\n"
+            f"χ²ν (raw / after offset): {u_chi2_raw:.2f} / {u_chi2_after:.2f}"
+        )
+    else:
+        stats_text = (
+            f"Reader H5: offset {1000.0 * h5_offset:+.2f} mmag; "
+            f"χ²ν {h5_reduced_chi2:.2f}\n"
+            f"Full histories: offset {1000.0 * full_offset:+.2f} mmag; "
+            f"χ²ν {full_reduced_chi2:.2f}\n"
+            f"Full−H5 anomaly: RMS {model_difference_summary['rms_mmag']:.2f} mmag"
+        )
+    axis.text(
+        0.018,
+        0.968,
+        stats_text,
+        transform=axis.transAxes,
         ha="left",
         va="top",
         fontsize=9,
-        bbox={"boxstyle": "round,pad=0.35", "facecolor": "white", "alpha": 0.9},
+        bbox={"boxstyle": "round,pad=0.38", "facecolor": "white", "edgecolor": "0.7", "alpha": 0.94},
+        zorder=7,
     )
-    figure.tight_layout(rect=(0.015, 0.02, 0.99, 0.90))
+    colorbar = figure.colorbar(points, ax=axis, pad=0.025)
+    colorbar.set_label(
+        rf"Source brightness: reference $m_{{{brightness_filter}}}$ (mag)", fontsize=11
+    )
+
+    if uniform_ice_nm is not None:
+        subtitle_line = (
+            f"2026-11-17 joint modulated H5 evaluated at uniform {uniform_ice_nm:.0f} nm ice vs 0 nm; "
+            f"{len(sample):,} matched stars"
+        )
+        footer_text = (
+            f"Per-star BT-Settl SEDs and detector-specific Roman v8 effective areas evaluated at uniform "
+            f"{uniform_ice_nm:.0f} nm ice on each star's SCA/tile."
+        )
+    else:
+        subtitle_line = (
+            f"2026-11-17 joint fit: full histories vs reader-H5 export; "
+            f"{len(sample):,} matched stars (in-sample)"
+        )
+        footer_text = (
+            "Saved fit retains independent per-tile histories on its native 5-nm grid; "
+            "the reader H5 uses a rank-one history export on its 1-nm grid."
+        )
+
+    figure.suptitle(
+        f"Amber CAR201 differential-color anomaly: {anomaly_blue}−{anomaly_red} | {target_pass} vs EP3 pass 1\n"
+        + subtitle_line,
+        fontsize=14,
+        y=0.985,
+    )
+    figure.tight_layout(rect=(0.015, 0.025, 0.99, 0.915))
     figure.text(
         0.5,
         0.008,
-        "Saved fit retains independent per-tile histories on its native 5-nm grid; "
-        "the reader H5 uses a rank-one history export on its 1-nm grid.",
+        footer_text,
         ha="center",
         fontsize=8,
     )
@@ -399,10 +631,11 @@ def _plot(sample, output_dir: Path, stem: str, target_pass: str, bins: int):
     summary = {
         "target_pass": target_pass,
         "reference_pass": REFERENCE_PASS,
-        "reference_color": "F087 - F158",
-        "anomaly": "observed/model delta(F129) - delta(F184)",
-        "source_brightness": "reference F129 magnitude",
+        "reference_color": f"{color_blue} - {color_red}",
+        "anomaly": f"observed/model delta({anomaly_blue}) - delta({anomaly_red})",
+        "source_brightness": f"reference {brightness_filter} magnitude",
         "model": "2026-11-17 joint CAR190 + Amber fit",
+        "uniform_ice_nm": float(uniform_ice_nm) if uniform_ice_nm is not None else None,
         "reader_h5_prediction_column": MODEL_COLUMN,
         "full_history_prediction_column": FULL_HISTORY_COLUMN,
         "full_history_source": (
@@ -418,11 +651,13 @@ def _plot(sample, output_dir: Path, stem: str, target_pass: str, bins: int):
             "reader_h5_rank_one_history_export": {
                 "weighted_data_minus_model_offset_mag": h5_offset,
                 "weighted_data_minus_model_offset_mmag": 1000.0 * h5_offset,
+                "reduced_chi2_raw": h5_reduced_chi2_raw,
                 "reduced_chi2_after_fitted_offset": h5_reduced_chi2,
             },
             "saved_fit_full_tile_histories": {
                 "weighted_data_minus_model_offset_mag": full_offset,
                 "weighted_data_minus_model_offset_mmag": 1000.0 * full_offset,
+                "reduced_chi2_raw": full_reduced_chi2_raw,
                 "reduced_chi2_after_fitted_offset": full_reduced_chi2,
             },
         },
@@ -433,17 +668,56 @@ def _plot(sample, output_dir: Path, stem: str, target_pass: str, bins: int):
         "output_png": str(png_path),
         "output_pdf": str(pdf_path),
     }
+    if uniform_ice_nm is not None:
+        summary["model_comparisons"][f"reader_h5_uniform_{int(round(uniform_ice_nm))}nm"] = {
+            "model_median_mmag": 1000.0 * float(np.median(uniform_y)),
+            "weighted_data_minus_model_offset_mag": u_offset,
+            "weighted_data_minus_model_offset_mmag": 1000.0 * u_offset,
+            "reduced_chi2_raw": u_chi2_raw,
+            "reduced_chi2_after_fitted_offset": u_chi2_after,
+        }
     return summary, png_path, pdf_path
 
 
 def main(argv=None):
     args = _parse_args(argv)
+    validation = json.loads(args.model_validation.read_text())
     sample, reference_match_difference = _assemble_sample(
-        args.predictions, args.amber_photometry, args.target_pass
+        args.predictions,
+        args.amber_photometry,
+        args.target_pass,
+        anomaly_blue=args.anomaly_blue,
+        anomaly_red=args.anomaly_red,
+        color_blue=args.color_blue,
+        color_red=args.color_red,
+        brightness_filter=args.brightness_filter,
     )
+    if args.uniform_ice_nm is not None:
+        sample["uniform_ice_anomaly_mag"] = _evaluate_uniform_ice_h5(
+            sample=sample,
+            h5_path=Path(validation["output"]),
+            amber_path=args.amber_photometry,
+            effarea_dir=args.effarea_dir,
+            sed_posteriors_path=args.sed_posteriors,
+            sed_grid_path=args.sed_grid,
+            target_pass=args.target_pass,
+            anomaly_blue=args.anomaly_blue,
+            anomaly_red=args.anomaly_red,
+            ice_thickness_nm=args.uniform_ice_nm,
+        )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     summary, png_path, pdf_path = _plot(
-        sample, args.output_dir, args.stem, args.target_pass, args.bins
+        sample,
+        args.output_dir,
+        args.stem,
+        args.target_pass,
+        args.bins,
+        anomaly_blue=args.anomaly_blue,
+        anomaly_red=args.anomaly_red,
+        color_blue=args.color_blue,
+        color_red=args.color_red,
+        brightness_filter=args.brightness_filter,
+        uniform_ice_nm=args.uniform_ice_nm,
     )
     summary.update(
         {
@@ -453,7 +727,6 @@ def main(argv=None):
             "reference_magnitude_max_match_difference_mag": reference_match_difference,
         }
     )
-    validation = json.loads(args.model_validation.read_text())
     summary["model_h5"] = validation["output"]
     summary["model_h5_sha256"] = validation["output_sha256"]
     summary["reader_h5_limitations"] = validation.get("outstanding_limitations", [])
@@ -466,7 +739,7 @@ def main(argv=None):
     for label, values in summary["model_comparisons"].items():
         print(
             f"{label}: offset {values['weighted_data_minus_model_offset_mmag']:+.2f} mmag; "
-            f"reduced chi2 {values['reduced_chi2_after_fitted_offset']:.2f}"
+            f"reduced chi2 (raw / after offset) {values['reduced_chi2_raw']:.2f} / {values['reduced_chi2_after_fitted_offset']:.2f}"
         )
     print(f"Wrote {png_path}")
     print(f"Wrote {pdf_path}")

@@ -29,6 +29,12 @@ from wfi_pipeline_defaults import (
     FULL_TMM_MAP_MAX_EVALUATIONS,
     FULL_TMM_MAP_XTOL,
     FULL_TMM,
+    FULL_TMM_AR_HGCDTE_MODULATION_PRIOR_SIGMA_LOG,
+    FULL_TMM_HGCDTE_NK_SCALE_PRIOR_SIGMA_LOG,
+    FULL_TMM_ICE_REAL_INDEX,
+    FULL_TMM_INITIAL_THICKNESS_PRIOR_LOG_SIGMA,
+    FULL_TMM_INITIAL_THICKNESS_PRIOR_MEDIAN_NM,
+    FULL_TMM_THIRD_DECON_WARMUP_PRIOR_LOG_SIGMA,
     JOINT_EXPERIMENT_NAME,
     JOINT_MODULATED_BUNDLE_NAME,
     JOINT_FIT_FTOL,
@@ -332,6 +338,44 @@ class PipelineRun:
                 "map_max_evaluations": FULL_TMM_MAP_MAX_EVALUATIONS,
                 "map_ftol": FULL_TMM_MAP_FTOL,
                 "map_xtol": FULL_TMM_MAP_XTOL,
+            },
+            "full_tmm_model": {
+                "initial_thickness_prior_median_nm": (
+                    FULL_TMM_INITIAL_THICKNESS_PRIOR_MEDIAN_NM
+                ),
+                "initial_thickness_prior_log_sigma": (
+                    FULL_TMM_INITIAL_THICKNESS_PRIOR_LOG_SIGMA
+                ),
+                "reset_thickness_prior_median_nm": (
+                    FULL_TMM_INITIAL_THICKNESS_PRIOR_MEDIAN_NM
+                ),
+                "reset_thickness_prior_log_sigma": (
+                    FULL_TMM_INITIAL_THICKNESS_PRIOR_LOG_SIGMA
+                ),
+                "third_decon_thickness_prior_center": (
+                    "per_tile_constant_rate_map_warmup"
+                ),
+                "third_decon_thickness_prior_log_sigma": (
+                    FULL_TMM_THIRD_DECON_WARMUP_PRIOR_LOG_SIGMA
+                ),
+                "trajectory_rate_prior_mean_nm_day": (
+                    PRODUCTION_RATE_PRIOR_MEAN_NM_DAY
+                ),
+                "trajectory_rate_prior_log_sigma": 1.5,
+                "ice_n": "fixed_wavelength_independent",
+                "ice_n_fixed_value": FULL_TMM_ICE_REAL_INDEX,
+                "hgcdte_nk_scale_prior_log_sigma": (
+                    FULL_TMM_HGCDTE_NK_SCALE_PRIOR_SIGMA_LOG
+                ),
+                "ar_hgcdte_spectral_modulation": True,
+                "ar_hgcdte_modulation_prior_log_sigma": (
+                    FULL_TMM_AR_HGCDTE_MODULATION_PRIOR_SIGMA_LOG
+                ),
+                "incidence_angle_deg": 0.0,
+                "per_led_log_offsets": profile.fit_led_log_offsets,
+                "per_led_log_offset_prior_sigma": (
+                    profile.led_log_offset_prior_sigma_log
+                ),
             },
         }
 
@@ -713,6 +757,14 @@ class PipelineRun:
                 "--reset-config", str(self.reset_config["path"]),
                 "--workers", str(profile.workers),
             ]
+            if profile.fit_led_log_offsets:
+                command.extend(
+                    (
+                        "--fit-led-log-offsets",
+                        "--led-log-offset-prior-sigma-log",
+                        str(profile.led_log_offset_prior_sigma_log),
+                    )
+                )
             status = fit_root / "production_status.json"
             self._run_command(
                 "full_tmm_fit", command, detector=detector,

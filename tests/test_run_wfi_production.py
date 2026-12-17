@@ -296,6 +296,11 @@ class ProductionRunnerTests(unittest.TestCase):
                 run_emcee.call_args.kwargs["fixed_ice_n_log_constant"],
                 runner.PRODUCTION_FIXED_ICE_N_LOG_CONSTANT,
             )
+            self.assertAlmostEqual(
+                runner.production.ICE_INDEX_DEFAULT
+                * np.exp(runner.PRODUCTION_FIXED_ICE_N_LOG_CONSTANT),
+                1.25,
+            )
             self.assertEqual(len(run_tile_jobs.call_args.args[0]), 4)
             self.assertEqual(run_tile_jobs.call_args.args[1:], (1, 1800.0))
             self.assertTrue(output_root.is_dir())
