@@ -438,8 +438,8 @@ evaluate the model on a 480--2700 nm wavelength grid and assume:
 - three independent AR layers;
 - lossless AR layers, with $k=0$ fixed;
 - light arrives perpendicular to the detector surface;
-- 80 K reference optical constants for HgCdTe with composition $x=0.445$,
-  treated as optically thick.
+- 80 K reference optical constants for HgCdTe with composition $x=0.445$
+  (Mouzali 2015), treated as optically thick.
 
 For incident admittance $Y_0$ and HgCdTe substrate admittance $Y_s$, let
 $(U,V)$ be the transfer-boundary pair after the ice layer and the three AR
@@ -538,8 +538,12 @@ at the AR design wavelength.
 #### Ice Optical Index and Incidence
 
 We model the ice film as lossless ($k=0$) at normal incidence with a baseline
-refractive index of $n=1.25$, fitting one positive, wavelength-independent
-scale factor per tile in the RCS-only fit.
+refractive index fixed at $n=1.25$, independent of wavelength and tile,
+representative of cryogenic vapor-deposited amorphous water ice (Westley et al.
+1998; Mastrapa et al. 2008). Because thin-film interference directly constrains
+optical path length $n d$, physical thicknesses inferred under a fixed index
+scale approximately inversely with the adopted $n$ (a $\pm 4\%$ shift in $n$
+corresponds to roughly $\mp 12\,\mathrm{nm}$ at $300\,\mathrm{nm}$).
 
 ### 3.2 Tile Ice-Deposition Rate and Thickness-History Model
 
@@ -597,10 +601,16 @@ The observed group mean is $y=S'/N$. Let $m^0_{kg}$ denote the predicted
 reference-relative log change from the band-integrated TMM response (Eq. 7). The fitted
 $\gamma_{k,s}$ is the wavelength-independent grey log-response correction for
 segment $s$, added to the observed group mean and set to zero in the reference
-segment. The within-group residual sum of squares is
+segment. We also fit a time-independent log-response offset
+$\delta_{k,\ell(g)}$ for each tile $k$ and LED $\ell(g)$; it is applied only to
+nonreference observations, leaving each LED's first observation as its
+normalization anchor. The within-group residual sum of squares is
 
 $$
-\mathrm{SSE}=Q'-\frac{(S')^2}{N}+N(m^0-y-\gamma_{k,s})^2.
+\mathrm{SSE}=Q'-\frac{(S')^2}{N}
+  +N\left(m^0_{kg}
+  +\mathbb{1}_{g\ne g_0(\ell(g))}\delta_{k,\ell(g)}
+  -y_{kg}-\gamma_{k,s(g)}\right)^2.
 $$
 
 The exact SSE (Eq. 12) separates into the data-only within-group scatter
@@ -615,15 +625,23 @@ $$
 \mathcal{L}_{\mathrm{RCS}}=
 \frac{1}{2\sigma_{\log}^2}\sum_{k,g}
 w_{kg}\,N_{kg}
-\left[m^0_{kg}(\theta)-y_{kg}-\gamma_{k,s(g)}\right]^2.
+\left[m^0_{kg}(\theta)
++\mathbb{1}_{g\ne g_0(\ell(g))}\delta_{k,\ell(g)}
+-y_{kg}-\gamma_{k,s(g)}\right]^2.
 $$
 
 Here $k$ indexes tiles, $g$ indexes LED/observation groups,
 $y_{kg}=S'_{kg}/N_{kg}$
 is the corrected observed mean, $m^0_{kg}$ is the TMM-predicted log change from
-that LED's first observation, and $s(g)$ is the reset segment containing group
-$g$. The log-response noise scale is $\sigma_{\log}=0.005$. The weights $w_{kg}$
-set the relative influence of each group. For each tile $k$, let
+that LED's first observation, $\delta_{k,\ell(g)}$ is the fitted per-tile,
+per-LED offset, and $s(g)$ is the reset segment containing group $g$.
+$g_0(\ell)$ denotes the first observation group for LED $\ell$, so the indicator
+is zero for the reference observation and one otherwise. Each offset has an
+independent zero-centered normal prior with standard deviation 0.01 in log
+response. The log-response noise scale is $\sigma_{\log}=0.005$. These are
+fitted model nuisance parameters, not additional count-space corrections. The
+weights $w_{kg}$ set the relative influence of each group. For each tile $k$,
+let
 $\widetilde N_k=\operatorname{median}_g(N_{kg})$ be its median valid-pixel
 count. The per-tile normalization $w_{kg}=1/\widetilde N_k$ weights each group
 by its valid-pixel count relative to the tile median.
@@ -644,7 +662,8 @@ $\mu_j$ and standard deviation $s_j$.
 
 Using the six LED time series, the RCS-only fit estimates the full optical stack
 and independent per-tile ice histories, including AR and HgCdTe properties,
-ice-index scales, spectral adjustments, and deposition trajectories.
+spectral adjustments, and deposition trajectories. The lossless ice refractive
+index is fixed at $n=1.25$.
 
 The full-stack transfer matrix (Eqs. 5--7) is evaluated while the optical state is being
 fit. Once an optical state is fixed, trajectory evaluation interpolates
@@ -665,13 +684,12 @@ fit to stabilize the brief third decontamination boundary.
 | AR absorption $k$ | Fixed at zero |
 | HgCdTe $n$ and $k$ scales | Independent positive scales per tile; zero-centered normal priors in log scale, standard deviation 0.25 |
 | AR $n$ (independent for each layer) and HgCdTe $n,k$ spectral adjustments | Six broad Gaussian wavelength modes anchored at 1050 nm; separate mode coefficients per AR layer; zero-centered normal priors in log scale, standard deviation 0.10 |
-| Ice real-index scale | Positive, wavelength-independent scale per tile; zero-centered normal prior in log scale, standard deviation 0.01 |
-| Ice absorption $k$ and incidence | Ice $k=0$; normal incidence |
+| Ice refractive index and incidence | Fixed at $n=1.25$ (wavelength-independent); lossless ($k=0$) at normal incidence |
 | Initial, post-Decon2, and post-dryout starting ice thickness | Positive per tile; lognormal prior median 10 nm and log standard deviation 1.5 |
 | Post-Decon3 starting ice thickness in the Stage 1 MAP fit | Positive per tile; lognormal prior median set from that tile's independent constant-rate warm-up fit; log standard deviation 0.10 |
 | Ice deposition rate | Positive per-tile log-rate at every RCS repeat node; independent lognormal priors with median 12 nm/day and log standard deviation 1.5; no temporal smoothness penalty |
 | Post-reset response offset $\gamma_{k,s}$ | One wavelength-independent log correction per tile and reset; zero-centered normal prior, standard deviation 0.1 |
-| Per-LED log offset | Fixed at zero |
+| Per-LED log offset $\delta_{k,\ell}$ | One time-independent, wavelength-independent log-response offset per tile and LED, applied to nonreference observations; zero-centered normal prior, standard deviation 0.01 |
 
 **Table 3. RCS-only fit parameterization, priors, and fixed conventions.**
 
@@ -746,19 +764,36 @@ $$
      {P^{\mathrm{ice\text{-}free}}_{\mathrm{sub},D,k}(\lambda)}.
 $$
 
-For star $s$, filter $f$, and visit $v$, the band-integrated model rate and
-reference-visit-relative magnitude prediction are
+For stellar photometry, we predict the band-normalized substrate response as
+the ratio of separately integrated ice-covered and ice-free powers:
 
 $$
 \begin{aligned}
-I_{sfv}&=\int S_s^{\mathrm{ph}}(\lambda)
- A_{Df}(\lambda)\,\mathcal{R}_{D,k(s,f,v)}(\lambda,t_v)\,d\lambda,\\
+N_{sfv}&=\int S_s^{\mathrm{ph}}(\lambda) A_{Df}(\lambda)
+ P^{\mathrm{ice,mod}}_{\mathrm{sub},D,k(s,f,v)}
+   (\lambda,d_{k(s,f,v)}(t_v))\,d\lambda,\\
+C_{sfv}&=\int S_s^{\mathrm{ph}}(\lambda) A_{Df}(\lambda)
+ P^{\mathrm{ice\text{-}free}}_{\mathrm{sub},D,k(s,f,v)}
+   (\lambda)\,d\lambda,\\
+I_{sfv}&=\frac{N_{sfv}}{C_{sfv}}\,
+ \exp\!\left(\gamma_{D,k(s,f,v),s(v)}\right),\\
 \widehat{\Delta m}_{sfv}
   &=-\frac{2.5}{\ln 10}\ln\!\left(\frac{I_{sfv}}{I_{sfv_0}}\right).
 \end{aligned}
 $$
 
-The fixed reference visit $v_0$ is EP3 pass 1 for every star/filter group.
+Here $k(s,f,v)$ is the tile sampled by the star in that visit, $s(v)$ is its
+reset segment, and $\gamma_{D,k,s}$ is the fixed per-tile, per-reset-segment
+log-response offset carried over from the RCS-only fit. The clean integral is
+evaluated separately for each visit's tile, so the ratio of band integrals is
+not generally equal to the band integral of $\mathcal{R}_{D,k}$. For the RCS
+term, the six LED bandpasses are represented by the wavelength nodes and
+quadrature weights of the reference bandpass characterization. These
+conventions preserve the respective instrumental band responses; both data
+terms use the modulated TMM optical state and the jointly refined tile ice
+histories. The per-tile, per-reset-segment correction $\gamma_{D,k,s}$ remains
+fixed at its RCS-only estimate. The fixed reference visit $v_0$ is EP3 pass 1
+for every star/filter group.
 
 #### Spectral-Modulation Basis Specification
 
@@ -833,7 +868,7 @@ H_7(\lambda)&=
 \end{aligned}
 $$
 
-The 15 functions in Eq. (15) are ordered from Eqs. (19)--(22) as
+The 15 functions in Eq. (15) are ordered from Eqs. (20)--(22) as
 $B_j=G_j$ for $j=1,\ldots,7$, $B_8=H_0$ (blue endpoint), $B_9=H_7$
 (red endpoint), and $B_{9+i}=H_i$ for LED $i=1,\ldots,6$. Thus the
 LED-centered coefficient directly sets $g_D$ or $\phi_D$ at that LED center;
@@ -844,10 +879,9 @@ All modes join continuously with zero slope at their knots. Log-amplitude
 coefficients are bounded by $\pm 0.30$ for gap and LED modes and $\pm 0.60$ at the
 endpoints. Phase coefficients are bounded by $\pm 1$ rad.
 
-The amplitude relative-entropy and amplitude/phase curvature penalties
-regularize wavelength-dependent spectral structure. The phase-coefficient term
-applies quadratic shrinkage to each phase coefficient. Their numerical
-definitions and weights are given in Section 5.4 (Eqs. 30--32).
+The log-amplitude is regularized by relative-entropy and curvature penalties.
+The phase coefficients are subject to a zero-centered quadratic penalty.
+Numerical definitions and weights are given in Section 5.4 (Eqs. 30--32).
 
 #### RCS and Stellar Photometry Data Terms
 
@@ -894,7 +928,7 @@ subsequent rate controls to adjust (log-prior width 1.5).
 | Quantity | Parameterization | Prior, bounds, or fixed convention |
 | --- | --- | --- |
 | Log-amplitude coefficients $a_{D,j}$ | Shared by tiles on a detector; gap/LED and endpoint coefficients | Bounds $\pm 0.30$ and $\pm 0.60$, respectively; relative-entropy and curvature penalties (Eqs. 30--31) |
-| Phase coefficients $p_{D,j}$ | Shared by tiles on a detector | Bounds $\pm 1$ rad; coefficient-shrinkage penalty (Eq. 32) |
+| Phase coefficients $p_{D,j}$ | Shared by tiles on a detector | Bounds $\pm 1$ rad; zero-centered quadratic penalty (Eq. 32) |
 | Segment-start thickness adjustments $\delta d_{0,k,s}$ | Log adjustments about the starting RCS-derived ice-thickness history, per tile and segment | Zero-centered normal prior; standard deviation 1.5, except 0.10 after the third decontamination; optimizer bounds $\pm\ln(4)$ |
 | Rate multipliers $\delta q_{k,s,j}$ | Per-tile log multipliers on baseline deposition, with at-most-two-day knot spacing | Zero-centered normal prior, standard deviation 1.5; optimizer bounds $\pm\ln(4)$ |
 | Post-reset response offsets | Fixed from the starting RCS-derived ice-thickness history; one per tile and reset | Retained at their RCS-only MAP values |
@@ -997,8 +1031,7 @@ $$
 Thus $u=0$ is the red support edge and $u=1$ is the blue edge (Eq. 29). In the
 two regularization integrals below (Eqs. 30--31), $g_D(u)$ and $\phi_D(u)$ are
 the wavelength-domain curves evaluated at $\lambda_D(u)$; the basis knots
-and functions are unchanged. The phase-coefficient penalty (Eq. 32) acts
-directly on the fitted coefficients.
+and functions are unchanged.
 
 $$
 \mathcal{P}_{\mathrm{entropy}}=
@@ -1020,14 +1053,17 @@ $$
 
 The entropy integral is evaluated by trapezoidal quadrature; curvature is
 estimated by second finite differences on the same uniform 513-point $u$ grid.
-For a fit to detector $D$, the phase-coefficient penalty is
+For a fit to detector $D$, the phase coefficients are regularized as
 
 $$
-\mathcal{P}_{\mathrm{phase}}=\lambda_{\mathrm{phase}}\sum_{j=1}^{15}p_{D,j}^2.
+\mathcal{P}_{\mathrm{phase}}=
+\lambda_{\mathrm{phase}}\sum_{j=1}^{15}p_{D,j}^2.
 $$
 
 The production weights are $\lambda_{\mathrm{entropy}}=1890.6$,
-$\lambda_{\mathrm{curvature}}=0.01$, and $\lambda_{\mathrm{phase}}=200$. A
+$\lambda_{\mathrm{curvature}}=0.01$, and $\lambda_{\mathrm{phase}}=200$
+(corresponding to a zero-centered Gaussian prior width of $0.05\,\mathrm{rad}$,
+or $\approx 2.9^\circ$, on each phase coefficient). A
 curvature-weight sweep on WFI01 across $10^{-4}$--$10^{-2}$ shifted CAR201
 predictions by less than 1.4 mmag at the 95th percentile while leaving CAR190
 weighted $\chi^2$ virtually unchanged; we adopt $0.01$ across all detectors.
@@ -1482,11 +1518,14 @@ CAR201 stellar photometry for comparison.
 - Gaia Collaboration, Vallenari, A., Brown, A. G. A., et al. 2023, “Gaia Data Release 3: Summary of the Content and Survey Properties,” *Astronomy & Astrophysics*, 674, A1 ([doi:10.1051/0004-6361/202243940](https://doi.org/10.1051/0004-6361/202243940)).
 - Husser, T.-O., Wende-von Berg, S., Dreizler, S., Homeier, D., Reiners, A., Barman, T., & Hauschildt, P. H. 2013, “A New Extensive Library of PHOENIX Stellar Atmospheres and Synthetic Spectra,” *Astronomy & Astrophysics*, 553, A6 ([doi:10.1051/0004-6361/201219058](https://doi.org/10.1051/0004-6361/201219058)).
 - Johnson, S. A., Penny, M., Gaudi, B. S., et al. 2020, “Predictions of the Nancy Grace Roman Space Telescope Galactic Exoplanet Survey. II. Free-Floating Planet Detection Rates,” *The Astronomical Journal*, 160, 123 ([doi:10.3847/1538-3881/aba75b](https://doi.org/10.3847/1538-3881/aba75b)).
+- Mastrapa, R. M. E., Sandford, S. A., Roush, T. L., Cruikshank, D. P., & Dalle Ore, C. M. 2008, “Optical Constants of Amorphous and Crystalline $\mathrm{H_2O}$-Ice in the Near Infrared from 1.1 to 2.6 $\mu$m,” *Icarus*, 197, 307 ([doi:10.1016/j.icarus.2008.04.008](https://doi.org/10.1016/j.icarus.2008.04.008)).
+- Mouzali, S. 2015, “Modélisation spectrale des matrices de détection infrarouge en HgCdTe : application à un micro-spectromètre,” Ph.D. thesis, Université Paris-Saclay / ONERA (`tel-01281981`).
 - Penny, M. T., Gaudi, B. S., Kerins, E., et al. 2019, “Predictions of the WFIRST Microlensing Survey. I. Bound Planet Detection Rates,” *The Astrophysical Journal Supplement Series*, 241, 3 ([doi:10.3847/1538-4365/aafb69](https://doi.org/10.3847/1538-4365/aafb69)).
 - Roman Observations Time Allocation Committee & Core Community Survey Definition Committees 2025, “Roman Observations Time Allocation Committee: Final Report and Recommendations,” arXiv:2505.10574 ([doi:10.48550/arXiv.2505.10574](https://doi.org/10.48550/arXiv.2505.10574)).
 - Schlieder, J. E., Barclay, T., Barnes, A., et al. 2024, “Survey Science with the Nancy Grace Roman Space Telescope Wide Field Instrument,” *Proceedings of SPIE*, 13092, 130920S ([doi:10.1117/12.3020622](https://doi.org/10.1117/12.3020622)).
 - Skrutskie, M. F., Cutri, R. M., Stiening, R., et al. 2006, “The Two Micron All Sky Survey (2MASS),” *The Astronomical Journal*, 131, 1163 ([doi:10.1086/498708](https://doi.org/10.1086/498708)).
 - Speagle, J. S. 2020, “dynesty: A Dynamic Nested Sampling Package for Estimating Bayesian Posteriors and Evidences,” *Monthly Notices of the Royal Astronomical Society*, 493, 3132 ([doi:10.1093/mnras/staa278](https://doi.org/10.1093/mnras/staa278)).
+- Westley, M. S., Baratta, G. A., & Baragiola, R. A. 1998, “Density and Index of Refraction of Water Ice Films Vapor Deposited at Low Temperatures,” *The Journal of Chemical Physics*, 108, 3321 ([doi:10.1063/1.475730](https://doi.org/10.1063/1.475730)).
 
 \clearpage
 
