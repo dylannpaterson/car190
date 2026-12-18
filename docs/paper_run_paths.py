@@ -13,19 +13,25 @@ class PaperRunPaths:
     statistics_dir: Path
     production_dir: Path
     input_dir: Path | None
+    model_route: str = "relative_response"
+    reset_days: tuple[float, ...] = ()
+    reset_names: tuple[str, ...] = ()
 
 
 def resolve_pipeline_run(path: Path) -> PaperRunPaths:
     """Resolve a pipeline run root, date root, or its ``production`` parent.
 
     Supported inputs include the pipeline output directory itself, its date
-    directory (for example ``20261117``), or the date directory's
-    ``production`` directory. The pipeline manifest is authoritative for the
-    corresponding input-data root.
+    directory (for example ``20261216`` or ``20261117``), or the date
+    directory's ``production`` directory. The pipeline manifest is
+    authoritative for the model route, reset boundaries, and input-data root.
     """
     requested = Path(path).expanduser().resolve()
     candidates = (
         requested,
+        requested / "full_tmm_pipeline",
+        requested / "production/pipeline_runs/full_tmm",
+        requested / "pipeline_runs/full_tmm",
         requested / "production/pipeline_runs/relative_response",
         requested / "pipeline_runs/relative_response",
     )
@@ -35,7 +41,7 @@ def resolve_pipeline_run(path: Path) -> PaperRunPaths:
     )
     if run_root is None:
         raise FileNotFoundError(
-            f"No relative-response pipeline manifest found at or below {requested}"
+            f"No pipeline manifest found at or below {requested}"
         )
 
     manifest = json.loads((run_root / "pipeline_manifest.json").read_text())
@@ -52,9 +58,26 @@ def resolve_pipeline_run(path: Path) -> PaperRunPaths:
 
     input_value = manifest.get("input_path")
     input_dir = Path(input_value).expanduser().resolve() if input_value else None
+    model_route = str(manifest.get("model_route") or "relative_response")
+    settings = manifest.get("settings", {})
+    reset_config_events = settings.get("reset_configuration", {}).get("events", [])
+    if reset_config_events:
+        reset_days = tuple(float(event["day"]) for event in reset_config_events)
+        reset_names = tuple(str(event["name"]) for event in reset_config_events)
+    else:
+        raw_days = settings.get("reset_event_days") or ()
+        reset_days = tuple(float(day) for day in raw_days)
+        default_names = ("second_decon", "third_decon", "dry_out")
+        reset_names = tuple(
+            default_names[i] if i < len(default_names) else f"reset_{i + 2}"
+            for i in range(len(reset_days))
+        )
     return PaperRunPaths(
         run_root=run_root,
         statistics_dir=statistics_dir,
         production_dir=production_dir,
         input_dir=input_dir,
+        model_route=model_route,
+        reset_days=reset_days,
+        reset_names=reset_names,
     )

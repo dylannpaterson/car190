@@ -40,20 +40,21 @@ through thin-film interference. We combine high-cadence Relative Calibration
 System (RCS) flat fields in six LED bands (624--1670 nm) with multi-epoch stellar
 photometry in eight broad filters (470--2335 nm). A thin-film optical model
 infers spatially resolved ice thickness from the flats, and joint fitting with
-the stellar data refines the histories and detector response between and beyond
-the LED bands. Across 12 September--17 November 2026 (three intervals separated
-by spacecraft decontaminations, allowing residual ice after each reset), mean
-deposition rates declined from 9.9 to 9.0 and 8.1 nm/day. At the final
-observation, modeled ice reached 306.1 nm in WFI01, above the nominal 300 nm
-limit, just before a 10-day dryout began. Relative to zero modeled ice, the
-RCS-only fit lowers stellar residual scatter in all 144 detector/filter
-combinations, with joint fitting giving the largest further gains in the bluest
-and reddest filters. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding
-mid-season decontaminations across 70.5-day seasons requires rates near 4 nm/day,
-unless extended dryouts deplete the local volatile reservoir. Correcting ice in
-microlensing light curves is further complicated by time-varying composite
-spectral energy distributions from blended magnified and unmagnified stars.
-Slitless-prism spectroscopy can independently test the reconstruction.
+stellar photometry refines the histories and detector response between and
+beyond the LED bands. Across 12 September--14 December 2026 (four intervals
+separated by two brief decontaminations and an extended dryout, allowing residual
+ice after each reset), mean deposition declined from 10.0 to 9.1 and
+8.0 nm/day, peaking at 314.1 nm in WFI10 (above the nominal 300 nm limit)
+before the dryout. Afterward, the mean rate fell 31% to 5.5 nm/day
+(4.9--6.3 nm/day across detectors), scaling down nearly uniformly across the
+focal plane and indicating substantial depletion of a local volatile reservoir. Relative to zero modeled ice, the RCS-only fit lowers
+stellar residual scatter in all 144 detector/filter combinations, with joint
+fitting giving the largest further gains in the bluest and reddest filters. For
+the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
+decontaminations across 70.5-day seasons (~4.3 nm/day) still requires a further
+~30% drop on the fastest detectors, while blended microlensing events exhibit
+time-varying composite spectral energy distributions. Slitless-prism
+spectroscopy can independently test the reconstruction.
 
 ## 1. Introduction
 
@@ -97,8 +98,8 @@ decontamination event (Decon1). The first modeled segment therefore begins just
 after Decon1 and ends at Decon2. Decon2 and Decon3 denote the second and third
 spacecraft decontamination events; they reset the ice-history segments at
 `2026-09-24T23:12:29.895 UTC` and `2026-10-20T20:34:44.531 UTC`, respectively
-(elapsed days 12.90740 and 38.79785). The 10-day fourth decontamination dryout
-(Decon4) began on `2026-11-18`. We begin a new ice-history segment at the first
+(elapsed days 12.90740 and 38.79785). An extended fourth decontamination dryout
+(Decon4) began after `2026-11-18`, creating a 9.8-day gap in RCS monitoring. We begin a new ice-history segment at the first
 RCS observation after the dryout, `2026-11-28T17:39:25.115 UTC` (elapsed day
 77.67609); this observational boundary is distinct from the start of Decon4.
 The RCS observation sequence extends through
@@ -283,8 +284,9 @@ log responses from unscaled detector counts; orange points are the same matched
 exposures after photodiode/side-swap, temperature-gain, and ACM corrections.
 Circles mark CAR190 (Program 1039); triangles mark CAR216 (Program 1063). The
 separation of the colored series shows the net change introduced by the
-preprocessing sequence. Dotted and dash-dot vertical lines mark the Decon2 and
-Decon3 ice resets, respectively.
+preprocessing sequence. Dotted, dash-dot, and dash-dot-dotted vertical lines
+mark the Decon2 reset, Decon3 reset, and post-Decon4 dryout segment start,
+respectively.
 
 ### 2.2 CAR201 WFI Photometry and Source Matching
 
@@ -558,7 +560,7 @@ $$
 
 Stage 1 places one rate node at each distinct RCS repeat time, defined as the
 mean time of the LED groups in that cycle. The representative WFI02 tile has
-143 such nodes across the analyzed series. Each retained CAR216 cycle
+159 such nodes across the analyzed series. Each retained CAR216 cycle
 contributes a node at the nominal four-hour cadence where available; the grid
 otherwise follows the actual observation gaps and irregular CAR190 sampling.
 The prior treats the log deposition rate at each node independently; the fit
@@ -1099,58 +1101,115 @@ WFI02 tile 135.** The upper panel compares the constant-rate preliminary fit (da
 purple), RCS-only fit (blue), and joint fit (orange). The lower panel shows the
 corresponding ice-deposition rates; the joint-fit rate is the derivative of its
 fitted ice-thickness history evaluated on a dense date grid.
-Dotted and dash-dot vertical lines mark Decon2 and Decon3, respectively; model
-curves are drawn separately across each reset. The displayed trajectories are MAP estimates.
+Dotted, dash-dot, and dash-dot-dotted vertical lines mark Decon2, Decon3, and
+the first post-Decon4 observation, respectively; model curves are drawn
+separately across each segment, leaving the extended Decon4 dryout (9.8-day
+RCS gap) as an unobserved gap. The displayed trajectories are MAP estimates.
 Stage 1 rate estimates are placed at RCS repeat nodes and interpolated in log
 rate; the fit includes no temporal-smoothness penalty.
 
-The rate curve peaks at roughly 18--21 nm/day just after Decon2 and
-14--15 nm/day after Decon3, compared with roughly 9--10 nm/day over much of the
-trajectory. Because these rates are numerical derivatives of the piecewise MAP
-thickness history, the current data cannot distinguish rapid post-reset
-reaccumulation from boundary sensitivity. Residual detector cooling may also
-leave a time-varying response that the model attributes to ice deposition.
+On representative WFI02 tile 135, the rate curve peaks near 23 nm/day just
+after Decon2 and 12 nm/day after Decon3, compared with roughly 8--10 nm/day
+over much of Segments 1--3. Because these rates are numerical derivatives of
+the piecewise MAP thickness history, the brief post-reset peaks after Decon2
+and Decon3 cannot cleanly separate rapid redeposition of locally mobilized
+volatiles from boundary sensitivity or residual detector cooling. In the post-Decon4 segment, no analogous early rate spike is observed: tile 135
+begins near 6--7 nm/day and stays near 4.2--6.5 nm/day (mean slope 5.7 nm/day)
+across the 15.5-day interval. Rather than ruling out a brief post-dryout
+transient, however, this absence is consistent with the delayed start of
+post-Decon4 RCS monitoring: the ~20 nm starting thickness at the first
+post-dryout epoch corresponds to roughly three days of accumulation after
+recooling, when the short post-reset surge seen after Decon2 and Decon3 would
+normally have already subsided.
 
 The first fitted segment runs from the post-Decon1 reference epoch to Decon2,
 only 12.907 days later. Preliminary, unconverged fits to this short interval
 gave imprecise high rates and raised concern that the inferred thickness would
-quickly reach the 300 nm operational limit. With the completed dataset, the
-final fit now disentangles detector-optics changes from ice thickness well
-enough to estimate the segment-average rates in Table 5.
+quickly reach the 300 nm operational limit. With the completed four-interval
+dataset, the final fit now disentangles detector-optics changes from ice
+thickness well enough to estimate the segment-average and post-reset rates in
+Table 5.
 
 \pagebreak
 
 | Summary | Interval / time | Rate | Detector spread |
 | --- | --- | ---: | ---: |
-| Segment average | Post-Decon1--Decon2 (12.9 days) | 9.9 | 9.0--10.8 |
-|  | Decon2--Decon3 | 9.0 | 8.2--9.8 |
-|  | Decon3--final RCS observation | 8.1 | 7.2--9.2 |
-| Post-reset median | Decon2, 0.5 days after reset | 15.1 | 9.8--18.1 |
-|  | Decon2, 7 days after reset | 10.1 | 9.1--10.8 |
+| Segment average | Post-Decon1--Decon2 (11.3 days) | 10.0 | 9.1--10.9 |
+|  | Decon2--Decon3 (24.7 days) | 9.1 | 8.2--9.9 |
+|  | Decon3--Decon4 (29.0 days) | 8.0 | 7.0--9.1 |
+|  | Post-Decon4--final RCS observation (15.5 days) | 5.5 | 4.9--6.3 |
+| Post-reset median | Decon2, 0.5 days after reset | 15.2 | 10.4--16.6 |
+|  | Decon2, 7 days after reset | 10.1 | 9.0--10.8 |
 |  | Decon2, 20 days after reset | 8.0 | 7.2--8.6 |
-|  | Decon3, 0.5 days after reset | 12.7 | 10.7--14.8 |
-|  | Decon3, 7 days after reset | 8.7 | 7.6--9.4 |
+|  | Decon3, 0.5 days after reset | 11.9 | 8.3--14.2 |
+|  | Decon3, 7 days after reset | 8.6 | 7.6--9.3 |
 |  | Decon3, 20 days after reset | 6.7 | 6.0--7.3 |
+|  | Post-Decon4, 0.5 days after first observation | 5.4 | 5.0--5.7 |
+|  | Post-Decon4, 7 days after first observation | 5.9 | 5.3--6.4 |
+|  | Post-Decon4, 14 days after first observation | 6.1 | 5.5--6.5 |
 
 **Table 5. Segment-average and post-reset ice-deposition rates from the final
 joint model.** Each detector's segment-average rate is the mean of its 256
-tile-wise thickness slopes over the segment; each post-reset rate is the median
-across that detector's tiles at the stated elapsed time. Segment rows report the
-mean and min--max range across detectors; post-reset rows report the median and
-10th--90th percentile across detector medians. Rates and spreads are in nm/day.
-Reset jumps are excluded, and post-reset rates are interpolated within each
-reset segment.
+tile-wise thickness slopes over the segment (parenthetical durations give the
+fitted span between first and last RCS nodes in each segment); each post-reset
+rate is the median across that detector's tiles at the stated elapsed time.
+Segment rows report the mean and min--max range across detectors; post-reset
+rows report the median and 10th--90th percentile across detector medians. Rates
+and spreads are in nm/day. Reset jumps are excluded, and post-reset rates are
+interpolated within each reset segment.
 
-The final joint-model maximum is 306.1 nm in WFI01 tile 239 at the last RCS
-observation on 17 November, slightly above the nominal 300 nm operational limit.
-This MAP estimate has no calibrated thickness uncertainty, so it places the
-focal plane near the operational limit rather than establishing a precise
-threshold crossing.
-The 10-day Decon4 dryout began on 18 November, after the analyzed data ended, so
-its effect is not modeled.
-At the Decon3 boundary, the fitted starting thickness is 33.2 nm median across
-4,608 tiles (10th--90th percentile 27.3--41.6 nm; full range 21.7--54.9 nm),
-indicating that a substantial residual ice layer remains in the model.
+At the last Segment 3 observation before the extended Decon4 dryout
+(`2026-11-18 21:37 UTC`), the joint-model thickness reaches a focal-plane
+median of 287.0 nm (10th--90th percentile 257.2--304.6 nm) and a maximum of
+314.1 nm in WFI10 tiles 159 and 175 (with WFI01 reaching 313.9 nm), placing
+811 of 4,608 tiles (17.6%) across 10 upper and central detectors above the
+nominal 300 nm operational limit. Because these MAP estimates have no
+calibrated thickness uncertainty (and scale inversely with the assumed ice
+refractive index; Section 3.1), they place the upper/central focal plane near
+or slightly above the operational limit rather than establishing a precise
+tile-level threshold crossing. At the Decon3 boundary, the fitted starting
+thickness is 49.7 nm median across 4,608 tiles (10th--90th percentile
+45.0--55.9 nm; full range 25.3--64.1 nm), indicating that a substantial
+residual ice layer remained after the brief third decontamination. Following
+the extended Decon4 dryout, the fitted starting thickness at the first
+post-dryout RCS observation (`2026-11-28 17:39 UTC`) is 20.6 nm median
+(10th--90th percentile 16.3--24.0 nm; 99th percentile 31.5 nm, excluding one
+isolated high-residual edge tile, WFI08 tile 143), consistent with roughly
+three days of post-dryout accumulation during the delay between dryout
+completion/recooling and the resumption of RCS monitoring (together with any
+small residual ice). By the final observation on `2026-12-14 05:19 UTC`,
+fitted ice reaches a median of 107.2 nm (10th--90th percentile 92.3--117.1 nm;
+up to 123.2 nm across well-fit tiles on WFI10), well below the 300 nm limit.
+
+**Physical interpretation of the post-Decon4 rate drop.** Across the first
+three intervals—separated only by brief decontaminations—array-mean deposition
+declined gradually by roughly 1.0 nm/day (~10%) per interval, from 10.0 to 9.1
+and 8.0 nm/day (Table 5). Following the extended Decon4 dryout, the mean
+rate dropped sharply by 31% (-2.5 nm/day) to 5.5 nm/day (4.9--6.3 nm/day across
+detectors). Two robust features of the post-Decon4 behavior point to
+substantial depletion of a local volatile reservoir inside the instrument: (i)
+the step reduction is more than twice the gradual interval-to-interval decline
+seen after brief decontaminations, and (ii) every detector's segment-average
+rate scales down by nearly the same fraction (29.8%--33.2% across all 18
+detectors, median 31.2%), preserving the focal-plane spatial pattern (Spearman
+$\rho=0.92$ between Segment 3 and Segment 4 detector mean rates). That uniform
+fractional scaling implies that the view-factor and thermal-gradient geometry
+governing molecular transport onto the focal plane remained intact while the
+overall volatile supply feeding the cavity fell by nearly one-third. By
+contrast, the absence of an early post-reset surge in the Segment 4 rate curve
+(5.4 nm/day at $+0.5$ days after the first post-dryout observation, versus 15.2
+and 11.9 nm/day after Decon2 and Decon3) cannot be attributed to the dryout
+alone: because RCS monitoring resumed only after roughly three days of
+accumulation (~20.6 nm starting thickness), any brief post-reset surge would
+normally have ended before the first Segment 4 epoch. Within Segment 4 itself,
+the median instantaneous rate rises modestly from 5.4 nm/day at $+0.5$ days to
+5.9 nm/day at $+7$ days and 6.1 nm/day at $+14$ days rather than decaying
+monotonically. Over this shorter 15.5-day post-dryout baseline (72 RCS groups
+per tile versus 264--384 in Segments 2--3), that mild upward drift could
+reflect gradual re-equilibration of slower, more distant outgassing sources
+into the depleted cavity, residual thermal settling, or endpoint leverage in
+the unregularized trajectory; longer post-dryout monitoring is needed to
+distinguish a steady ~5.5--6 nm/day plateau from continued secular decay.
 
 Figure 4 compares the corrected RCS group means with the RCS-only and joint fits;
 its lower panels show the corresponding residuals.
@@ -1162,63 +1221,78 @@ corrected group means as black points with error bars, together with the
 constant-rate preliminary fit (purple dashed), RCS-only fit (blue dashed), and
 joint fit (orange). The joint fit uses the spectral modulation and refitted ice
 history. Model curves are evaluated at the retained observation times and split
-at Decon2 and Decon3. The residual panels show data-minus-model residuals in
-millilog for the RCS-only and joint fits; unconnected points are slightly offset
-in time for visibility, with a horizontal zero line. Residual axes show the
-central 99.5\% range, with triangles marking off-scale points.
+at Decon2, Decon3, and the post-Decon4 segment start. The residual panels show
+data-minus-model residuals in millilog for the RCS-only and joint fits;
+unconnected points are slightly offset in time for visibility, with a
+horizontal zero line. Residual axes show the central 99.5\% range, with
+triangles marking off-scale points.
 
 ### 6.2 Focal-Plane Ice-Thickness Pattern
 
 Figure 5 shows the fitted per-tile ice thickness from the joint RCS and
-stellar-photometry model across the full WFI, at the last fitted node in segment
-2 before Decon3 and at the final fitted node in segment 3.
-The maps show a broad spatial gradient, with thicker fitted ice on upper and
-central detectors such as WFI01 and WFI10, and thinner ice toward the bottom
-and outer edge of the focal plane.
+stellar-photometry model across the full WFI at the end of Segment 2 before
+Decon3, at the end of Segment 3 before Decon4, and at the final Segment 4
+observation on 14 December 2026.
+The maps show a persistent, broad spatial gradient across all three epochs,
+with thicker fitted ice on upper and central detectors such as WFI01 and WFI10,
+and thinner ice toward the bottom and outer edge of the focal plane (e.g.,
+WFI03, WFI06, and WFI12). Although the absolute thickness at the end of Segment
+4 is much lower after the extended dryout (107.2 nm median versus 287.0 nm
+pre-Decon4), the relative spatial hierarchy across detectors is preserved
+(Spearman $\rho=0.92$ in detector-mean deposition rate between Segments 3 and
+4).
 
 ![Figure 5. Fitted ice thickness from the joint RCS and stellar-photometry model across the WFI focal plane.](./figures/wfi_full_focal_plane_ice_thickness_segment_ends.png)
 
 **Figure 5. Joint-model ice thickness across the WFI focal plane.** Each panel
 maps the fitted thickness from the joint RCS and stellar-photometry model in all
 256 tiles on each of the 18 detectors, using a shared color scale. Panel (a)
-shows the last fitted node in segment 2 before Decon3 (2026-10-19 15:33:38 UTC);
-panel (b) shows the final segment-3 node (2026-11-17 23:33:34 UTC). The maps use
-the detector science-frame tile orientation. The color scale is clipped to the
-1st--99th percentiles of mapped tile values; colorbar end caps indicate clipped
-values. The red cross marks `WFI_CEN`, the focal-plane center.
+shows the last fitted node in Segment 2 before Decon3 (2026-10-19 15:33:38 UTC);
+panel (b) shows the last Segment 3 node before Decon4 (2026-11-18 21:37:37 UTC);
+and panel (c) shows the final Segment 4 node (2026-12-14 05:19:03 UTC). The
+maps use the detector science-frame tile orientation. The color scale is
+clipped to the 1st--99th percentiles of mapped tile values; colorbar end caps
+indicate clipped values. The red cross marks `WFI_CEN`, the focal-plane center.
 
 ### 6.3 RCS Likelihood Scale and Residual Correlation
 
 Figure 4 illustrates the temporal residual structure summarized below. The fixed
 scale $\sigma_{\log}=0.005$ (5.0 millilog units) is a conservative effective
 width for the count-weighted likelihood (Eq. 13). In the corrected RCS statistics, the
-median within-group pixel standard deviation is $6.17\times10^{-3}$ in log
-response (10th--90th percentile: $5.66\times10^{-3}$--$7.27\times10^{-3}$),
-with a median of 64,753 valid pixel pairs per group. Treating those pairs as
-independent gives a group-mean standard error of $2.42\times10^{-5}$, far below
+median within-group pixel standard deviation is $6.59\times10^{-3}$ in log
+response (10th--90th percentile: $5.72\times10^{-3}$--$7.74\times10^{-3}$),
+with a median of 64,394 valid pixel pairs per group. Treating those pairs as
+independent gives a group-mean standard error of $2.60\times10^{-5}$, far below
 the observed post-fit residuals.
 
 Fit-residual summaries exclude each LED's initial reference observation. NMAD is
 $1.4826$ times the median absolute deviation about the residual median. Across
 the 18 detectors, the median RCS-only group-mean RMSE is
-$0.737\times10^{-3}$ and the median NMAD is $0.534\times10^{-3}$ (detector
-ranges $0.683$--$1.619$ and $0.459$--$0.893$, respectively, in units of
+$0.821\times10^{-3}$ and the median NMAD is $0.549\times10^{-3}$ (detector
+ranges $0.698$--$2.245$ and $0.484$--$0.964$, respectively, in units of
 $10^{-3}$ log response). For the joint fit, the corresponding medians are
-$0.686\times10^{-3}$ and $0.501\times10^{-3}$, with detector ranges
-$0.648$--$1.526$ and $0.433$--$0.916$. The weighted $\chi^2$ divided by the
-number of non-reference tile/LED observations has a median of 0.0216 for the
-RCS-only fit (detector range 0.0186--0.1094) and 0.0188 for the joint fit
-(0.0167--0.0980). Successive non-reference residuals are strongly
+$0.773\times10^{-3}$ and $0.518\times10^{-3}$, with detector ranges
+$0.654$--$2.226$ and $0.447$--$0.968$. The weighted $\chi^2$ divided by the
+number of non-reference tile/LED observations has a median of 0.0267 for the
+RCS-only fit (detector range 0.0194--0.1348) and 0.0237 for the joint fit
+(0.0170--0.1315). Successive non-reference residuals are strongly
 autocorrelated: median detector-level lag-one correlations are 0.80 for the
-RCS-only fit and 0.79 for the joint fit (ranges 0.64--0.86 and 0.67--0.87).
+RCS-only fit and 0.79 for the joint fit (ranges 0.70--0.87 and 0.65--0.86).
 
 Because of this autocorrelation, the independent-pixel standard error severely
 underestimates the uncertainty of the group means. The weighted $\chi^2$/group
 values are relative goodness-of-fit diagnostics rather than reduced
 $\chi^2$ estimates; $\sigma_{\log}=0.005$ remains a conservative effective scale.
-WFI18 is the clearest detector-level exception: its tile/group residual RMS rises
-from 1.32 millilog before day 60 to 4.41 millilog afterward, with fewer valid
-pairs than the other detectors (Appendix A, Table A2).
+Two distinct detector-level residual exceptions appear in Appendix A (Table A2):
+WFI08 has the largest detector-wide RMSE (2.23 millilog) despite a typical NMAD
+(0.51 millilog), driven by a single isolated high-residual edge tile (tile 143,
+RMS 33.5 millilog; median WFI08 tile RMS is 0.71 millilog), with a smaller
+cluster of edge tiles similarly raising WFI13's RMSE (1.29 millilog, NMAD 0.55
+millilog). By contrast, WFI18 shows broadly elevated residuals across all tiles
+and LEDs (NMAD 0.97 millilog, median tile RMS 1.45 millilog), with fewer valid
+pairs than the other detectors and unweighted RMS rising from 1.41 millilog
+before day 60 to 2.32 millilog in late Segment 3 (days 60--77.7) before
+returning to 1.42 millilog after Decon4.
 
 ### 6.4 CAR201 Data and Predictions
 
@@ -1243,16 +1317,17 @@ joint model's EP3 pass-1 response relative to its ice-free stack. CAR201 has no
 direct ice-free visit, so this display is model-conditioned. Blue dashed curves
 show the RCS-only response; orange curves and shading show the joint response
 and 16th--84th percentile range. Zero denotes no modeled ice response for each
-model's own ice-free stack. Dotted and dash-dot lines mark Decon2 and Decon3;
-dashed lines mark post-roll. Between visits, curves use a 0.25-day grid and
-nearest available tile assignment, splitting at resets. CAR201 visits end 31
-October 2026; curves continue to 17 November.
+model's own ice-free stack. Dotted, dash-dot, and dash-dot-dotted lines mark
+Decon2, Decon3, and the post-Decon4 segment start; dashed lines mark post-roll.
+Between visits, curves use a 0.25-day grid and nearest available tile
+assignment, splitting at resets and omitting the unobserved extended Decon4
+dryout gap (9.8 days). CAR201 visits end 31 October 2026; curves continue to 14 December.
 
 The wide F062 model band is driven primarily by stellar SED diversity rather
 than the WFI02 tile gradient. At EP4 pass 5, the full 16th--84th percentile
-width is 32.6 mmag; it remains 26.3 mmag when all 380 valid sources are placed
+width is 36.6 mmag; it remains 32.2 mmag when all 380 valid sources are placed
 on a representative tile with median assigned ice thickness but retain their
-individual SEDs, and falls to 10.2 mmag when they use the cohort-median SED at
+individual SEDs, and falls to 13.8 mmag when they use the cohort-median SED at
 their actual tile assignments. This one-at-a-time counterfactual comparison is
 not additive, but indicates that SED variation dominates this spread while
 tile-to-tile response variation adds a smaller contribution.
@@ -1269,14 +1344,14 @@ joint weighted $\chi^2$.
 
 | Filter | $N$ | No-ice-correction reference NMAD (mmag) | RCS-only fit NMAD (mmag) | Joint-fit NMAD (mmag) | $\Delta\bar{\ell}_{J-R}$/obs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| F062 | 4,211 | 12.88 | 7.74 | 6.12 | +0.2110 |
-| F087 | 4,206 | 14.75 | 4.80 | 4.32 | +0.0944 |
-| F106 | 4,207 | 7.72 | 3.96 | 3.92 | +0.0071 |
-| F129 | 4,204 | 20.33 | 3.57 | 3.50 | +0.0104 |
-| F158 | 4,207 | 6.65 | 3.60 | 3.50 | +0.0128 |
-| F184 | 4,201 | 10.98 | 4.39 | 4.24 | +0.0250 |
-| F146 | 4,204 | 3.68 | 2.46 | 2.47 | +0.0003 |
-| F213 | 4,205 | 11.21 | 7.97 | 6.66 | +0.2266 |
+| F062 | 4,211 | 13.17 | 7.21 | 6.23 | +0.1390 |
+| F087 | 4,206 | 14.97 | 4.84 | 4.42 | +0.0851 |
+| F106 | 4,207 | 7.70 | 3.99 | 3.95 | +0.0052 |
+| F129 | 4,204 | 20.29 | 3.53 | 3.47 | +0.0107 |
+| F158 | 4,207 | 6.69 | 3.51 | 3.45 | +0.0107 |
+| F184 | 4,201 | 11.08 | 4.35 | 4.28 | +0.0071 |
+| F146 | 4,204 | 3.68 | 2.43 | 2.41 | +0.0036 |
+| F213 | 4,205 | 11.16 | 7.76 | 6.42 | +0.2230 |
 
 **Table 6. WFI02 CAR201 residual metrics.** NMAD (mmag) is $1.4826$ times the
 median absolute deviation after fitting per-star/filter magnitude offsets.
@@ -1291,12 +1366,12 @@ Magnitude offsets are profiled separately for each fit.
 
 | LED/filter | Nonreference groups | RCS-only fit $\chi^2$/group | Joint-fit $\chi^2$/group | $\Delta\bar{\ell}_{J-R}$/group |
 | --- | ---: | ---: | ---: | ---: |
-| 1/F062 | 36,352 | 0.05585 | 0.04303 | +0.006411 |
-| 2/F087 | 36,352 | 0.05787 | 0.04268 | +0.007596 |
-| 3/F106 | 36,352 | 0.01211 | 0.01052 | +0.000796 |
-| 4/F129 | 36,352 | 0.01916 | 0.01945 | -0.000145 |
-| 5/F158 | 36,352 | 0.01765 | 0.01568 | +0.000983 |
-| 6/F184 | 36,096 | 0.01280 | 0.00984 | +0.001480 |
+| 1/F062 | 40,448 | 0.03863 | 0.03678 | +0.000926 |
+| 2/F087 | 40,448 | 0.06092 | 0.04730 | +0.006806 |
+| 3/F106 | 40,448 | 0.01650 | 0.01173 | +0.002389 |
+| 4/F129 | 39,680 | 0.02292 | 0.02112 | +0.000898 |
+| 5/F158 | 38,912 | 0.02231 | 0.01906 | +0.001623 |
+| 6/F184 | 37,888 | 0.01177 | 0.00924 | +0.001268 |
 
 **Table 7. WFI02 RCS likelihood by LED.** Values are production-weighted
 $\chi^2$/group across 256 tiles, excluding each LED's first reference group.
@@ -1304,13 +1379,14 @@ $\Delta\bar{\ell}_{J-R}$ is the joint minus the RCS-only fit log likelihood per
 group, equal to half the RCS-only fit minus joint-fit weighted $\chi^2$ per
 group; positive favors the joint fit.
 
-Across 217,856 nonreference RCS groups, weighted $\chi^2$ falls from 6,374.2 to
-5,130.3 ($\Delta\log L_{J-R}=+622.0$). Across 33,645 CAR201 measurements, the joint
-photometric log-likelihood gain is $+2,472.0$. Relative to the no-ice-correction
-reference, the RCS-only fit lowers NMAD in all eight filters. The joint fit adds
-the largest reductions at F062 (21\%) and F213 (16\%); F146 is essentially
-unchanged.
-Across all detectors, the joint fit also lowers RCS weighted $\chi^2$ in 95 of
+Across 237,824 nonreference RCS groups, weighted $\chi^2$ falls from 6,917.5 to
+5,805.1 ($\Delta\log L_{J-R}=+556.2$), improving in all six LEDs. Across 33,645
+CAR201 measurements, the joint photometric log-likelihood gain is $+2,037.8$.
+Relative to the no-ice-correction reference, the RCS-only fit lowers NMAD in
+all eight filters. The joint fit lowers NMAD further in all eight WFI02
+filters, with the largest reductions at F213 (17\%) and F062 (14\%); F146
+improves only slightly (1\%).
+Across all detectors, the joint fit also lowers RCS weighted $\chi^2$ in 97 of
 108 detector/LED groups, so its broad-band gains do not come at the expense of
 the six-band RCS agreement.
 
@@ -1319,7 +1395,7 @@ optimizes the RCS-only parameterization, whereas Stage 2 adds detector-shared
 complex-reflection modulation and refits the tile histories against both data
 sets. The modulation propagates through the finite-width LED integrals, so the
 expanded joint model can improve its RCS predictions as well; for WFI02, the
-largest gains are in LEDs 1 and 2 (Table 7).
+largest gains are in LEDs 2 and 3 (Table 7).
 
 The wavelength pattern in Table 6 is consistent with Figure 7, where the joint
 modulation differs most from the RCS-only response at the blue and red support edges and
@@ -1328,9 +1404,9 @@ while F213 lies redward of LED6; these filters add broad-band constraints where
 the RCS-only response is extrapolated beyond the LED anchors and show the largest
 residual improvements. By contrast, broad
 F146 overlaps LED3--LED6, so its integrated response is already anchored by
-several RCS bands and averages over local spectral structure; its NMAD is
-essentially unchanged. F062 and F213 nevertheless retain the largest WFI02
-joint-fit NMADs (6.12 and 6.66 mmag; Table 6). The counterfactual above shows
+several RCS bands and averages over local spectral structure; its NMAD changes
+by only 0.03 mmag. F062 and F213 nevertheless retain the largest WFI02
+joint-fit NMADs (6.23 and 6.42 mmag; Table 6). The counterfactual above shows
 that SED diversity drives much of F062's spread; uncertain red SED slopes may
 also contribute to F213's residual floor because most faint-star SEDs lack
 usable 2MASS photometry (Section 2).
@@ -1351,14 +1427,14 @@ the ice-free reflection.
 
 **Detector-level excess photometric scatter.** Across the 18 detectors, fitted
 $\sigma_{\mathrm{det},D}$ has a median of 1.04
-mmag (range 0.001--3.08; Table A3). For comparison, the per-detector median
+mmag (range 0.004--3.12; Table A3). For comparison, the per-detector median
 reported error has an array median of 3.35 mmag (3.21--3.42), and the per-detector
-median joint-fit filter NMAD has an array median of 3.60 mmag (3.31--4.75). Seven
+median joint-fit filter NMAD has an array median of 3.61 mmag (3.32--4.82). Six
 excess scales are below
-0.1 mmag; WFI01's 3.08 mmag is 91\% of its reported-error median and 65\% of
+0.1 mmag; WFI01's 3.12 mmag is 93\% of its reported-error median and 65\% of
 its median filter NMAD. Across detectors, $\sigma_{\mathrm{det},D}$ tracks the
-median filter NMAD (Spearman $\rho=0.88$), but not the reported-error median
-($\rho=-0.02$). This fitted Student-$t$ scale is not a residual RMS; estimated
+median filter NMAD (Spearman $\rho=0.86$), but not the reported-error median
+($\rho=0.04$). This fitted Student-$t$ scale is not a residual RMS; estimated
 from the same residuals, it captures unexplained width but cannot distinguish
 intrinsic stellar variability from visit/detector systematics or residual model
 error. The two largest scales occur on WFI01 and WFI10, which also have the
@@ -1419,33 +1495,44 @@ The measured commissioning deposition rates also place tight constraints on
 season-long GBTDS operations. Because each standard high-cadence bulge season
 lasts 70.5 days (68.5 days in the first season), keeping every detector tile
 below the nominal 300 nm operational limit over a full season without a
-mid-season decontamination would require a mean deposition rate below roughly
+mid-season decontamination requires a mean deposition rate below roughly
 $300\,\mathrm{nm}/70.5\,\mathrm{days} \approx 4.3\,\mathrm{nm/day}$ (near
 4 nm/day) even if the focal plane starts free of ice, and lower still if
-residual ice remains after the pre-season decontamination (for comparison,
-Decon3 left a median starting thickness of 33.2 nm). At the commissioning rates
-measured here (segment averages of 8.1--9.9 nm/day and 20-day post-reset
-medians of 6.7--8.0 nm/day; Table 5), the thickest detectors would cross the
-300 nm operational limit roughly halfway through a 70.5-day season, requiring
-at least one mid-season decontamination event.
+residual ice remains after the pre-season decontamination (Decon3 left a median
+starting thickness of 49.7 nm, whereas the 20.6 nm median at the first
+post-Decon4 observation largely reflects roughly three days of accumulation
+before RCS monitoring resumed). At the pre-dryout
+commissioning rates (segment averages of 8.0--10.0 nm/day; Table 5), the
+thickest detectors would cross the 300 nm operational limit roughly halfway
+through a 70.5-day season—as indeed occurred by 18 November, 29 days after
+Decon3—requiring at least one mid-season decontamination event.
 
-Interrupting a GBTDS season for a decontamination event, together with the
-associated thermal settling and re-cooling period, would create a multi-day gap
-in high-cadence bulge monitoring. Such gaps reduce sensitivity to
-short-duration planetary signals and free-floating planet events and can
-disrupt coverage near the peaks of ongoing microlensing events, directly
-affecting the survey's exoplanet yields (Penny et al. 2019; Johnson et al.
-2020) in a manner that has not yet been quantified.
+The extended Decon4 dryout substantially improves this outlook. By lowering the
+array-mean deposition rate by 31% from 8.0 to 5.5 nm/day (4.9--6.3 nm/day
+across detectors) uniformly across the focal plane (Section 6.1), the extended
+dryout demonstrates that sustained warming clears a substantial fraction of the
+local volatile reservoir inside the instrument.
+Even so, the immediate post-Decon4 rates have not yet reached the single-season
+threshold on the fastest-accumulating detectors: starting from zero ice, WFI01
+at 6.3 nm/day would still reach 300 nm in roughly 48 days (or ~44--45 days if
+~20 nm of initial ice is present), whereas the slowest detectors at 4.9 nm/day
+would reach ~300 nm near 61 days. Avoiding mid-season decontaminations across a
+full 70.5-day GBTDS season therefore still requires roughly another ~30%
+reduction on the thickest detectors (from 6.3 down to $\lesssim 4.3$ nm/day, or
+lower if residual starting ice remains). Whether continued secular outgassing
+decay between commissioning and routine science operations—or a further
+extended dryout—achieves that additional reduction remains a key operational
+question, particularly given that Segment 4 spans only 15.5 days and shows a
+mild rise from 5.4 to 6.1 nm/day over days $+0.5$ to $+14$ rather than an
+immediate downward trend.
 
-A key open operational question is how strongly the extended 10-day Decon4
-dryout (begun 18 November 2026, outside our analyzed data) reduces subsequent
-deposition rates. Brief decontaminations may liberate water ice from the cold
-detector surfaces without fully exhausting the nearby resident volatile
-population inside the instrument, allowing part of that water to redeposit once
-the focal plane cools. If the longer 10-day dryout clears a substantial
-fraction of this resident ice reservoir, post-Decon4 deposition rates could
-decline further toward the roughly 4 nm/day threshold needed to observe full
-70.5-day GBTDS seasons without mid-season interruptions.
+If a mid-season decontamination remains necessary during GBTDS, the event
+together with its associated thermal settling and re-cooling period would
+create a multi-day gap in high-cadence bulge monitoring. Such gaps reduce
+sensitivity to short-duration planetary signals and free-floating planet events
+and can disrupt coverage near the peaks of ongoing microlensing events,
+directly affecting the survey's exoplanet yields (Penny et al. 2019; Johnson et
+al. 2020) in a manner that has not yet been quantified.
 
 ## 8. Conclusions
 
@@ -1453,32 +1540,41 @@ The two-stage analysis combines high-cadence RCS constraints on ice evolution
 with broad-band stellar constraints on detector response between and beyond the
 LED bands. The commissioning results have five main implications:
 
-1. **Spatially varying deposition and operational margin.** Segment-average
-   deposition declines across the analyzed intervals (Table 5), while fitted ice
-   is thickest on upper and central detectors and thinner toward the focal-plane
-   edges. Decon3 leaves a median starting thickness of about 33 nm across tiles.
-   The endpoint maximum, 306.1 nm in WFI01 tile 239, is slightly above the
-   nominal 300 nm limit; the 10-day Decon4 dryout began the next day, outside
-   these data. Early post-reset rates remain sensitive to boundary effects and
-   residual cooling.
-
+1. **Spatially varying deposition, operational margin, and the extended dryout.**
+   Before Decon4, segment-average deposition declined gradually from 10.0 to
+   9.1 and 8.0 nm/day (Table 5), reaching a pre-dryout maximum of 314.1 nm on
+   WFI10 (with 811 of 4,608 tiles across 10 upper/central detectors above the
+   nominal 300 nm limit) after Decon3 left a median starting thickness of
+   49.7 nm. Following the extended Decon4 dryout, the mean rate fell
+   sharply by 31% to 5.5 nm/day (4.9--6.3 nm/day across detectors). The
+   20.6 nm median starting thickness at the first post-dryout RCS observation
+   reflects roughly three days of accumulation during the monitoring delay
+   after dryout completion, so any brief early post-reset surge would already
+   have subsided before Segment 4 began. Because all 18 detectors scaled down
+   by 30%--33% while preserving the focal-plane spatial hierarchy (thickest on
+   upper/central WFI01 and WFI10, thinnest on lower/edge detectors; Spearman
+   $\rho=0.92$), the dryout appears to have substantially depleted a local
+   volatile reservoir without altering the underlying molecular-transport
+   geometry.
 2. **Baseline thin-film capture.** The RCS-only fit lowers CAR201 NMAD in all 144
    detector/filter combinations relative to the no-ice-correction reference.
-   Median reductions across detectors are 80.0% in F129 and 73.6% in F087.
+   Median reductions across detectors are 80.1% in F129 and 73.6% in F087.
 3. **Broad-band extrapolation.** The joint fit lowers CAR201
-   NMAD in 126 of 144 detector/filter combinations and RCS weighted $\chi^2$ in
-   95 of 108 detector/LED groups. The largest median NMAD reductions are in
-   F062 (21.2%) and F213 (16.8%), whose bandpasses extend beyond the blue and red
+   NMAD in 129 of 144 detector/filter combinations and RCS weighted $\chi^2$ in
+   97 of 108 detector/LED groups. The largest median NMAD reductions are in
+   F213 (14.5%) and F062 (13.8%), whose bandpasses extend beyond the red and blue
    LED anchors.
-4. **Galactic Bulge Time-Domain Survey impacts.** At the measured commissioning
-   deposition rates, staying below the 300 nm operational limit across a 70.5-day
-   GBTDS season would require a mid-season decontamination (avoiding one
-   requires mean rates near 4 nm/day), with unquantified impacts on exoplanet
-   yields unless extended dryouts such as the 10-day Decon4 substantially
-   deplete the resident volatile reservoir. In microlensing light curves,
-   blending of magnified source and unmagnified background or lens light creates
-   a time-varying composite SED that requires component-level or joint ice
-   modeling rather than a static single-star correction.
+4. **Galactic Bulge Time-Domain Survey impacts.** The 31% post-Decon4 rate
+   reduction moves Roman substantially closer to the ~4.3 nm/day threshold
+   needed to complete a 70.5-day GBTDS season without mid-season
+   decontaminations, extending the estimated clean-start time to 300 nm on the
+   fastest detector (WFI01) from ~33 days to ~48 days. Avoiding mid-season
+   interruptions—and their unquantified impact on exoplanet yields—still
+   requires roughly another ~30% rate decline from secular outgassing decay or
+   additional dryouts. In microlensing light curves, blending of magnified
+   source and unmagnified background or lens light creates a time-varying
+   composite SED that requires component-level or joint ice modeling rather
+   than a static single-star correction.
 5. **Limitations and independent validation.** Stellar predictions use
    posterior-median SEDs without propagating the full spectral-parameter
    covariance, and the remaining millimagnitude residuals are not calibrated
@@ -1533,158 +1629,158 @@ CAR201 stellar photometry for comparison.
 
 The likelihood convention defined above applies throughout this appendix; a
 positive $\Delta\bar{\ell}_{J-R}$ favors the joint fit. Pooled mean CAR201
-log-likelihood gains are largest in F062 (+0.225) and F213 (+0.203), followed
-by F087 (+0.112). For WFI02, the CAR201 log-likelihood gain lies near the
-detector median, whereas the RCS gain is roughly twice the median (ranking third
-of 18), with NMAD improving in seven of eight filters and weighted $\chi^2$
-improving in five of six LEDs.
+log-likelihood gains are largest in F213 (+0.168) and F062 (+0.138), followed
+by F087 (+0.110). For WFI02, the CAR201 log-likelihood gain lies slightly above
+the detector median (ranking seventh of 18), whereas the RCS gain ranks first
+of 18 (roughly 1.7 times the median), with NMAD improving in all eight filters
+and weighted $\chi^2$ improving in all six LEDs.
 
 | Detector | Filter | $N$ | No-ice-correction NMAD (mmag) | RCS-only fit NMAD (mmag) | Joint-fit NMAD (mmag) | $\Delta\bar{\ell}_{J-R}$/obs |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| WFI01 | F062 | 4,597 | 14.97 | 9.31 | 7.65 | +0.18342 |
-|  | F087 | 4,601 | 33.79 | 5.51 | 5.01 | +0.05890 |
-|  | F106 | 4,603 | 5.72 | 4.53 | 4.49 | +0.01015 |
-|  | F129 | 4,605 | 17.52 | 4.48 | 4.38 | +0.01858 |
-|  | F158 | 4,604 | 12.07 | 4.21 | 4.13 | +0.01381 |
-|  | F184 | 4,604 | 8.50 | 5.34 | 5.48 | -0.00881 |
-|  | F146 | 4,601 | 7.19 | 3.00 | 2.99 | +0.00812 |
-|  | F213 | 4,604 | 16.06 | 7.87 | 6.77 | +0.14186 |
-| WFI02 | F062 | 4,211 | 12.88 | 7.74 | 6.12 | +0.21100 |
-|  | F087 | 4,206 | 14.75 | 4.80 | 4.32 | +0.09436 |
-|  | F106 | 4,207 | 7.72 | 3.96 | 3.92 | +0.00713 |
-|  | F129 | 4,204 | 20.33 | 3.57 | 3.50 | +0.01045 |
-|  | F158 | 4,207 | 6.65 | 3.60 | 3.50 | +0.01278 |
-|  | F184 | 4,201 | 10.98 | 4.39 | 4.24 | +0.02495 |
-|  | F146 | 4,204 | 3.68 | 2.46 | 2.47 | +0.00029 |
-|  | F213 | 4,205 | 11.21 | 7.97 | 6.66 | +0.22660 |
-| WFI03 | F062 | 4,576 | 8.97 | 7.07 | 5.65 | +0.20567 |
-|  | F087 | 4,574 | 12.01 | 4.96 | 3.87 | +0.23195 |
-|  | F106 | 4,566 | 4.44 | 3.38 | 3.32 | +0.00802 |
-|  | F129 | 4,562 | 15.32 | 3.31 | 3.15 | +0.03641 |
-|  | F158 | 4,556 | 4.90 | 3.05 | 3.06 | +0.00607 |
-|  | F184 | 4,564 | 9.98 | 4.47 | 3.97 | +0.11287 |
-|  | F146 | 4,552 | 3.06 | 2.21 | 2.14 | +0.03794 |
-|  | F213 | 4,573 | 8.85 | 8.02 | 6.40 | +0.27087 |
-| WFI04 | F062 | 4,568 | 12.81 | 8.24 | 5.92 | +0.27716 |
-|  | F087 | 4,564 | 23.54 | 4.37 | 4.16 | +0.04557 |
-|  | F106 | 4,564 | 7.82 | 3.65 | 3.39 | +0.04961 |
-|  | F129 | 4,568 | 17.45 | 3.49 | 3.27 | +0.03090 |
-|  | F158 | 4,560 | 6.58 | 3.28 | 3.18 | +0.02911 |
-|  | F184 | 4,560 | 10.14 | 3.94 | 3.92 | +0.00275 |
-|  | F146 | 4,549 | 3.35 | 2.30 | 2.21 | +0.03240 |
-|  | F213 | 4,556 | 12.79 | 6.79 | 5.56 | +0.19915 |
-| WFI05 | F062 | 4,240 | 10.66 | 7.10 | 5.57 | +0.22975 |
-|  | F087 | 4,247 | 21.06 | 3.92 | 3.66 | +0.06281 |
-|  | F106 | 4,250 | 6.26 | 3.44 | 3.44 | +0.00719 |
-|  | F129 | 4,248 | 16.76 | 3.09 | 3.03 | +0.00986 |
-|  | F158 | 4,250 | 5.98 | 2.96 | 2.86 | +0.01364 |
-|  | F184 | 4,246 | 9.21 | 4.03 | 3.87 | +0.01922 |
-|  | F146 | 4,245 | 3.35 | 2.00 | 2.02 | -0.00115 |
-|  | F213 | 4,249 | 11.59 | 6.82 | 5.63 | +0.23221 |
-| WFI06 | F062 | 4,468 | 9.78 | 7.51 | 5.51 | +0.29449 |
-|  | F087 | 4,482 | 11.57 | 5.33 | 3.79 | +0.31297 |
-|  | F106 | 4,485 | 4.43 | 3.41 | 3.26 | +0.02853 |
-|  | F129 | 4,493 | 16.97 | 3.55 | 3.20 | +0.08073 |
-|  | F158 | 4,498 | 5.01 | 3.04 | 2.96 | +0.02325 |
-|  | F184 | 4,492 | 12.18 | 4.18 | 3.86 | +0.05298 |
-|  | F146 | 4,492 | 3.77 | 2.44 | 2.21 | +0.12050 |
-|  | F213 | 4,492 | 9.94 | 7.78 | 5.83 | +0.35771 |
-| WFI07 | F062 | 3,800 | 11.21 | 7.12 | 5.90 | +0.18687 |
-|  | F087 | 3,818 | 23.88 | 4.12 | 3.85 | +0.04898 |
-|  | F106 | 3,806 | 5.57 | 3.37 | 3.28 | +0.03093 |
-|  | F129 | 3,787 | 15.32 | 3.17 | 3.02 | +0.01901 |
-|  | F158 | 3,771 | 6.96 | 3.04 | 2.96 | +0.02145 |
-|  | F184 | 3,792 | 7.42 | 3.95 | 3.79 | +0.02407 |
-|  | F146 | 3,779 | 3.53 | 1.99 | 1.97 | +0.00721 |
-|  | F213 | 3,805 | 11.71 | 6.59 | 5.16 | +0.24435 |
-| WFI08 | F062 | 4,454 | 9.39 | 7.05 | 5.25 | +0.28539 |
-|  | F087 | 4,462 | 15.48 | 3.94 | 3.76 | +0.03857 |
-|  | F106 | 4,463 | 5.48 | 3.30 | 3.25 | +0.01317 |
-|  | F129 | 4,463 | 16.78 | 3.10 | 3.07 | +0.01665 |
-|  | F158 | 4,460 | 6.27 | 2.92 | 2.85 | +0.01263 |
-|  | F184 | 4,460 | 10.79 | 3.84 | 3.79 | +0.01778 |
-|  | F146 | 4,459 | 3.47 | 2.02 | 2.01 | +0.00681 |
-|  | F213 | 4,460 | 12.47 | 7.06 | 5.26 | +0.33563 |
-| WFI09 | F062 | 3,157 | 10.52 | 6.71 | 5.33 | +0.18874 |
-|  | F087 | 3,156 | 18.56 | 4.57 | 3.62 | +0.18334 |
-|  | F106 | 3,155 | 4.89 | 3.21 | 3.25 | -0.00800 |
-|  | F129 | 3,159 | 14.51 | 3.16 | 3.02 | +0.04094 |
-|  | F158 | 3,152 | 6.43 | 2.87 | 2.80 | +0.02451 |
-|  | F184 | 3,144 | 8.57 | 3.80 | 3.79 | +0.00488 |
-|  | F146 | 3,153 | 3.70 | 2.09 | 1.92 | +0.07954 |
-|  | F213 | 3,155 | 9.69 | 6.48 | 5.44 | +0.20265 |
-| WFI10 | F062 | 4,436 | 12.68 | 8.68 | 6.69 | +0.24116 |
-|  | F087 | 4,441 | 24.55 | 5.03 | 4.75 | +0.02667 |
-|  | F106 | 4,439 | 7.90 | 4.45 | 4.35 | +0.01249 |
-|  | F129 | 4,435 | 20.14 | 4.17 | 4.11 | +0.00978 |
-|  | F158 | 4,440 | 7.79 | 4.11 | 4.05 | +0.01360 |
-|  | F184 | 4,442 | 13.36 | 5.46 | 5.23 | +0.02532 |
-|  | F146 | 4,440 | 4.62 | 3.03 | 2.94 | +0.01051 |
-|  | F213 | 4,448 | 17.33 | 6.76 | 6.21 | +0.06516 |
-| WFI11 | F062 | 4,111 | 11.26 | 7.34 | 5.99 | +0.19255 |
-|  | F087 | 4,111 | 16.96 | 4.67 | 4.26 | +0.05593 |
-|  | F106 | 4,109 | 6.04 | 3.59 | 3.61 | -0.00229 |
-|  | F129 | 4,114 | 18.72 | 3.40 | 3.34 | +0.01151 |
-|  | F158 | 4,110 | 5.93 | 3.30 | 3.26 | +0.01061 |
-|  | F184 | 4,107 | 12.82 | 4.29 | 4.27 | -0.00050 |
-|  | F146 | 4,112 | 3.33 | 2.34 | 2.36 | +0.00084 |
-|  | F213 | 4,104 | 12.31 | 7.44 | 5.81 | +0.24401 |
-| WFI12 | F062 | 4,448 | 9.96 | 7.40 | 5.48 | +0.28758 |
-|  | F087 | 4,448 | 18.04 | 5.18 | 3.79 | +0.32909 |
-|  | F106 | 4,450 | 5.83 | 3.21 | 3.30 | -0.00893 |
-|  | F129 | 4,452 | 14.94 | 3.07 | 3.01 | +0.01989 |
-|  | F158 | 4,457 | 5.53 | 2.93 | 2.88 | +0.01132 |
-|  | F184 | 4,457 | 9.76 | 3.68 | 3.67 | +0.02063 |
-|  | F146 | 4,453 | 3.04 | 2.15 | 2.11 | +0.01847 |
-|  | F213 | 4,455 | 10.16 | 6.33 | 5.18 | +0.18501 |
-| WFI13 | F062 | 4,137 | 11.79 | 7.56 | 5.64 | +0.25219 |
-|  | F087 | 4,134 | 14.63 | 4.24 | 3.92 | +0.04090 |
-|  | F106 | 4,118 | 5.77 | 3.41 | 3.35 | +0.00564 |
-|  | F129 | 4,122 | 21.10 | 3.40 | 3.33 | +0.01874 |
-|  | F158 | 4,123 | 5.63 | 3.33 | 3.20 | +0.02527 |
-|  | F184 | 4,125 | 13.56 | 3.98 | 3.99 | +0.00026 |
-|  | F146 | 4,110 | 3.61 | 2.28 | 2.26 | +0.00556 |
-|  | F213 | 4,124 | 15.12 | 6.14 | 5.29 | +0.13870 |
-| WFI14 | F062 | 4,174 | 11.50 | 7.61 | 5.58 | +0.27526 |
-|  | F087 | 4,174 | 14.79 | 4.57 | 3.79 | +0.16425 |
-|  | F106 | 4,179 | 7.24 | 3.48 | 3.44 | +0.00526 |
-|  | F129 | 4,178 | 19.33 | 3.02 | 2.99 | +0.01185 |
-|  | F158 | 4,178 | 5.85 | 3.05 | 2.96 | +0.01968 |
-|  | F184 | 4,187 | 12.13 | 4.11 | 4.11 | +0.00327 |
-|  | F146 | 4,174 | 2.97 | 1.96 | 1.99 | +0.00393 |
-|  | F213 | 4,182 | 13.50 | 5.76 | 5.06 | +0.13375 |
-| WFI15 | F062 | 4,352 | 8.35 | 6.65 | 5.45 | +0.16999 |
-|  | F087 | 4,349 | 14.34 | 4.08 | 3.77 | +0.07333 |
-|  | F106 | 4,350 | 4.77 | 3.20 | 3.16 | +0.00311 |
-|  | F129 | 4,335 | 17.34 | 3.08 | 2.95 | +0.03193 |
-|  | F158 | 4,334 | 4.62 | 2.87 | 2.78 | +0.01173 |
-|  | F184 | 4,324 | 13.39 | 3.85 | 3.85 | -0.00090 |
-|  | F146 | 4,331 | 3.82 | 2.02 | 2.01 | +0.00862 |
-|  | F213 | 4,326 | 11.89 | 5.99 | 4.96 | +0.18854 |
-| WFI16 | F062 | 4,435 | 10.36 | 6.73 | 4.93 | +0.27452 |
-|  | F087 | 4,424 | 18.98 | 3.62 | 3.42 | +0.03137 |
-|  | F106 | 4,431 | 4.33 | 3.29 | 3.20 | +0.01931 |
-|  | F129 | 4,430 | 19.16 | 2.98 | 2.82 | +0.03077 |
-|  | F158 | 4,430 | 5.35 | 3.03 | 2.80 | +0.05781 |
-|  | F184 | 4,424 | 12.93 | 3.70 | 3.73 | -0.00358 |
-|  | F146 | 4,430 | 4.12 | 1.99 | 1.92 | +0.03275 |
-|  | F213 | 4,422 | 15.00 | 6.12 | 5.19 | +0.18041 |
-| WFI17 | F062 | 3,926 | 9.50 | 6.80 | 5.99 | +0.12652 |
-|  | F087 | 3,923 | 16.52 | 4.53 | 4.24 | +0.09982 |
-|  | F106 | 3,925 | 4.23 | 3.88 | 4.03 | +0.03798 |
-|  | F129 | 3,925 | 18.65 | 3.72 | 3.63 | +0.09032 |
-|  | F158 | 3,925 | 6.28 | 3.62 | 3.59 | +0.02527 |
-|  | F184 | 3,927 | 10.39 | 4.66 | 5.02 | -0.01078 |
-|  | F146 | 3,917 | 4.91 | 2.54 | 2.76 | +0.04698 |
-|  | F213 | 3,923 | 13.54 | 6.40 | 5.80 | +0.14364 |
-| WFI18 | F062 | 3,575 | 11.59 | 6.66 | 5.89 | +0.12350 |
-|  | F087 | 3,573 | 28.10 | 4.74 | 4.04 | +0.12586 |
-|  | F106 | 3,572 | 5.73 | 3.89 | 3.76 | +0.04383 |
-|  | F129 | 3,562 | 9.68 | 3.72 | 3.45 | +0.07433 |
-|  | F158 | 3,557 | 8.53 | 3.50 | 3.39 | +0.03106 |
-|  | F184 | 3,557 | 6.62 | 4.47 | 4.84 | +0.00116 |
-|  | F146 | 3,558 | 3.76 | 2.52 | 2.55 | +0.07534 |
-|  | F213 | 3,551 | 11.47 | 6.36 | 5.63 | +0.13788 |
+| WFI01 | F062 | 4,597 | 14.99 | 8.43 | 7.52 | +0.08893 |
+|  | F087 | 4,601 | 33.87 | 5.43 | 5.12 | +0.04684 |
+|  | F106 | 4,603 | 5.73 | 4.52 | 4.52 | +0.00318 |
+|  | F129 | 4,605 | 17.49 | 4.43 | 4.35 | +0.01557 |
+|  | F158 | 4,604 | 12.09 | 4.26 | 4.17 | +0.01489 |
+|  | F184 | 4,604 | 8.52 | 5.44 | 5.47 | -0.00588 |
+|  | F146 | 4,601 | 7.21 | 3.04 | 3.00 | +0.00709 |
+|  | F213 | 4,604 | 16.11 | 7.52 | 6.95 | +0.07747 |
+| WFI02 | F062 | 4,211 | 13.17 | 7.21 | 6.23 | +0.13897 |
+|  | F087 | 4,206 | 14.97 | 4.84 | 4.42 | +0.08511 |
+|  | F106 | 4,207 | 7.70 | 3.99 | 3.95 | +0.00518 |
+|  | F129 | 4,204 | 20.29 | 3.53 | 3.47 | +0.01074 |
+|  | F158 | 4,207 | 6.69 | 3.51 | 3.45 | +0.01071 |
+|  | F184 | 4,201 | 11.08 | 4.35 | 4.28 | +0.00714 |
+|  | F146 | 4,204 | 3.68 | 2.43 | 2.41 | +0.00360 |
+|  | F213 | 4,205 | 11.16 | 7.76 | 6.42 | +0.22296 |
+| WFI03 | F062 | 4,576 | 8.95 | 6.64 | 5.63 | +0.14343 |
+|  | F087 | 4,574 | 12.05 | 4.91 | 3.88 | +0.21581 |
+|  | F106 | 4,566 | 4.45 | 3.36 | 3.30 | +0.00703 |
+|  | F129 | 4,562 | 15.32 | 3.33 | 3.13 | +0.03681 |
+|  | F158 | 4,556 | 4.90 | 3.06 | 3.03 | +0.00905 |
+|  | F184 | 4,564 | 9.99 | 4.39 | 4.06 | +0.07430 |
+|  | F146 | 4,552 | 3.05 | 2.20 | 2.13 | +0.03601 |
+|  | F213 | 4,573 | 8.85 | 7.76 | 6.16 | +0.27207 |
+| WFI04 | F062 | 4,568 | 12.82 | 7.62 | 5.94 | +0.20369 |
+|  | F087 | 4,564 | 23.49 | 4.38 | 4.19 | +0.05387 |
+|  | F106 | 4,564 | 7.79 | 3.57 | 3.36 | +0.03513 |
+|  | F129 | 4,568 | 17.45 | 3.45 | 3.28 | +0.02210 |
+|  | F158 | 4,560 | 6.57 | 3.25 | 3.15 | +0.02447 |
+|  | F184 | 4,560 | 10.12 | 3.92 | 3.92 | +0.00019 |
+|  | F146 | 4,549 | 3.34 | 2.29 | 2.17 | +0.02574 |
+|  | F213 | 4,556 | 12.83 | 6.68 | 5.55 | +0.18946 |
+| WFI05 | F062 | 4,240 | 10.66 | 6.43 | 5.51 | +0.13038 |
+|  | F087 | 4,247 | 21.06 | 3.91 | 3.63 | +0.06994 |
+|  | F106 | 4,250 | 6.26 | 3.43 | 3.44 | +0.00444 |
+|  | F129 | 4,248 | 16.75 | 3.06 | 3.01 | +0.00923 |
+|  | F158 | 4,250 | 5.97 | 2.94 | 2.87 | +0.01463 |
+|  | F184 | 4,246 | 9.21 | 3.98 | 3.91 | +0.01216 |
+|  | F146 | 4,245 | 3.35 | 2.00 | 2.00 | +0.00320 |
+|  | F213 | 4,249 | 11.59 | 6.72 | 5.63 | +0.19790 |
+| WFI06 | F062 | 4,468 | 9.77 | 7.35 | 5.51 | +0.26027 |
+|  | F087 | 4,482 | 11.56 | 5.29 | 3.80 | +0.30143 |
+|  | F106 | 4,485 | 4.44 | 3.41 | 3.27 | +0.02675 |
+|  | F129 | 4,493 | 16.94 | 3.58 | 3.19 | +0.09655 |
+|  | F158 | 4,498 | 5.02 | 3.09 | 2.95 | +0.03099 |
+|  | F184 | 4,492 | 12.25 | 4.16 | 3.79 | +0.06004 |
+|  | F146 | 4,492 | 3.77 | 2.46 | 2.22 | +0.11639 |
+|  | F213 | 4,492 | 9.94 | 7.40 | 5.81 | +0.29963 |
+| WFI07 | F062 | 3,800 | 11.21 | 6.16 | 5.89 | +0.06107 |
+|  | F087 | 3,818 | 23.88 | 4.11 | 3.85 | +0.04577 |
+|  | F106 | 3,806 | 5.57 | 3.31 | 3.27 | +0.01885 |
+|  | F129 | 3,787 | 15.32 | 3.15 | 3.03 | +0.01600 |
+|  | F158 | 3,771 | 6.96 | 3.01 | 2.94 | +0.02232 |
+|  | F184 | 3,792 | 7.42 | 3.92 | 3.80 | +0.01525 |
+|  | F146 | 3,779 | 3.53 | 1.97 | 1.96 | +0.00641 |
+|  | F213 | 3,805 | 11.71 | 6.32 | 5.38 | +0.17308 |
+| WFI08 | F062 | 4,454 | 9.39 | 6.13 | 5.28 | +0.13952 |
+|  | F087 | 4,462 | 15.48 | 3.97 | 3.77 | +0.04110 |
+|  | F106 | 4,463 | 5.48 | 3.28 | 3.27 | +0.00600 |
+|  | F129 | 4,463 | 16.78 | 3.11 | 3.06 | +0.01741 |
+|  | F158 | 4,460 | 6.27 | 2.92 | 2.85 | +0.01217 |
+|  | F184 | 4,460 | 10.79 | 3.78 | 3.78 | +0.01508 |
+|  | F146 | 4,459 | 3.47 | 2.01 | 1.99 | +0.00821 |
+|  | F213 | 4,460 | 12.47 | 6.75 | 5.32 | +0.26733 |
+| WFI09 | F062 | 3,157 | 10.52 | 6.17 | 5.35 | +0.11759 |
+|  | F087 | 3,156 | 18.56 | 4.54 | 3.63 | +0.18208 |
+|  | F106 | 3,155 | 4.89 | 3.21 | 3.24 | -0.00829 |
+|  | F129 | 3,159 | 14.50 | 3.16 | 3.00 | +0.04008 |
+|  | F158 | 3,152 | 6.43 | 2.84 | 2.78 | +0.02116 |
+|  | F184 | 3,144 | 8.57 | 3.77 | 3.69 | +0.00872 |
+|  | F146 | 3,153 | 3.70 | 2.08 | 1.92 | +0.07056 |
+|  | F213 | 3,155 | 9.69 | 6.40 | 5.52 | +0.16208 |
+| WFI10 | F062 | 4,436 | 12.63 | 7.74 | 6.69 | +0.11785 |
+|  | F087 | 4,441 | 24.63 | 4.98 | 4.69 | +0.02599 |
+|  | F106 | 4,439 | 7.89 | 4.41 | 4.34 | +0.00770 |
+|  | F129 | 4,435 | 20.10 | 4.19 | 4.11 | +0.01003 |
+|  | F158 | 4,440 | 7.78 | 4.08 | 3.99 | +0.01486 |
+|  | F184 | 4,442 | 13.32 | 5.43 | 5.16 | +0.03975 |
+|  | F146 | 4,440 | 4.62 | 2.99 | 2.93 | +0.01104 |
+|  | F213 | 4,448 | 17.24 | 6.56 | 6.13 | +0.05137 |
+| WFI11 | F062 | 4,111 | 11.16 | 6.71 | 5.96 | +0.10936 |
+|  | F087 | 4,111 | 17.10 | 4.66 | 4.28 | +0.05677 |
+|  | F106 | 4,109 | 6.04 | 3.58 | 3.60 | -0.00248 |
+|  | F129 | 4,114 | 18.72 | 3.38 | 3.32 | +0.01115 |
+|  | F158 | 4,110 | 5.90 | 3.29 | 3.24 | +0.01103 |
+|  | F184 | 4,107 | 12.77 | 4.29 | 4.32 | -0.00349 |
+|  | F146 | 4,112 | 3.33 | 2.36 | 2.35 | +0.00074 |
+|  | F213 | 4,104 | 12.26 | 7.20 | 5.59 | +0.23953 |
+| WFI12 | F062 | 4,448 | 9.86 | 7.10 | 5.42 | +0.23742 |
+|  | F087 | 4,448 | 18.01 | 5.13 | 3.73 | +0.32923 |
+|  | F106 | 4,450 | 5.84 | 3.18 | 3.27 | -0.00873 |
+|  | F129 | 4,452 | 14.91 | 3.11 | 3.01 | +0.02052 |
+|  | F158 | 4,457 | 5.52 | 2.92 | 2.86 | +0.01027 |
+|  | F184 | 4,457 | 9.75 | 3.66 | 3.62 | +0.01719 |
+|  | F146 | 4,453 | 3.05 | 2.14 | 2.11 | +0.01785 |
+|  | F213 | 4,455 | 10.19 | 6.20 | 5.22 | +0.16712 |
+| WFI13 | F062 | 4,137 | 11.70 | 6.99 | 5.70 | +0.16432 |
+|  | F087 | 4,134 | 14.64 | 4.21 | 3.94 | +0.04035 |
+|  | F106 | 4,118 | 5.78 | 3.37 | 3.33 | +0.00379 |
+|  | F129 | 4,122 | 20.97 | 3.39 | 3.33 | +0.01845 |
+|  | F158 | 4,123 | 5.65 | 3.29 | 3.19 | +0.02467 |
+|  | F184 | 4,125 | 13.56 | 4.01 | 3.98 | +0.00837 |
+|  | F146 | 4,110 | 3.59 | 2.25 | 2.25 | +0.00628 |
+|  | F213 | 4,124 | 15.12 | 5.97 | 5.24 | +0.11246 |
+| WFI14 | F062 | 4,174 | 11.56 | 7.09 | 5.63 | +0.18681 |
+|  | F087 | 4,174 | 14.85 | 4.60 | 3.85 | +0.14028 |
+|  | F106 | 4,179 | 7.26 | 3.51 | 3.45 | +0.00426 |
+|  | F129 | 4,178 | 19.35 | 3.02 | 3.00 | +0.01042 |
+|  | F158 | 4,178 | 5.88 | 3.00 | 2.94 | +0.01422 |
+|  | F184 | 4,187 | 12.14 | 4.18 | 4.08 | +0.01448 |
+|  | F146 | 4,174 | 2.99 | 1.99 | 2.02 | +0.00351 |
+|  | F213 | 4,182 | 13.46 | 5.61 | 4.98 | +0.10045 |
+| WFI15 | F062 | 4,352 | 8.41 | 6.14 | 5.45 | +0.10339 |
+|  | F087 | 4,349 | 14.31 | 4.07 | 3.75 | +0.07078 |
+|  | F106 | 4,350 | 4.77 | 3.22 | 3.18 | +0.00413 |
+|  | F129 | 4,335 | 17.31 | 3.07 | 2.96 | +0.03145 |
+|  | F158 | 4,334 | 4.61 | 2.87 | 2.81 | +0.01198 |
+|  | F184 | 4,324 | 13.39 | 3.85 | 3.84 | +0.00220 |
+|  | F146 | 4,331 | 3.82 | 2.02 | 2.02 | +0.00792 |
+|  | F213 | 4,326 | 11.89 | 5.78 | 4.96 | +0.16159 |
+| WFI16 | F062 | 4,435 | 10.36 | 5.94 | 4.92 | +0.14378 |
+|  | F087 | 4,424 | 18.98 | 3.73 | 3.43 | +0.04349 |
+|  | F106 | 4,431 | 4.33 | 3.23 | 3.21 | +0.01055 |
+|  | F129 | 4,430 | 19.16 | 2.98 | 2.83 | +0.03028 |
+|  | F158 | 4,430 | 5.35 | 3.03 | 2.80 | +0.05413 |
+|  | F184 | 4,424 | 12.93 | 3.70 | 3.71 | +0.00034 |
+|  | F146 | 4,430 | 4.12 | 2.00 | 1.93 | +0.02631 |
+|  | F213 | 4,422 | 15.00 | 6.01 | 5.20 | +0.14257 |
+| WFI17 | F062 | 3,926 | 9.51 | 6.37 | 6.01 | +0.04914 |
+|  | F087 | 3,923 | 16.52 | 4.59 | 4.26 | +0.10985 |
+|  | F106 | 3,925 | 4.23 | 3.84 | 4.07 | +0.03761 |
+|  | F129 | 3,925 | 18.66 | 3.72 | 3.63 | +0.08674 |
+|  | F158 | 3,925 | 6.29 | 3.63 | 3.58 | +0.02423 |
+|  | F184 | 3,927 | 10.41 | 4.68 | 4.91 | -0.01043 |
+|  | F146 | 3,917 | 4.92 | 2.53 | 2.73 | +0.04344 |
+|  | F213 | 3,923 | 13.54 | 6.25 | 5.84 | +0.08665 |
+| WFI18 | F062 | 3,575 | 11.59 | 6.21 | 5.91 | +0.04023 |
+|  | F087 | 3,573 | 28.09 | 4.74 | 4.11 | +0.12478 |
+|  | F106 | 3,572 | 5.72 | 3.87 | 3.80 | +0.03916 |
+|  | F129 | 3,562 | 9.68 | 3.81 | 3.45 | +0.09280 |
+|  | F158 | 3,557 | 8.54 | 3.46 | 3.36 | +0.03826 |
+|  | F184 | 3,557 | 6.62 | 4.54 | 4.85 | -0.00532 |
+|  | F146 | 3,558 | 3.77 | 2.47 | 2.52 | +0.07552 |
+|  | F213 | 3,551 | 11.48 | 6.13 | 5.67 | +0.07085 |
 
 **Table A1. CAR201 residual metrics by detector and filter.** Detector labels
 appear once at the start of each eight-filter block. NMAD columns are in mmag;
@@ -1699,114 +1795,114 @@ separately.
 
 | Detector | LED | Filter | Nonreference groups | RCS-only fit $\chi^2$/group | Joint-fit $\chi^2$/group | $\Delta\bar{\ell}_{J-R}$/group |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| WFI01 | 1 | F062 | 36,352 | 0.09371 | 0.06990 | +0.011906 |
-|  | 2 | F087 | 36,352 | 0.04365 | 0.03792 | +0.002866 |
-|  | 3 | F106 | 36,352 | 0.02084 | 0.01566 | +0.002590 |
-|  | 4 | F129 | 36,352 | 0.01063 | 0.00936 | +0.000637 |
-|  | 5 | F158 | 36,352 | 0.01255 | 0.00692 | +0.002817 |
-|  | 6 | F184 | 36,096 | 0.00935 | 0.00770 | +0.000823 |
-| WFI02 | 1 | F062 | 36,352 | 0.05585 | 0.04303 | +0.006411 |
-|  | 2 | F087 | 36,352 | 0.05787 | 0.04268 | +0.007596 |
-|  | 3 | F106 | 36,352 | 0.01211 | 0.01052 | +0.000796 |
-|  | 4 | F129 | 36,352 | 0.01916 | 0.01945 | -0.000145 |
-|  | 5 | F158 | 36,352 | 0.01765 | 0.01568 | +0.000983 |
-|  | 6 | F184 | 36,096 | 0.01280 | 0.00984 | +0.001480 |
-| WFI03 | 1 | F062 | 36,352 | 0.03373 | 0.03266 | +0.000534 |
-|  | 2 | F087 | 36,352 | 0.04443 | 0.03303 | +0.005699 |
-|  | 3 | F106 | 36,352 | 0.00905 | 0.00628 | +0.001385 |
-|  | 4 | F129 | 36,352 | 0.01104 | 0.01201 | -0.000487 |
-|  | 5 | F158 | 36,352 | 0.01381 | 0.01250 | +0.000653 |
-|  | 6 | F184 | 36,096 | 0.01381 | 0.00995 | +0.001930 |
-| WFI04 | 1 | F062 | 36,352 | 0.06696 | 0.06294 | +0.002012 |
-|  | 2 | F087 | 36,352 | 0.05963 | 0.05307 | +0.003280 |
-|  | 3 | F106 | 36,352 | 0.01494 | 0.01467 | +0.000139 |
-|  | 4 | F129 | 36,352 | 0.03512 | 0.03031 | +0.002405 |
-|  | 5 | F158 | 36,352 | 0.01961 | 0.01812 | +0.000743 |
-|  | 6 | F184 | 36,096 | 0.00976 | 0.00960 | +0.000078 |
-| WFI05 | 1 | F062 | 36,352 | 0.03626 | 0.03283 | +0.001715 |
-|  | 2 | F087 | 36,352 | 0.03984 | 0.03419 | +0.002828 |
-|  | 3 | F106 | 36,352 | 0.01233 | 0.01243 | -0.000051 |
-|  | 4 | F129 | 36,352 | 0.01856 | 0.01786 | +0.000348 |
-|  | 5 | F158 | 36,352 | 0.01234 | 0.01156 | +0.000390 |
-|  | 6 | F184 | 36,096 | 0.01003 | 0.00904 | +0.000492 |
-| WFI06 | 1 | F062 | 36,352 | 0.08147 | 0.07704 | +0.002213 |
-|  | 2 | F087 | 36,352 | 0.04819 | 0.04234 | +0.002924 |
-|  | 3 | F106 | 36,352 | 0.01753 | 0.01035 | +0.003592 |
-|  | 4 | F129 | 36,352 | 0.02076 | 0.01942 | +0.000669 |
-|  | 5 | F158 | 36,352 | 0.01985 | 0.01894 | +0.000455 |
-|  | 6 | F184 | 36,096 | 0.01574 | 0.01078 | +0.002477 |
-| WFI07 | 1 | F062 | 36,352 | 0.04812 | 0.04065 | +0.003735 |
-|  | 2 | F087 | 36,352 | 0.02744 | 0.02238 | +0.002530 |
-|  | 3 | F106 | 36,352 | 0.01183 | 0.01226 | -0.000216 |
-|  | 4 | F129 | 36,352 | 0.01165 | 0.01160 | +0.000025 |
-|  | 5 | F158 | 36,352 | 0.00978 | 0.00942 | +0.000183 |
-|  | 6 | F184 | 36,096 | 0.01119 | 0.00933 | +0.000932 |
-| WFI08 | 1 | F062 | 36,352 | 0.03751 | 0.03264 | +0.002438 |
-|  | 2 | F087 | 36,352 | 0.02797 | 0.02413 | +0.001918 |
-|  | 3 | F106 | 36,352 | 0.01252 | 0.01246 | +0.000032 |
-|  | 4 | F129 | 36,352 | 0.02033 | 0.01924 | +0.000547 |
-|  | 5 | F158 | 36,352 | 0.01446 | 0.01376 | +0.000349 |
-|  | 6 | F184 | 36,096 | 0.01114 | 0.00973 | +0.000702 |
-| WFI09 | 1 | F062 | 36,352 | 0.04167 | 0.03558 | +0.003044 |
-|  | 2 | F087 | 36,352 | 0.04204 | 0.03597 | +0.003035 |
-|  | 3 | F106 | 36,352 | 0.00903 | 0.00696 | +0.001032 |
-|  | 4 | F129 | 36,352 | 0.01395 | 0.01313 | +0.000413 |
-|  | 5 | F158 | 36,352 | 0.01254 | 0.01195 | +0.000297 |
-|  | 6 | F184 | 36,096 | 0.01058 | 0.00965 | +0.000467 |
-| WFI10 | 1 | F062 | 36,352 | 0.04605 | 0.03671 | +0.004671 |
-|  | 2 | F087 | 36,352 | 0.02513 | 0.01861 | +0.003263 |
-|  | 3 | F106 | 36,352 | 0.01094 | 0.01143 | -0.000245 |
-|  | 4 | F129 | 36,352 | 0.01892 | 0.01812 | +0.000399 |
-|  | 5 | F158 | 36,352 | 0.00946 | 0.00868 | +0.000390 |
-|  | 6 | F184 | 36,096 | 0.00892 | 0.00688 | +0.001022 |
-| WFI11 | 1 | F062 | 36,352 | 0.02848 | 0.02659 | +0.000944 |
-|  | 2 | F087 | 36,352 | 0.03866 | 0.02973 | +0.004465 |
-|  | 3 | F106 | 36,352 | 0.00962 | 0.00938 | +0.000122 |
-|  | 4 | F129 | 36,352 | 0.01802 | 0.01772 | +0.000149 |
-|  | 5 | F158 | 36,352 | 0.01251 | 0.01113 | +0.000690 |
-|  | 6 | F184 | 36,096 | 0.01217 | 0.00995 | +0.001110 |
-| WFI12 | 1 | F062 | 36,352 | 0.05411 | 0.05084 | +0.001634 |
-|  | 2 | F087 | 36,352 | 0.05042 | 0.04379 | +0.003315 |
-|  | 3 | F106 | 36,352 | 0.01452 | 0.01266 | +0.000928 |
-|  | 4 | F129 | 36,352 | 0.03420 | 0.03276 | +0.000721 |
-|  | 5 | F158 | 36,352 | 0.02169 | 0.02106 | +0.000315 |
-|  | 6 | F184 | 36,096 | 0.01329 | 0.01283 | +0.000230 |
-| WFI13 | 1 | F062 | 36,352 | 0.03505 | 0.02981 | +0.002620 |
-|  | 2 | F087 | 36,352 | 0.04093 | 0.02889 | +0.006017 |
-|  | 3 | F106 | 36,352 | 0.01049 | 0.00952 | +0.000484 |
-|  | 4 | F129 | 36,352 | 0.01678 | 0.01684 | -0.000028 |
-|  | 5 | F158 | 36,352 | 0.01520 | 0.01349 | +0.000859 |
-|  | 6 | F184 | 36,096 | 0.01308 | 0.00932 | +0.001882 |
-| WFI14 | 1 | F062 | 36,352 | 0.04886 | 0.04115 | +0.003856 |
-|  | 2 | F087 | 36,352 | 0.05594 | 0.04242 | +0.006759 |
-|  | 3 | F106 | 36,352 | 0.01188 | 0.01040 | +0.000737 |
-|  | 4 | F129 | 36,352 | 0.01640 | 0.01681 | -0.000204 |
-|  | 5 | F158 | 36,352 | 0.01684 | 0.01478 | +0.001028 |
-|  | 6 | F184 | 36,096 | 0.01436 | 0.01086 | +0.001753 |
-| WFI15 | 1 | F062 | 36,352 | 0.02899 | 0.02765 | +0.000670 |
-|  | 2 | F087 | 36,352 | 0.03452 | 0.02681 | +0.003852 |
-|  | 3 | F106 | 36,352 | 0.00843 | 0.00721 | +0.000610 |
-|  | 4 | F129 | 36,352 | 0.01449 | 0.01482 | -0.000164 |
-|  | 5 | F158 | 36,352 | 0.01565 | 0.01390 | +0.000872 |
-|  | 6 | F184 | 36,096 | 0.01481 | 0.01080 | +0.002003 |
-| WFI16 | 1 | F062 | 36,352 | 0.03412 | 0.03543 | -0.000657 |
-|  | 2 | F087 | 36,352 | 0.02707 | 0.02320 | +0.001936 |
-|  | 3 | F106 | 36,352 | 0.00851 | 0.00690 | +0.000804 |
-|  | 4 | F129 | 36,352 | 0.01663 | 0.01696 | -0.000164 |
-|  | 5 | F158 | 36,352 | 0.01423 | 0.01464 | -0.000206 |
-|  | 6 | F184 | 36,096 | 0.01303 | 0.00933 | +0.001852 |
-| WFI17 | 1 | F062 | 36,352 | 0.04526 | 0.03833 | +0.003470 |
-|  | 2 | F087 | 36,352 | 0.02317 | 0.02066 | +0.001252 |
-|  | 3 | F106 | 36,352 | 0.00808 | 0.00748 | +0.000301 |
-|  | 4 | F129 | 36,352 | 0.01469 | 0.01402 | +0.000336 |
-|  | 5 | F158 | 36,352 | 0.01103 | 0.01131 | -0.000137 |
-|  | 6 | F184 | 36,096 | 0.00905 | 0.00837 | +0.000341 |
-| WFI18 | 1 | F062 | 36,352 | 0.19899 | 0.14944 | +0.024776 |
-|  | 2 | F087 | 36,352 | 0.17462 | 0.17548 | -0.000427 |
-|  | 3 | F106 | 36,352 | 0.07978 | 0.06871 | +0.005535 |
-|  | 4 | F129 | 36,352 | 0.07034 | 0.06741 | +0.001466 |
-|  | 5 | F158 | 36,352 | 0.06831 | 0.06418 | +0.002066 |
-|  | 6 | F184 | 36,096 | 0.06399 | 0.06283 | +0.000579 |
+| WFI01 | 1 | F062 | 40,448 | 0.06582 | 0.05650 | +0.004660 |
+|  | 2 | F087 | 40,448 | 0.03797 | 0.03421 | +0.001877 |
+|  | 3 | F106 | 40,448 | 0.01654 | 0.01608 | +0.000231 |
+|  | 4 | F129 | 39,680 | 0.01350 | 0.01270 | +0.000403 |
+|  | 5 | F158 | 38,912 | 0.01143 | 0.00957 | +0.000928 |
+|  | 6 | F184 | 37,888 | 0.01112 | 0.00829 | +0.001415 |
+| WFI02 | 1 | F062 | 40,448 | 0.03863 | 0.03678 | +0.000926 |
+|  | 2 | F087 | 40,448 | 0.06092 | 0.04730 | +0.006806 |
+|  | 3 | F106 | 40,448 | 0.01650 | 0.01173 | +0.002389 |
+|  | 4 | F129 | 39,680 | 0.02292 | 0.02112 | +0.000898 |
+|  | 5 | F158 | 38,912 | 0.02231 | 0.01906 | +0.001623 |
+|  | 6 | F184 | 37,888 | 0.01177 | 0.00924 | +0.001268 |
+| WFI03 | 1 | F062 | 40,448 | 0.02451 | 0.02936 | -0.002424 |
+|  | 2 | F087 | 40,448 | 0.04613 | 0.03681 | +0.004657 |
+|  | 3 | F106 | 40,448 | 0.01082 | 0.00713 | +0.001845 |
+|  | 4 | F129 | 39,680 | 0.01307 | 0.01200 | +0.000533 |
+|  | 5 | F158 | 38,912 | 0.01789 | 0.01526 | +0.001316 |
+|  | 6 | F184 | 37,888 | 0.01389 | 0.01045 | +0.001723 |
+| WFI04 | 1 | F062 | 40,448 | 0.05066 | 0.05196 | -0.000649 |
+|  | 2 | F087 | 40,448 | 0.06366 | 0.05252 | +0.005567 |
+|  | 3 | F106 | 40,448 | 0.01838 | 0.01513 | +0.001624 |
+|  | 4 | F129 | 39,680 | 0.03698 | 0.03151 | +0.002736 |
+|  | 5 | F158 | 38,912 | 0.02149 | 0.01956 | +0.000963 |
+|  | 6 | F184 | 37,888 | 0.01086 | 0.00992 | +0.000470 |
+| WFI05 | 1 | F062 | 40,448 | 0.03973 | 0.03803 | +0.000848 |
+|  | 2 | F087 | 40,448 | 0.04511 | 0.03728 | +0.003918 |
+|  | 3 | F106 | 40,448 | 0.01573 | 0.01352 | +0.001101 |
+|  | 4 | F129 | 39,680 | 0.01943 | 0.01732 | +0.001054 |
+|  | 5 | F158 | 38,912 | 0.01507 | 0.01353 | +0.000771 |
+|  | 6 | F184 | 37,888 | 0.00995 | 0.00887 | +0.000543 |
+| WFI06 | 1 | F062 | 40,448 | 0.05577 | 0.05878 | -0.001503 |
+|  | 2 | F087 | 40,448 | 0.04799 | 0.04475 | +0.001621 |
+|  | 3 | F106 | 40,448 | 0.01715 | 0.01143 | +0.002859 |
+|  | 4 | F129 | 39,680 | 0.02521 | 0.02341 | +0.000899 |
+|  | 5 | F158 | 38,912 | 0.02252 | 0.02050 | +0.001010 |
+|  | 6 | F184 | 37,888 | 0.01591 | 0.01320 | +0.001354 |
+| WFI07 | 1 | F062 | 40,448 | 0.04653 | 0.04171 | +0.002409 |
+|  | 2 | F087 | 40,448 | 0.03223 | 0.02481 | +0.003709 |
+|  | 3 | F106 | 40,448 | 0.01486 | 0.01369 | +0.000584 |
+|  | 4 | F129 | 39,680 | 0.01486 | 0.01437 | +0.000248 |
+|  | 5 | F158 | 38,912 | 0.01354 | 0.01204 | +0.000751 |
+|  | 6 | F184 | 37,888 | 0.00966 | 0.00848 | +0.000589 |
+| WFI08 | 1 | F062 | 40,448 | 0.13445 | 0.13091 | +0.001771 |
+|  | 2 | F087 | 40,448 | 0.12466 | 0.11809 | +0.003287 |
+|  | 3 | F106 | 40,448 | 0.11946 | 0.11808 | +0.000694 |
+|  | 4 | F129 | 39,680 | 0.17789 | 0.17538 | +0.001254 |
+|  | 5 | F158 | 38,912 | 0.13391 | 0.13072 | +0.001594 |
+|  | 6 | F184 | 37,888 | 0.11831 | 0.11589 | +0.001211 |
+| WFI09 | 1 | F062 | 40,448 | 0.04411 | 0.04005 | +0.002029 |
+|  | 2 | F087 | 40,448 | 0.04165 | 0.03707 | +0.002287 |
+|  | 3 | F106 | 40,448 | 0.01038 | 0.00784 | +0.001271 |
+|  | 4 | F129 | 39,680 | 0.01394 | 0.01227 | +0.000835 |
+|  | 5 | F158 | 38,912 | 0.01553 | 0.01417 | +0.000678 |
+|  | 6 | F184 | 37,888 | 0.01009 | 0.00901 | +0.000539 |
+| WFI10 | 1 | F062 | 40,448 | 0.04102 | 0.03527 | +0.002875 |
+|  | 2 | F087 | 40,448 | 0.03237 | 0.02159 | +0.005389 |
+|  | 3 | F106 | 40,448 | 0.01531 | 0.01323 | +0.001035 |
+|  | 4 | F129 | 39,680 | 0.01847 | 0.01719 | +0.000641 |
+|  | 5 | F158 | 38,912 | 0.01336 | 0.01151 | +0.000926 |
+|  | 6 | F184 | 37,888 | 0.00816 | 0.00627 | +0.000942 |
+| WFI11 | 1 | F062 | 40,448 | 0.02570 | 0.02968 | -0.001991 |
+|  | 2 | F087 | 40,448 | 0.04950 | 0.03807 | +0.005715 |
+|  | 3 | F106 | 40,448 | 0.02132 | 0.01903 | +0.001142 |
+|  | 4 | F129 | 39,680 | 0.02690 | 0.02440 | +0.001250 |
+|  | 5 | F158 | 38,912 | 0.02021 | 0.01808 | +0.001068 |
+|  | 6 | F184 | 37,888 | 0.01808 | 0.01542 | +0.001328 |
+| WFI12 | 1 | F062 | 40,448 | 0.03790 | 0.04088 | -0.001491 |
+|  | 2 | F087 | 40,448 | 0.05461 | 0.04606 | +0.004276 |
+|  | 3 | F106 | 40,448 | 0.01493 | 0.01188 | +0.001524 |
+|  | 4 | F129 | 39,680 | 0.03477 | 0.03132 | +0.001729 |
+|  | 5 | F158 | 38,912 | 0.02187 | 0.02046 | +0.000706 |
+|  | 6 | F184 | 37,888 | 0.01251 | 0.01144 | +0.000535 |
+| WFI13 | 1 | F062 | 40,448 | 0.04629 | 0.04725 | -0.000478 |
+|  | 2 | F087 | 40,448 | 0.07696 | 0.06119 | +0.007887 |
+|  | 3 | F106 | 40,448 | 0.06685 | 0.06296 | +0.001941 |
+|  | 4 | F129 | 39,680 | 0.06396 | 0.06282 | +0.000570 |
+|  | 5 | F158 | 38,912 | 0.05635 | 0.05305 | +0.001653 |
+|  | 6 | F184 | 37,888 | 0.05471 | 0.05008 | +0.002317 |
+| WFI14 | 1 | F062 | 40,448 | 0.03554 | 0.03775 | -0.001102 |
+|  | 2 | F087 | 40,448 | 0.06083 | 0.04752 | +0.006659 |
+|  | 3 | F106 | 40,448 | 0.01585 | 0.01172 | +0.002064 |
+|  | 4 | F129 | 39,680 | 0.02190 | 0.02001 | +0.000945 |
+|  | 5 | F158 | 38,912 | 0.02128 | 0.01819 | +0.001544 |
+|  | 6 | F184 | 37,888 | 0.01373 | 0.01098 | +0.001378 |
+| WFI15 | 1 | F062 | 40,448 | 0.02712 | 0.02741 | -0.000144 |
+|  | 2 | F087 | 40,448 | 0.03016 | 0.02625 | +0.001955 |
+|  | 3 | F106 | 40,448 | 0.01019 | 0.00776 | +0.001213 |
+|  | 4 | F129 | 39,680 | 0.01502 | 0.01388 | +0.000567 |
+|  | 5 | F158 | 38,912 | 0.01909 | 0.01573 | +0.001677 |
+|  | 6 | F184 | 37,888 | 0.01446 | 0.01055 | +0.001952 |
+| WFI16 | 1 | F062 | 40,448 | 0.03812 | 0.03914 | -0.000509 |
+|  | 2 | F087 | 40,448 | 0.03158 | 0.02399 | +0.003794 |
+|  | 3 | F106 | 40,448 | 0.01120 | 0.00815 | +0.001522 |
+|  | 4 | F129 | 39,680 | 0.01805 | 0.01701 | +0.000521 |
+|  | 5 | F158 | 38,912 | 0.01883 | 0.01745 | +0.000692 |
+|  | 6 | F184 | 37,888 | 0.01244 | 0.00841 | +0.002012 |
+| WFI17 | 1 | F062 | 40,448 | 0.04681 | 0.04287 | +0.001972 |
+|  | 2 | F087 | 40,448 | 0.03394 | 0.02825 | +0.002850 |
+|  | 3 | F106 | 40,448 | 0.01514 | 0.01467 | +0.000235 |
+|  | 4 | F129 | 39,680 | 0.01902 | 0.01870 | +0.000158 |
+|  | 5 | F158 | 38,912 | 0.01646 | 0.01498 | +0.000744 |
+|  | 6 | F184 | 37,888 | 0.01018 | 0.00877 | +0.000707 |
+| WFI18 | 1 | F062 | 40,448 | 0.10565 | 0.09943 | +0.003109 |
+|  | 2 | F087 | 40,448 | 0.16160 | 0.15775 | +0.001923 |
+|  | 3 | F106 | 40,448 | 0.07682 | 0.07460 | +0.001109 |
+|  | 4 | F129 | 39,680 | 0.06648 | 0.06716 | -0.000342 |
+|  | 5 | F158 | 38,912 | 0.05763 | 0.05773 | -0.000050 |
+|  | 6 | F184 | 37,888 | 0.05919 | 0.05766 | +0.000765 |
 
 **Table A2. RCS fit comparison by detector, LED, and filter.** The detector
 label appears once per six-LED block. Nonreference groups count tile/observation
@@ -1816,36 +1912,43 @@ the joint fit. $\Delta\bar{\ell}_{J-R}$ is the joint minus RCS-only fit log
 likelihood per group, equal to half the RCS-only fit minus joint-fit weighted
 $\chi^2$ per group; positive favors the joint fit.
 
-Although WFI18's CAR201 NMADs are comparable to the array (Table A1), its RCS
-residuals are elevated across all six LEDs (Table A2). Its median valid-pair
-count is 49,198 per tile/group, compared with 64,900 for the median of the other
-17 detectors, which may increase group-mean noise. The unweighted RMS of its
-tile/group mean residuals rises from 1.32 millilog before elapsed day 60 to 4.41
-millilog thereafter, indicating an additional late-run mismatch; the diagnostics
-do not identify a specific hardware defect.
+Two distinct patterns account for the largest detector-level RCS residuals in
+Table A2. On WFI08 (and to a lesser extent WFI13), the elevated detector-wide
+weighted $\chi^2$/group is driven by isolated edge tiles rather than a
+detector-wide degradation: WFI08's median tile RMS is 0.71 millilog and its
+all-LED NMAD is 0.51 millilog, but a single high-residual edge tile (tile 143,
+RMS 33.5 millilog) dominates its overall RMSE. By contrast, although WFI18's
+CAR201 NMADs are comparable to the array (Table A1), its RCS residuals are
+elevated broadly across tiles and all six LEDs (median tile RMS 1.45 millilog;
+NMAD 0.97 millilog). Its median valid-pair count is 48,780 per tile/group,
+compared with 64,487 for the median of the other 17 detectors, which may
+increase group-mean noise. The unweighted RMS of its tile/group mean residuals
+rises from 1.41 millilog before elapsed day 60 to 2.32 millilog in late Segment
+3 (days 60--77.7) before returning to 1.42 millilog after Decon4; the
+diagnostics do not identify a specific hardware defect.
 
 \pagebreak
 
 | Detector | Excess scale ($\sigma_{\mathrm{det},D}$) | Median photometric error | Median filter NMAD |
 | --- | ---: | ---: | ---: |
-| WFI01 | 3.080 | 3.374 | 4.751 |
-| WFI02 | 2.000 | 3.292 | 4.081 |
-| WFI03 | 1.019 | 3.363 | 3.593 |
-| WFI04 | 1.233 | 3.408 | 3.652 |
-| WFI05 | 0.018 | 3.345 | 3.548 |
-| WFI06 | 1.046 | 3.329 | 3.527 |
-| WFI07 | 0.005 | 3.424 | 3.537 |
-| WFI08 | 0.011 | 3.327 | 3.508 |
-| WFI09 | 0.001 | 3.293 | 3.434 |
-| WFI10 | 2.755 | 3.412 | 4.551 |
-| WFI11 | 1.372 | 3.350 | 3.935 |
-| WFI12 | 1.027 | 3.205 | 3.484 |
-| WFI13 | 1.309 | 3.357 | 3.635 |
-| WFI14 | 0.061 | 3.369 | 3.612 |
-| WFI15 | 0.005 | 3.366 | 3.467 |
-| WFI16 | 0.033 | 3.275 | 3.310 |
-| WFI17 | 2.352 | 3.253 | 4.137 |
-| WFI18 | 1.966 | 3.283 | 3.903 |
+| WFI01 | 3.123 | 3.374 | 4.819 |
+| WFI02 | 1.971 | 3.292 | 4.117 |
+| WFI03 | 1.004 | 3.363 | 3.593 |
+| WFI04 | 1.199 | 3.408 | 3.644 |
+| WFI05 | 0.012 | 3.345 | 3.538 |
+| WFI06 | 1.069 | 3.329 | 3.529 |
+| WFI07 | 0.010 | 3.424 | 3.535 |
+| WFI08 | 0.004 | 3.327 | 3.521 |
+| WFI09 | 0.031 | 3.293 | 3.438 |
+| WFI10 | 2.710 | 3.412 | 4.514 |
+| WFI11 | 1.344 | 3.350 | 3.940 |
+| WFI12 | 1.009 | 3.205 | 3.445 |
+| WFI13 | 1.310 | 3.357 | 3.635 |
+| WFI14 | 0.823 | 3.369 | 3.652 |
+| WFI15 | 0.010 | 3.366 | 3.463 |
+| WFI16 | 0.008 | 3.275 | 3.320 |
+| WFI17 | 2.368 | 3.253 | 4.163 |
+| WFI18 | 1.949 | 3.283 | 3.953 |
 
 **Table A3. Detector-level excess photometric scales and comparison scatter.** All
 values are in mmag. The excess scale is the fitted Student-$t$ scale added in

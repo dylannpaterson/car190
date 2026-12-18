@@ -28,6 +28,7 @@ PINNED_LED_QUADRATURE = (
 )
 STATS = DEFAULT_STATS
 PRODUCTION_ROOT = STATS / "production"
+FIT_SUBDIR = "relative_response"
 FIT_NAME = "car190_amber_joint_2day_reader_compatible_current_gray_v2"
 EFFECTIVE_AREA_ROOT = ROOT / "external_reference_data/roman_effarea_v8_20240301"
 LED_H5 = PINNED_LED_QUADRATURE
@@ -102,14 +103,14 @@ def detector_effective_area(detector: str) -> Path:
 
 
 def detector_fit_root(detector: str) -> Path:
-    return PRODUCTION_ROOT / f"{detector.lower()}/relative_response/experiments/{FIT_NAME}"
+    return PRODUCTION_ROOT / f"{detector.lower()}/{FIT_SUBDIR}/experiments/{FIT_NAME}"
 
 
 def compute_detector(detector: str, led_wavelength_nm, led_weights):
     fit_root = detector_fit_root(detector)
     if not fit_root.is_dir():
         raise FileNotFoundError(f"Missing saved joint fit for {detector}: {fit_root}")
-    relative_root = PRODUCTION_ROOT / f"{detector.lower()}/relative_response"
+    relative_root = PRODUCTION_ROOT / f"{detector.lower()}/{FIT_SUBDIR}"
     summary = json.loads((fit_root / "summary.json").read_text())
     area_path = detector_effective_area(detector)
 
@@ -332,7 +333,7 @@ def compute_detector(detector: str, led_wavelength_nm, led_weights):
 
 
 def main() -> None:
-    global STATS, PRODUCTION_ROOT, LED_H5
+    global STATS, PRODUCTION_ROOT, FIT_SUBDIR, LED_H5
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -358,6 +359,7 @@ def main() -> None:
         run_paths = resolve_pipeline_run(args.run_root)
         STATS = run_paths.statistics_dir
         PRODUCTION_ROOT = run_paths.production_dir
+        FIT_SUBDIR = run_paths.model_route
         run_specific_led_h5 = (
             PRODUCTION_ROOT
             / "wavelength_response_bundle/eric_v3_reference/ice_response_model_v3.h5"

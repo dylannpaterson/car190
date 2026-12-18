@@ -50,10 +50,11 @@ plt.rcParams.update({
 
 ROOT = Path(__file__).resolve().parents[2]
 FIGURES = Path(__file__).resolve().parent
-DEFAULT_RUN_ROOT = ROOT / "20261117/production/pipeline_runs/relative_response"
-DEFAULT_INPUT_ROOT = ROOT / "20261117"
+DEFAULT_RUN_ROOT = ROOT / "20261216/full_tmm_pipeline"
+DEFAULT_INPUT_ROOT = ROOT / "20261216"
 STATS = DEFAULT_RUN_ROOT / "corrected_statistics_4h_thinned"
 PRODUCTION_ROOT = DEFAULT_RUN_ROOT / "production"
+FIT_SUBDIR = "full_tmm"
 INPUT_ROOT = DEFAULT_INPUT_ROOT
 PINNED_LED_QUADRATURE = (
     ROOT
@@ -66,23 +67,52 @@ TILE = 135
 DETECTOR = "WFI02"
 LED_FILTERS = ("F062", "F087", "F106", "F129", "F158", "F184")
 FILTERS = ("F062", "F087", "F106", "F129", "F158", "F184", "F146", "F213")
-RESET_DAYS = np.asarray([12.907397928240743, 38.79784510416666], dtype=float)
+RESET_DAYS = np.asarray(
+    [12.907397928240743, 38.79784510416666, 77.67609260416666], dtype=float
+)
+RESET_NAMES = ("second_decon", "third_decon", "dry_out")
 RCS_ORIGIN_UTC = "2026-09-12T01:25:50.714+00:00"
 
 sys.path.insert(0, str(ROOT))
 from docs.paper_run_paths import resolve_pipeline_run
 
 
+def segment_masks(days: np.ndarray, resets: np.ndarray) -> list[np.ndarray]:
+    days = np.asarray(days, dtype=float)
+    resets = np.asarray(resets, dtype=float).reshape(-1)
+    if resets.size == 0:
+        return [np.ones(days.shape, dtype=bool)]
+    bounds = [-np.inf, *resets.tolist(), np.inf]
+    return [(days >= lo) & (days < hi) for lo, hi in zip(bounds[:-1], bounds[1:])]
+
+
+def reset_style_and_label(
+    reset_index: int, reset_name: str | None = None, *, short: bool = False
+) -> tuple[object, str]:
+    name = (reset_name or "").lower()
+    if name == "second_decon" or (not name and reset_index == 0):
+        return (":", "Decon2" if short else "Decon2 reset")
+    if name == "third_decon" or (not name and reset_index == 1):
+        return ("-.", "Decon3" if short else "Decon3 reset")
+    if name == "dry_out" or (not name and reset_index == 2):
+        return ((0, (3, 1, 1, 1, 1, 1)), "Post-Decon4" if short else "Post-Decon4 start")
+    return ("--", f"Reset {reset_index + 2}")
+
+
 def warmup_root(production_root: Path, detector: str) -> Path:
-    candidates = (
+    candidates = []
+    if FIT_SUBDIR == "full_tmm":
+        candidates.append(production_root / detector.lower() / "full_tmm")
+    candidates.extend((
         production_root / detector.lower() / "relative_response_constant_rate_warmup_start40",
         production_root / detector.lower() / "relative_response_constant_rate_warmup_third_decon_start40",
-    )
+        production_root / detector.lower() / "full_tmm",
+    ))
     for candidate in candidates:
         if (candidate / "fits/tile_135/constant_rate_map.npz").is_file():
             return candidate
     raise FileNotFoundError(
-        f"No completed start-40 constant-rate warmup found for {detector}: {candidates}"
+        f"No completed constant-rate warmup found for {detector}: {candidates}"
     )
 
 
@@ -281,9 +311,9 @@ def plot_raw_corrected() -> tuple[Path, Path]:
     frame["utc"] = pd.to_datetime(
         frame["exposure_start_time_corrected"], utc=True, format="mixed"
     ).dt.tz_convert(None)
-    reset_dates = [pd.Timestamp("2026-09-24T23:12:29.895"),
-                   pd.Timestamp("2026-10-20T20:34:44.531")]
-    figure, axes = plt.subplots(2, 3, figsize=(FIGURE_WIDTH_IN, 3.9), sharex=True, sharey=True)
+    origin = pd.Timestamp(RCS_ORIGIN_UTC).tz_convert(None)
+    reset_dates = [origin + pd.Timedelta(days=float(day)) for day in RESET_DAYS]
+    figure, axes = plt.subplots(2, 3, figsize=(FIGURE_WIDTH_IN, 4.05), sharex=True, sharey=True)
     colors = {"raw": "#2378b5", "corrected": "#d95f02"}
     markers = {1039: "o", 1063: "^"}
     for led, axis in enumerate(axes.flat, start=1):
@@ -295,7 +325,8 @@ def plot_raw_corrected() -> tuple[Path, Path]:
             axis.scatter(rows["utc"], rows["corrected_mean_milli"], s=10, marker=marker,
                          color=colors["corrected"], alpha=0.75, linewidths=0)
         for reset_index, event in enumerate(reset_dates):
-            style = ":" if reset_index == 0 else "-."
+            name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+            style, _ = reset_style_and_label(reset_index, name)
             axis.axvline(event, color="0.35", linestyle=style, linewidth=0.8)
         axis.set_title(f"LED {led} ({LED_FILTERS[led - 1]})")
         axis.grid(alpha=0.2)
@@ -316,25 +347,41 @@ def plot_raw_corrected() -> tuple[Path, Path]:
                label="CAR190 (Program 1039)"),
         Line2D([0], [0], marker="^", color="0.15", linestyle="none",
                label="CAR216 (Program 1063)"),
-        Line2D([0], [0], color="0.35", linestyle=":", linewidth=0.8,
-               label="Decon2 reset"),
-        Line2D([0], [0], color="0.35", linestyle="-.", linewidth=0.8,
-               label="Decon3 reset"),
     ]
+    for reset_index in range(len(reset_dates)):
+        name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+        style, label = reset_style_and_label(reset_index, name)
+        handles.append(
+            Line2D([0], [0], color="0.35", linestyle=style, linewidth=0.8, label=label)
+        )
     figure.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.995),
-                  ncol=3, frameon=False, fontsize=LEGEND_FONT_SIZE,
+                  ncol=4 if len(handles) > 6 else 3, frameon=False, fontsize=LEGEND_FONT_SIZE,
                   columnspacing=0.8, handlelength=1.6)
-    figure.subplots_adjust(left=0.12, right=0.99, top=0.83, bottom=0.14,
+    figure.subplots_adjust(left=0.12, right=0.965, top=0.82, bottom=0.14,
                             hspace=0.24, wspace=0.20)
     return save_figure(figure, "wfi02_tile135_raw_vs_corrected")
 
 
-def load_tile_history(path: Path, constant_rate: bool = False):
+def load_tile_history(
+    path: Path,
+    constant_rate: bool = False,
+    fallback_days: np.ndarray | None = None,
+    fallback_resets: np.ndarray | None = None,
+):
     with np.load(path, allow_pickle=False) as archive:
-        days = np.asarray(archive["observation_days"], dtype=float)
+        days = (
+            np.asarray(archive["observation_days"], dtype=float)
+            if "observation_days" in archive
+            else np.asarray(fallback_days, dtype=float)
+        )
         thickness = np.squeeze(np.asarray(archive["tile_ice_thickness"], dtype=float))
         rate = np.squeeze(np.asarray(archive["tile_instantaneous_rate_nm_day"], dtype=float))
-        resets = np.asarray(archive["ice_reset_days"], dtype=float)
+        if "reset_event_days" in archive:
+            resets = np.asarray(archive["reset_event_days"], dtype=float).reshape(-1)
+        elif "ice_reset_days" in archive:
+            resets = np.asarray(archive["ice_reset_days"], dtype=float).reshape(-1)
+        else:
+            resets = np.asarray(fallback_resets, dtype=float).reshape(-1)
     if constant_rate and not np.allclose(rate, rate[0], rtol=0, atol=1e-10):
         raise ValueError(f"Expected a constant ice-deposition-rate history in {path}")
     return days, thickness, rate, resets
@@ -345,11 +392,20 @@ def plot_ice_history() -> tuple[Path, Path]:
 
     production = PRODUCTION_ROOT / "wfi02"
     warm_path = warmup_root(PRODUCTION_ROOT, DETECTOR) / "fits/tile_135/constant_rate_map.npz"
-    rcs_only_path = production / "relative_response/fits/tile_135/posterior_samples.npz"
-    joint_path = production / "relative_response/experiments/car190_amber_joint_2day_reader_compatible_current_gray_v2/joint_weekly_ice_fit.npz"
-    warm_days, warm_d, warm_r, resets = load_tile_history(warm_path, constant_rate=True)
-    rcs_only_days, rcs_only_d, rcs_only_r, rcs_only_resets = load_tile_history(rcs_only_path)
-    np.testing.assert_allclose(rcs_only_resets, resets, rtol=0, atol=1e-10)
+    rcs_only_path = production / FIT_SUBDIR / "fits/tile_135/posterior_samples.npz"
+    joint_path = (
+        production
+        / FIT_SUBDIR
+        / "experiments/car190_amber_joint_2day_reader_compatible_current_gray_v2/joint_weekly_ice_fit.npz"
+    )
+    rcs_only_days, rcs_only_d, rcs_only_r, resets = load_tile_history(rcs_only_path)
+    warm_days, warm_d, warm_r, warm_resets = load_tile_history(
+        warm_path,
+        constant_rate=True,
+        fallback_days=rcs_only_days,
+        fallback_resets=resets,
+    )
+    np.testing.assert_allclose(warm_resets, resets, rtol=0, atol=1e-10)
     with np.load(joint_path, allow_pickle=False) as archive:
         joint_days = np.asarray(archive["times"], dtype=float)
         joint_d = np.asarray(archive["fitted_thickness_nm"], dtype=float)[TILE]
@@ -374,10 +430,10 @@ def plot_ice_history() -> tuple[Path, Path]:
         (rcs_only_days, rcs_only_d, rcs_only_r, colors["rcs_only"], "-", "RCS-only TMM"),
         (joint_days, joint_d, joint_r, colors["joint"], "-", "Joint RCS + stellar"),
     ]
-    figure, axes = plt.subplots(2, 1, figsize=(FIGURE_WIDTH_IN, 3.9), sharex=True,
+    figure, axes = plt.subplots(2, 1, figsize=(FIGURE_WIDTH_IN, 3.95), sharex=True,
                                 gridspec_kw={"height_ratios": [1.0, 0.9], "hspace": 0.08})
     for days, thickness, rate, color, style, label in series:
-        masks = [days < resets[0], (days >= resets[0]) & (days < resets[1]), days >= resets[1]]
+        masks = segment_masks(days, resets)
         for segment, mask in enumerate(masks):
             if not np.any(mask):
                 continue
@@ -387,7 +443,8 @@ def plot_ice_history() -> tuple[Path, Path]:
                          linewidth=1.1, label=label if segment == 0 else None)
     for axis in axes:
         for reset_index, reset in enumerate(resets):
-            style = ":" if reset_index == 0 else "-."
+            name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+            style, _ = reset_style_and_label(reset_index, name)
             axis.axvline(dates([reset])[0], color="#263c63", linestyle=style, linewidth=0.9)
         axis.grid(color="#d5dfeb", linewidth=0.6)
         set_utc_date_axis(axis)
@@ -409,11 +466,13 @@ def plot_ice_history() -> tuple[Path, Path]:
         np.nanmax(all_rates) + rate_margin,
     )
     handles, legend_labels = axes[0].get_legend_handles_labels()
-    handles.extend([
-        Line2D([0], [0], color="#263c63", linestyle=":", linewidth=0.9, label="Decon2 reset"),
-        Line2D([0], [0], color="#263c63", linestyle="-.", linewidth=0.9, label="Decon3 reset"),
-    ])
-    legend_labels.extend(["Decon2 reset", "Decon3 reset"])
+    for reset_index in range(len(resets)):
+        name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+        style, label = reset_style_and_label(reset_index, name)
+        handles.append(
+            Line2D([0], [0], color="#263c63", linestyle=style, linewidth=0.9, label=label)
+        )
+        legend_labels.append(label)
     figure.legend(handles, legend_labels, loc="upper center", bbox_to_anchor=(0.5, 0.995),
                   ncol=3, frameon=False, fontsize=LEGEND_FONT_SIZE,
                   columnspacing=0.8, handlelength=1.6)
@@ -442,35 +501,51 @@ def plot_rcs_model_data() -> tuple[Path, Path]:
     from experiment_joint_wfi01_fixed_ice import LedModel
     from support_aligned_modulation import effective_area_support
 
-    relative_root = PRODUCTION_ROOT / "wfi02/relative_response"
+    relative_root = PRODUCTION_ROOT / "wfi02" / FIT_SUBDIR
     warm_root = warmup_root(PRODUCTION_ROOT, DETECTOR)
     warm_path = warm_root / "fits/tile_135/constant_rate_map.npz"
     rcs_only_path = relative_root / "fits/tile_135/tile_group_predictions.csv"
+    rcs_only_posterior = relative_root / "fits/tile_135/posterior_samples.npz"
     joint_root = relative_root / "experiments/car190_amber_joint_2day_reader_compatible_current_gray_v2"
-    with np.load(warm_path, allow_pickle=False) as warm:
-        warm_days = np.asarray(warm["observation_days"], dtype=float)
-        warm_led = np.asarray(warm["observation_led"], dtype=int)
-        warm_thickness = np.asarray(warm["tile_ice_thickness"], dtype=float).reshape(-1)
-        cache_path = Path(str(np.asarray(warm["response_cache"]).reshape(-1)[0]))
-        cache = np.load(cache_path, allow_pickle=False)
-        grid_nm = np.asarray(cache["grid_nm"], dtype=float)
-        curves = np.asarray(cache["relative_log_response"], dtype=float)
-        offsets = (np.asarray(warm["led_log_offsets"], dtype=float).reshape(-1)
-                   if bool(np.asarray(warm["fit_led_log_offsets"]).item())
-                   else np.zeros(6, dtype=float))
     rcs_only = pd.read_csv(rcs_only_path).sort_values("group")
+    with np.load(rcs_only_posterior, allow_pickle=False) as post:
+        post_days = np.asarray(post["observation_days"], dtype=float)
+        post_led = np.asarray(post["observation_led"], dtype=int)
+        post_resets = (
+            np.asarray(post["reset_event_days"], dtype=float).reshape(-1)
+            if "reset_event_days" in post
+            else np.asarray(post["ice_reset_days"], dtype=float).reshape(-1)
+        )
+    with np.load(warm_path, allow_pickle=False) as warm:
+        warm_thickness = np.asarray(warm["tile_ice_thickness"], dtype=float).reshape(-1)
+        if "_map_least_squares_prediction" in warm:
+            warm_days = post_days
+            warm_led = post_led
+            warm_prediction = np.asarray(
+                warm["_map_least_squares_prediction"], dtype=float
+            ).reshape(-1)
+        else:
+            warm_days = np.asarray(warm["observation_days"], dtype=float)
+            warm_led = np.asarray(warm["observation_led"], dtype=int)
+            cache_path = Path(str(np.asarray(warm["response_cache"]).reshape(-1)[0]))
+            cache = np.load(cache_path, allow_pickle=False)
+            grid_nm = np.asarray(cache["grid_nm"], dtype=float)
+            curves = np.asarray(cache["relative_log_response"], dtype=float)
+            offsets = (np.asarray(warm["led_log_offsets"], dtype=float).reshape(-1)
+                       if bool(np.asarray(warm["fit_led_log_offsets"]).item())
+                       else np.zeros(6, dtype=float))
+            warm_prediction = np.empty_like(warm_thickness)
+            for led in range(1, 7):
+                indexes = np.flatnonzero(warm_led == led)
+                reference_index = int(indexes[0])
+                curve = curves[led - 1]
+                current = np.interp(warm_thickness[indexes], grid_nm, curve)
+                reference = float(np.interp(warm_thickness[reference_index], grid_nm, curve))
+                warm_prediction[indexes] = current - reference + np.where(
+                    indexes != reference_index, offsets[led - 1], 0.0
+                )
     np.testing.assert_array_equal(rcs_only["led"].to_numpy(int), warm_led)
     np.testing.assert_allclose(rcs_only["days"], warm_days, rtol=0, atol=1e-10)
-    warm_prediction = np.empty_like(warm_thickness)
-    for led in range(1, 7):
-        indexes = np.flatnonzero(warm_led == led)
-        reference_index = int(indexes[0])
-        curve = curves[led - 1]
-        current = np.interp(warm_thickness[indexes], grid_nm, curve)
-        reference = float(np.interp(warm_thickness[reference_index], grid_nm, curve))
-        warm_prediction[indexes] = current - reference + np.where(
-            indexes != reference_index, offsets[led - 1], 0.0
-        )
 
     joint_file = joint_root / "joint_weekly_ice_fit.npz"
     with np.load(joint_file, allow_pickle=False) as joint:
@@ -595,7 +670,7 @@ def plot_rcs_model_data() -> tuple[Path, Path]:
                       label="Corrected RCS group means" if led == 1 else None)
         axis.scatter(dates(days), observed[use]*1000, s=5.0, color="0.12",
                      edgecolors="none", zorder=9)
-        masks = [days < RESET_DAYS[0], (days >= RESET_DAYS[0]) & (days < RESET_DAYS[1]), days >= RESET_DAYS[1]]
+        masks = segment_masks(days, post_resets)
         for segment, mask in enumerate(masks):
             if not np.any(mask):
                 continue
@@ -609,8 +684,9 @@ def plot_rcs_model_data() -> tuple[Path, Path]:
                       color=colors["rcs_only"], linestyle=(0, (4, 2)),
                       linewidth=1.45, zorder=6,
                       label="RCS-only TMM" if led == 1 and segment == 0 else None)
-        for reset_index, reset in enumerate(RESET_DAYS):
-            style = ":" if reset_index == 0 else "-."
+        for reset_index, reset in enumerate(post_resets):
+            name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+            style, _ = reset_style_and_label(reset_index, name)
             axis.axvline(dates([reset])[0], color="#263c63", linestyle=style, linewidth=0.8)
             residual_axis.axvline(
                 dates([reset])[0], color="#263c63", linestyle=style, linewidth=0.75
@@ -658,15 +734,17 @@ def plot_rcs_model_data() -> tuple[Path, Path]:
     residual_handles, residual_labels = residual_axes[0].get_legend_handles_labels()
     handles.extend(residual_handles)
     labels.extend(residual_labels)
-    handles.extend([
-        Line2D([0], [0], color="#263c63", linestyle=":", linewidth=0.8, label="Decon2 reset"),
-        Line2D([0], [0], color="#263c63", linestyle="-.", linewidth=0.8, label="Decon3 reset"),
-    ])
-    labels.extend(["Decon2 reset", "Decon3 reset"])
+    for reset_index in range(len(post_resets)):
+        name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+        style, label = reset_style_and_label(reset_index, name)
+        handles.append(
+            Line2D([0], [0], color="#263c63", linestyle=style, linewidth=0.8, label=label)
+        )
+        labels.append(label)
     figure.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.995),
-                  ncol=4, frameon=False, fontsize=LEGEND_FONT_SIZE,
+                  ncol=3, frameon=False, fontsize=LEGEND_FONT_SIZE,
                   columnspacing=0.7, handlelength=1.45)
-    figure.subplots_adjust(left=0.15, right=0.99, top=0.81, bottom=0.13,
+    figure.subplots_adjust(left=0.15, right=0.965, top=0.80, bottom=0.13,
                            hspace=0.38, wspace=0.20)
     return save_figure(figure,"wfi02_tile135_rcs_model_data")
 
@@ -682,8 +760,12 @@ def plot_car201_model_data() -> tuple[Path, Path]:
     import run_amber_student_t_detectors as run
     import run_joint_car190_amber_inverse_wavelength_maxent as joint_fit
 
-    fit_dir = PRODUCTION_ROOT / "wfi02/relative_response/experiments/" \
-        "car190_amber_joint_2day_reader_compatible_current_gray_v2"
+    fit_dir = (
+        PRODUCTION_ROOT
+        / "wfi02"
+        / FIT_SUBDIR
+        / "experiments/car190_amber_joint_2day_reader_compatible_current_gray_v2"
+    )
     source_ids, seds, raw_magnitude, raw_error, sample_valid, common, frames = joint_fit.raw_common_training_sample(DETECTOR)
     with np.load(fit_dir / "joint_fit.npz", allow_pickle=False) as archive:
         parameters = np.asarray(archive["parameters"], dtype=float)
@@ -959,16 +1041,23 @@ def plot_car201_model_data() -> tuple[Path, Path]:
             jq[:,time_index]=np.quantile(joint_plot[use_source,fi,time_index],[.16,.84])
         limits.extend([row[1] for row in rows]+[row[3] for row in rows])
         limits.extend([float(bq[0].min()),float(bq[1].max()),float(jq[0].min()),float(jq[1].max())])
-    if min(limits) <= -60 or max(limits) >= 50:
-        raise ValueError(
-            "Figure 6 data or full-span model curves exceed the original shared y-axis range"
-        )
+    med_low = min(-60.0, float(min(limits)) - 3.0)
+    med_high = max(50.0, float(max(limits)) + 3.0)
     figure,axes=plt.subplots(4,2,figsize=(FIGURE_WIDTH_IN,6.2),sharex=True,sharey=True); axes=axes.ravel()
-    blue,orange="#1f77b4","#d95f02"; segments=[dense_days<reset_days[0],(dense_days>=reset_days[0])&(dense_days<reset_days[1]),dense_days>=reset_days[1]]
+    blue,orange="#1f77b4","#d95f02"
+    segments=[]
+    for seg_index, seg_mask in enumerate(segment_masks(dense_days, reset_days)):
+        src = history_segments == seg_index
+        if np.any(src):
+            lo, hi = float(history_times[src].min()), float(history_times[src].max())
+            segments.append(seg_mask & (dense_days >= lo - 1e-10) & (dense_days <= hi + 1e-10))
+        else:
+            segments.append(seg_mask)
     for fi,(band,axis) in enumerate(zip(run.FILTERS,axes,strict=True)):
         axis.axhline(0,color="0.4",linewidth=.6)
         for reset_index,date in enumerate(reset_dates):
-            style=":" if reset_index==0 else "-."
+            name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+            style, _ = reset_style_and_label(reset_index, name)
             axis.axvline(date,color="0.35",linestyle=style,linewidth=.8)
         axis.axvline(postroll_date,color="0.45",linestyle="--",linewidth=.8)
         for date,p16,median,p84 in data_summaries[fi]:
@@ -997,7 +1086,7 @@ def plot_car201_model_data() -> tuple[Path, Path]:
                 model_median=float(np.median(joint_plot[cohort,fi,time_index]))
                 model_summaries.append((band,run.PASSES[pi],data_median,model_median))
         axis.set_title(band, fontsize=8)
-        axis.set_ylim(50, -60)
+        axis.set_ylim(med_high, med_low)
         axis.set_yticks([-50, -25, 0, 25])
         axis.tick_params(labelsize=TICK_FONT_SIZE)
         axis.grid(axis="y", color="#d5dfeb", linewidth=0.8)
@@ -1010,11 +1099,15 @@ def plot_car201_model_data() -> tuple[Path, Path]:
         Line2D([0],[0],marker="o",linestyle="none",color="black",markersize=3,label="Observed CAR201"),
         Line2D([0],[0],color=blue,linestyle="--",linewidth=1.0,label="RCS-only TMM"),
         Line2D([0],[0],color=orange,linewidth=1.0,label="Joint RCS + stellar (16–84% band)"),
-        Line2D([0],[0],color="0.35",linestyle=":",linewidth=.8,label="Decon2 reset"),
-        Line2D([0],[0],color="0.35",linestyle="-.",linewidth=.8,label="Decon3 reset"),
-        Line2D([0],[0],color="0.45",linestyle="--",linewidth=.8,label="Post-roll transition"),
     ]
-    figure.legend(handles=handles,loc="upper center",bbox_to_anchor=(.5,.995),ncol=3,
+    for reset_index in range(len(reset_dates)):
+        name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+        style, label = reset_style_and_label(reset_index, name)
+        handles.append(Line2D([0],[0],color="0.35",linestyle=style,linewidth=.8,label=label))
+    handles.append(
+        Line2D([0],[0],color="0.45",linestyle="--",linewidth=.8,label="Post-roll transition")
+    )
+    figure.legend(handles=handles,loc="upper center",bbox_to_anchor=(.5,.995),ncol=4 if len(handles) > 6 else 3,
                   frameon=False,fontsize=LEGEND_FONT_SIZE,columnspacing=.8,handlelength=1.5)
     plot_start=float(min(dense_days.min(),pass_days.min()))
     plot_end=float(max(dense_days.max(),pass_days.max()))
@@ -1088,7 +1181,8 @@ def plot_car201_model_data() -> tuple[Path, Path]:
     for fi,(band,axis) in enumerate(zip(run.FILTERS,ice_axes,strict=True)):
         axis.axhline(0.0,color="0.25",linewidth=.9,zorder=2)
         for reset_index,date in enumerate(reset_dates):
-            style=":" if reset_index==0 else "-."
+            name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+            style, _ = reset_style_and_label(reset_index, name, short=True)
             axis.axvline(date,color="0.35",linestyle=style,linewidth=.8)
         axis.axvline(postroll_date,color="0.45",linestyle="--",linewidth=.8)
         for date,p16,median,p84 in zero_ice_data_summaries[fi]:
@@ -1132,10 +1226,16 @@ def plot_car201_model_data() -> tuple[Path, Path]:
         Line2D([0],[0],color=orange,linewidth=1.0,
                label="Joint RCS + stellar (16–84%)"),
         Line2D([0],[0],color="0.25",linewidth=.9,label="Zero ice"),
-        Line2D([0],[0],color="0.35",linestyle=":",linewidth=.8,label="Decon2"),
-        Line2D([0],[0],color="0.35",linestyle="-.",linewidth=.8,label="Decon3"),
-        Line2D([0],[0],color="0.45",linestyle="--",linewidth=.8,label="Post-roll"),
     ]
+    for reset_index in range(len(reset_dates)):
+        name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
+        style, label = reset_style_and_label(reset_index, name, short=True)
+        ice_handles.append(
+            Line2D([0],[0],color="0.35",linestyle=style,linewidth=.8,label=label)
+        )
+    ice_handles.append(
+        Line2D([0],[0],color="0.45",linestyle="--",linewidth=.8,label="Post-roll")
+    )
     ice_figure.legend(
         handles=ice_handles,loc="upper center",bbox_to_anchor=(.5,.995),ncol=4,
         frameon=False,fontsize=LEGEND_FONT_SIZE,columnspacing=.8,handlelength=1.5,
@@ -1261,17 +1361,26 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
     tile_cols = np.asarray(bundle["tile_cols"], dtype=int)
 
     segment2_nodes = np.flatnonzero((days >= reset_days[0]) & (days < reset_days[1]))
-    segment3_nodes = np.flatnonzero(days >= reset_days[1])
-    if not segment2_nodes.size or not segment3_nodes.size:
-        raise ValueError("Joint fit lacks a fitted node in segment 2 or segment 3")
-    segment2_index = int(segment2_nodes[-1])
-    segment3_index = int(segment3_nodes[-1])
-    endpoint_specs = (
-        ("segment2_end", segment2_index),
-        ("segment3_end", segment3_index),
-    )
+    if len(reset_days) >= 3:
+        segment3_nodes = np.flatnonzero((days >= reset_days[1]) & (days < reset_days[2]))
+        segment4_nodes = np.flatnonzero(days >= reset_days[2])
+        if not segment2_nodes.size or not segment3_nodes.size or not segment4_nodes.size:
+            raise ValueError("Joint fit lacks a fitted node in segment 2, 3, or 4")
+        endpoint_specs = (
+            ("segment2_end", int(segment2_nodes[-1]), "Pre-Decon3"),
+            ("segment3_end", int(segment3_nodes[-1]), "Pre-Decon4"),
+            ("segment4_end", int(segment4_nodes[-1]), "Final"),
+        )
+    else:
+        segment3_nodes = np.flatnonzero(days >= reset_days[1])
+        if not segment2_nodes.size or not segment3_nodes.size:
+            raise ValueError("Joint fit lacks a fitted node in segment 2 or segment 3")
+        endpoint_specs = (
+            ("segment2_end", int(segment2_nodes[-1]), "Pre-Decon3"),
+            ("segment3_end", int(segment3_nodes[-1]), "Final epoch"),
+        )
 
-    maps = {name: {} for name, _index in endpoint_specs}
+    maps = {name: {} for name, _index, _label in endpoint_specs}
     for detector in focal.SCAS:
         selected = np.flatnonzero(detector_ids == detector)
         order = np.argsort(tile_ids[selected])
@@ -1280,7 +1389,7 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
             raise ValueError(f"{detector}: joint bundle does not contain all 256 tiles")
         rows = tile_rows[selected]
         cols = tile_cols[selected]
-        for name, time_index in endpoint_specs:
+        for name, time_index, _label in endpoint_specs:
             values = np.full((16, 16), np.nan, dtype=float)
             values[rows, cols] = thickness[selected, time_index]
             if not np.isfinite(values).all():
@@ -1290,7 +1399,7 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
     all_values = np.concatenate(
         [
             maps[name][detector]["ice_thickness_nm"].ravel()
-            for name, _index in endpoint_specs
+            for name, _index, _label in endpoint_specs
             for detector in focal.SCAS
         ]
     )
@@ -1299,22 +1408,34 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
         raise ValueError("Focal-plane thickness maps have degenerate color limits")
 
     origin = datetime.fromisoformat(RCS_ORIGIN_UTC)
-    segment2_date = origin + timedelta(days=float(days[segment2_index]))
-    segment3_date = origin + timedelta(days=float(days[segment3_index]))
-    panel_titles = (
-        f"Pre-Decon3 ({segment2_date.strftime('%Y-%m-%d')} UTC)",
-        f"Final epoch ({segment3_date.strftime('%Y-%m-%d')} UTC)",
+    endpoint_dates = [
+        origin + timedelta(days=float(days[time_index]))
+        for _name, time_index, _label in endpoint_specs
+    ]
+    panel_titles = tuple(
+        f"{label} ({dt.strftime('%Y-%m-%d')} UTC)"
+        for (_name, _index, label), dt in zip(endpoint_specs, endpoint_dates, strict=True)
     )
+    panel_letters = tuple("abc"[: len(endpoint_specs)])
 
-    figure, axes = plt.subplots(1, 2, figsize=(FIGURE_WIDTH_IN, 2.95))
-    figure.subplots_adjust(left=0.015, right=0.91, top=0.90, bottom=0.10, wspace=0.04)
+    n_panels = len(endpoint_specs)
+    fig_height = 2.45 if n_panels == 3 else 2.95
+    figure, axes = plt.subplots(1, n_panels, figsize=(FIGURE_WIDTH_IN, fig_height))
+    figure.subplots_adjust(
+        left=0.015, right=0.905, top=0.88, bottom=0.11, wspace=0.04
+    )
     image = None
-    for axis, (panel, panel_title, (map_name, _time_index)) in zip(
-        axes, zip(("a", "b"), panel_titles, endpoint_specs, strict=True), strict=True
+    for axis, (panel, panel_title, (map_name, _time_index, _label)) in zip(
+        axes, zip(panel_letters, panel_titles, endpoint_specs, strict=True), strict=True
     ):
         axis.text(0.0, 1.025, panel, transform=axis.transAxes,
-                  fontsize=9, fontweight="bold", ha="left", va="bottom")
-        axis.set_title(panel_title, fontsize=PLOT_FONT_SIZE, pad=4)
+                  fontsize=8.5 if n_panels == 3 else 9, fontweight="bold", ha="left", va="bottom")
+        axis.set_title(
+            panel_title,
+            fontsize=6.9 if n_panels == 3 else PLOT_FONT_SIZE,
+            pad=4,
+            loc="right" if n_panels == 3 else "center",
+        )
         for detector in focal.SCAS:
             x, y = focal.sca_position(detector)
             values = maps[map_name][detector]["ice_thickness_nm"]
@@ -1329,18 +1450,18 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
             )
             axis.add_patch(
                 Rectangle((x, y), focal.SCA_SIZE, focal.SCA_SIZE,
-                          fill=False, edgecolor="black", linewidth=0.65)
+                          fill=False, edgecolor="black", linewidth=0.55)
             )
             axis.text(x + focal.SCA_SIZE / 2, y + focal.SCA_SIZE / 2, detector,
-                      ha="center", va="center", fontsize=5.2, color="white",
-                      path_effects=[patheffects.withStroke(linewidth=0.7, foreground="black")])
+                      ha="center", va="center", fontsize=4.1 if n_panels == 3 else 5.2, color="white",
+                      path_effects=[patheffects.withStroke(linewidth=0.6, foreground="black")])
             grid_size = values.shape[0]
             for tile_index in range(1, grid_size):
                 position = focal.SCA_SIZE * tile_index / grid_size
                 axis.plot((x + position, x + position), (y, y + focal.SCA_SIZE),
-                          color="white", alpha=0.32, linewidth=0.22)
+                          color="white", alpha=0.32, linewidth=0.18)
                 axis.plot((x, x + focal.SCA_SIZE), (y + position, y + position),
-                          color="white", alpha=0.32, linewidth=0.22)
+                          color="white", alpha=0.32, linewidth=0.18)
 
         axis.set_aspect("equal")
         axis.set_xlim(-1.0, focal.SCA_PITCH * 6 - 1.0)
@@ -1353,23 +1474,23 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
         center_x = focal.SCA_PITCH * 3 - 0.5
         center_y = focal.SCA_PITCH * 2 + focal.COLUMN_Y_OFFSET[2] + 1.2
         axis.plot(center_x, center_y, marker="x", color="#d62728",
-                  markersize=5, markeredgewidth=1.0)
+                  markersize=4.5, markeredgewidth=0.9)
 
     figure.text(
-        0.445, 0.025, "Roman WFI focal-plane mosaic",
+        0.455, 0.025, "Roman WFI focal-plane mosaic",
         ha="center", va="bottom", fontsize=PLOT_FONT_SIZE,
     )
-    colorbar = figure.colorbar(image, ax=axes, fraction=0.035, pad=0.025, extend="both")
+    colorbar = figure.colorbar(image, ax=axes, fraction=0.028 if n_panels == 3 else 0.035, pad=0.02, extend="both")
     colorbar.set_label("Fitted ice thickness (nm)", fontsize=PLOT_FONT_SIZE)
     colorbar.ax.tick_params(labelsize=TICK_FONT_SIZE)
-    print("Focal-plane thickness-map times (UTC):", segment2_date, segment3_date)
+    print("Focal-plane thickness-map times (UTC):", *endpoint_dates)
 
     detector_mean_rates = []
-    segment_specs = (
-        ("before Decon2", (days >= days[0]) & (days < reset_days[0])),
-        ("segment 2", (days >= reset_days[0]) & (days < reset_days[1])),
-        ("segment 3", days >= reset_days[1]),
+    seg_masks = segment_masks(days, reset_days)
+    seg_labels = (
+        ("before Decon2", "segment 2", "segment 3", "segment 4 (post-Decon4)")[: len(seg_masks)]
     )
+    segment_specs = tuple(zip(seg_labels, seg_masks, strict=True))
     for segment_name, mask in segment_specs:
         indices = np.flatnonzero(mask)
         if indices.size < 2:
@@ -1392,7 +1513,7 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
         next_reset = reset_days[reset_index + 1] if reset_index + 1 < len(reset_days) else np.inf
         segment_indices = np.flatnonzero((days >= reset_day) & (days < next_reset))
         segment_days = days[segment_indices]
-        for offset in (0.5, 7.0, 20.0):
+        for offset in (0.5, 7.0, 14.0, 20.0):
             target_day = float(reset_day + offset)
             if not segment_days.size or target_day > segment_days[-1]:
                 continue
@@ -1421,7 +1542,7 @@ def plot_focal_plane_ice_thickness() -> tuple[Path, Path]:
 
 
 def main(default_figure: str = "all") -> None:
-    global FIGURES, STATS, PRODUCTION_ROOT, INPUT_ROOT, LED_QUADRATURE_H5, MODULATED_BUNDLE
+    global FIGURES, STATS, PRODUCTION_ROOT, FIT_SUBDIR, INPUT_ROOT, LED_QUADRATURE_H5, MODULATED_BUNDLE, RESET_DAYS, RESET_NAMES
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1431,7 +1552,7 @@ def main(default_figure: str = "all") -> None:
     parser.add_argument(
         "--run-root",
         type=Path,
-        help="pipeline output root or date root; defaults to the completed 20261117 run",
+        help="pipeline output root or date root; defaults to the completed 20261216 full-TMM run",
     )
     parser.add_argument(
         "--input-root",
@@ -1458,12 +1579,16 @@ def main(default_figure: str = "all") -> None:
     paths = resolve_pipeline_run(args.run_root or DEFAULT_RUN_ROOT)
     STATS = paths.statistics_dir
     PRODUCTION_ROOT = paths.production_dir
+    FIT_SUBDIR = paths.model_route
+    if paths.reset_days:
+        RESET_DAYS = np.asarray(paths.reset_days, dtype=float)
+        RESET_NAMES = tuple(paths.reset_names)
     INPUT_ROOT = (
         args.input_root.expanduser().resolve()
         if args.input_root is not None
         else paths.input_dir
     )
-    print("Using pipeline run:", paths.run_root)
+    print("Using pipeline run:", paths.run_root, f"(route={FIT_SUBDIR})")
 
     reference_candidate = (
         PRODUCTION_ROOT
