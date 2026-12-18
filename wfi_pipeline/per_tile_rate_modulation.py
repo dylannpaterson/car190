@@ -2,6 +2,8 @@
 
 import numpy as np
 
+BASELINE_MONOTONICITY_RELATIVE_TOLERANCE = 1e-7
+
 
 class PerTileRateModulation:
     """Integrate positive adjusted growth increments on a fixed common time grid.
@@ -27,7 +29,19 @@ class PerTileRateModulation:
             if len(indices)<2:raise ValueError("Each segment needs at least two observations")
             local=self.days[indices]
             increments=np.diff(self.baseline[:,indices],axis=1)
-            if np.any(increments < -1e-8):raise ValueError("Baseline decreases inside an ice-growth segment")
+            adjacent_scale=np.maximum(
+                1.0,
+                np.maximum(
+                    np.abs(self.baseline[:,indices[:-1]]),
+                    np.abs(self.baseline[:,indices[1:]]),
+                ),
+            )
+            tolerance=np.maximum(
+                1e-8,
+                BASELINE_MONOTONICITY_RELATIVE_TOLERANCE*adjacent_scale,
+            )
+            if np.any(increments < -tolerance):
+                raise ValueError("Baseline decreases inside an ice-growth segment")
             increments=np.maximum(increments,0.)
             count=max(2,int(np.ceil((local[-1]-local[0])/spacing_days))+1)
             knots=np.linspace(local[0],local[-1],count)

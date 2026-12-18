@@ -62,6 +62,38 @@ def write_compressed(group, name, values, dtype=None, chunks=None):
     )
 
 
+def gray_levels_from_log_offsets(selected_offsets, reset_event_names):
+    """Convert fitted log gray offsets to the unchanged reader's additive levels."""
+    selected_offsets = np.asarray(selected_offsets, dtype=float)
+    reset_event_names = np.asarray(reset_event_names).astype(str).reshape(-1)
+    if selected_offsets.ndim != 2 or selected_offsets.shape[1] != reset_event_names.size:
+        raise ValueError("Gray offsets and reset-event names have incompatible shapes")
+    if not np.isfinite(selected_offsets).all():
+        raise ValueError("Gray offsets must be finite")
+
+    if reset_event_names.size == 2 and reset_event_names[1] == "third_decon":
+        # Preserve the validated two-reset gray convention. New event lists
+        # use incremental offsets, converted to cumulative episode factors.
+        first_log_gray = selected_offsets[:, 0]
+        third_log_gray = selected_offsets[:, 1]
+        fitted_gray = np.column_stack(
+            (
+                np.expm1(first_log_gray),
+                np.exp(third_log_gray) - np.exp(first_log_gray),
+            )
+        )
+    else:
+        cumulative_log_gray = np.cumsum(selected_offsets, axis=1)
+        factors = np.exp(cumulative_log_gray)
+        fitted_gray = np.empty_like(factors)
+        fitted_gray[:, 0] = np.expm1(cumulative_log_gray[:, 0])
+        fitted_gray[:, 1:] = factors[:, 1:] - factors[:, :-1]
+
+    if not np.isfinite(fitted_gray).all():
+        raise ValueError("Nonfinite fitted gray factors while expanding to Eric superpixels")
+    return fitted_gray
+
+
 def tmm_air_to_ice_reflection_modes(
     air_mean, air_modes, air_amplitudes, tile_ice_indices, mode_count
 ):
@@ -321,25 +353,9 @@ def build(args):
             count=fine_count,
         )
         selected_offsets = event_offsets[gray_indices]
-        if reset_event_names.size == 2 and reset_event_names[1] == "third_decon":
-            # Preserve the validated two-reset gray convention. New event lists
-            # use incremental offsets, converted to cumulative episode factors.
-            first_log_gray = selected_offsets[:, 0]
-            third_log_gray = selected_offsets[:, 1]
-            fitted_gray = np.column_stack(
-                (
-                    np.expm1(first_log_gray),
-                    np.exp(third_log_gray) - np.exp(first_log_gray),
-                )
-            ).astype(np.float64)
-        else:
-            cumulative_log_gray = np.cumsum(selected_offsets, axis=1)
-            previous_gray = np.column_stack(
-                (np.zeros(fine_count), np.exp(cumulative_log_gray[:, :-1]))
-            )
-            fitted_gray = (np.exp(cumulative_log_gray) - previous_gray).astype(np.float64)
-        if not np.isfinite(fitted_gray).all():
-            raise ValueError("Nonfinite fitted gray factors while expanding to Eric superpixels")
+        fitted_gray = gray_levels_from_log_offsets(
+            selected_offsets, reset_event_names
+        ).astype(np.float64)
         gray_time_shift_hours = (utc_mjd(base_t0) - utc_mjd(reference_utc)) * 24.0
 
     with h5py.File(args.base_v3_h5, "r") as base, h5py.File(args.output, "w") as out:

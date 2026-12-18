@@ -27,3 +27,13 @@ def test_identity_independent_tiles_monotonicity_and_analytic_derivative():
 def test_rejects_decreasing_baseline_within_a_segment():
     with pytest.raises(ValueError,match="decreases"):
         PerTileRateModulation([0.,1.,2.],[[1.,3.,2.]],[])
+
+
+def test_clips_numerical_baseline_decrease_within_relative_tolerance():
+    days=np.array([0.,1.,2.])
+    base=np.array([[100.,100.-5e-6,100.-2e-6]])
+    model=PerTileRateModulation(days,base,[])
+    zero=np.zeros((1,model.parameter_count))
+    adjusted=model.evaluate(zero)
+    assert np.all(np.diff(adjusted,axis=1)>=0.)
+    np.testing.assert_allclose(adjusted,[[100.,100.,100.000003]],atol=1e-12)
