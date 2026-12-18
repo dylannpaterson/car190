@@ -55,7 +55,7 @@ corrections, the RCS-only optical model lowers stellar residual scatter in all
 (14.0%) and F062 (13.3%). For the Galactic Bulge Time-Domain Survey (GBTDS),
 completing 70.5-day seasons without mid-season decontaminations (~4.3 nm/day)
 still requires a further ~30% drop on the fastest detectors, and blended
-microlensing targets require time-varying composite-SED ice modeling.
+microlensing targets benefit from time-varying composite-SED ice modeling.
 Slitless-prism spectroscopy can independently test the reconstruction.
 
 ## 1. Introduction
@@ -150,8 +150,10 @@ Both programs use the six RCS light-emitting diodes (LED1--LED6), with spectral
 peaks at 623.521, 852.803, 1038.585, 1269.758, 1481.241, and 1670.169 nm. The
 measured spectra use band-specific scan windows. After applying the 5%-of-peak
 cutoff used in the RCS integrals, the retained LED support spans
-approximately 605--1744 nm (Figure 1); the wider 480--2700 nm interval is the
-TMM calculation grid (Section 3.1). The following pair selection, corrections,
+approximately 605--1744 nm (Figure 1); Stage 1 tabulates its full-wavelength
+spectral cache over 480--2700 nm, while the analytic TMM optical stack itself
+is evaluated directly on each detector's 5 nm stellar effective-area grid
+(470--2335 nm) in Stage 2 (Section 3.1). The following pair selection, corrections,
 and tile summaries apply to both programs.
 
 For each detector and LED, measurements are referenced to that LED's first
@@ -433,14 +435,24 @@ The transfer-matrix method (TMM) calculates the amplitude and phase of
 reflected light through the layers at the wavelengths sampled by each source
 spectral energy distribution (SED). The unmodulated, ice-free reference
 stack's complex amplitude reflection coefficient is denoted
-$r_{\mathrm{TMM},k}(\lambda)$. The complex refractive index is $n+ik$. We
-evaluate the model on a 480--2700 nm wavelength grid and assume:
+$r_{\mathrm{TMM},k}(\lambda)$. The complex refractive index is $n+ik$. The
+analytic TMM optical stack is evaluated directly at the wavelengths required by
+each modeling stage—the retained LED bands (605--1744 nm) during Stage 1 fits,
+a 480--2700 nm grid for the Stage 1 spectral response cache, each detector's
+5 nm effective-area support (470--2330 or 470--2335 nm) in Stage 2 stellar
+photometry, and a 1 nm export grid (475--2350 nm) for the packaged response
+model—without extrapolating precomputed reflection curves across the 470--480 nm
+blue edge. In all evaluations we assume:
 
 - three independent AR layers;
 - lossless AR layers, with $k=0$ fixed;
 - light arrives perpendicular to the detector surface;
 - 80 K reference optical constants for HgCdTe with composition $x=0.445$
-  (Mouzali 2015), treated as optically thick.
+  (Mouzali 2015), treated as optically thick (with the analytic absorption
+  model for $k_{\mathrm{ref}}(\lambda)$ evaluated directly at all wavelengths
+  and the tabulated $n_{\mathrm{ref}}(\lambda)$ clamped at its 1600 nm
+  short-wavelength edge below 1600 nm, leaving smooth chromatic departures to
+  the fitted spectral adjustments).
 
 For incident admittance $Y_0$ and HgCdTe substrate admittance $Y_s$, let
 $(U,V)$ be the transfer-boundary pair after the ice layer and the three AR
@@ -514,8 +526,9 @@ are mapped to bounded fit coordinates.
 
 #### HgCdTe Parameters
 
-Each tile has independent positive, wavelength-independent scales
-$\alpha_n,\alpha_k$ and smooth wavelength-dependent corrections
+Each tile has independent wavelength-independent logarithmic scale parameters
+$\alpha_n,\alpha_k$ (whose exponentials yield positive multiplicative scales)
+and smooth wavelength-dependent corrections
 $\delta_n(\lambda),\delta_k(\lambda)$ to the reference HgCdTe optical
 constants:
 
@@ -697,12 +710,12 @@ fit to stabilize the brief third decontamination boundary.
 | --- | --- |
 | AR thickness and real $n$ | Fit per tile within the physical bounds above; broad Gaussian around the 1050 nm quarter-wave design, standard deviation 10 in bounded coordinates |
 | AR absorption $k$ | Fixed at zero |
-| HgCdTe $n$ and $k$ scales | Independent positive scales per tile; zero-centered normal priors in log scale, standard deviation 0.25 |
+| HgCdTe $n$ and $k$ scales | Independent logarithmic scale parameters $\alpha_n,\alpha_k$ per tile (yielding positive multiplicative scales); zero-centered normal priors, standard deviation 0.25 |
 | AR $n$ (independent for each layer) and HgCdTe $n,k$ spectral adjustments | Six broad Gaussian wavelength modes anchored at 1050 nm; separate mode coefficients per AR layer; zero-centered normal priors in log scale, standard deviation 0.10 |
 | Ice refractive index and incidence | Fixed at $n=1.25$ (wavelength-independent); lossless ($k=0$) at normal incidence |
 | Initial, post-Decon2, and post-dryout starting ice thickness | Positive per tile; lognormal prior median 10 nm and log standard deviation 1.5 |
 | Post-Decon3 starting ice thickness in the Stage 1 MAP fit | Positive per tile; lognormal prior median set from that tile's independent constant-rate warm-up fit; log standard deviation 0.10 |
-| Ice deposition rate | Positive per-tile log-rate at every RCS repeat node; independent lognormal priors with median 12 nm/day and log standard deviation 1.5; no temporal smoothness penalty |
+| Ice deposition rate | Independent per-tile log-rate at every RCS repeat node, corresponding to a positive deposition rate; independent lognormal priors with median 12 nm/day and log standard deviation 1.5; no temporal smoothness penalty |
 | Post-reset response offset $\gamma_{k,r}$ | One incremental wavelength-independent log correction per tile and reset (accumulated as $\Gamma_{k,s}=\sum_{r=1}^{s}\gamma_{k,r}$); zero-centered normal prior, standard deviation 0.1 |
 | Per-LED log offset $\delta_{k,\ell}$ | One time-independent, wavelength-independent log-response offset per tile and LED, applied to nonreference observations; zero-centered normal prior, standard deviation 0.01 |
 
@@ -872,7 +885,10 @@ Eqs. 26--28).
 For CAR190 (Program 1039) and CAR216 (Program 1063), the model predicts an
 energy-weighted response for each tile, LED, and observation. Predicted changes
 are compared with the corrected sufficient statistics in Section 3.3 (Eq. 13),
-with valid-pixel counts setting the Gaussian weights.
+with valid-pixel counts setting the Gaussian weights. Both the cumulative
+post-reset grey offsets $\Gamma_{D,k,s}$ and the per-tile, per-LED offsets
+$\delta_{k,\ell}$ from Stage 1 are held fixed at their Stage 1 MAP estimates
+during Stage 2 optimization rather than being refitted.
 
 To prevent roll-induced spatial-response steps from being misattributed to ice
 evolution, a per-filter post-roll log-response offset $\zeta_f$ captures the
@@ -915,7 +931,8 @@ subsequent rate controls to adjust (log-prior width 1.5).
 | Phase coefficients $p_{D,j}$ | Shared by tiles on a detector | Bounds $\pm 1$ rad; zero-centered quadratic penalty (Eq. 28) |
 | Segment-start thickness adjustments $\delta d_{0,k,s}$ | Log adjustments about the starting RCS-derived ice-thickness history, per tile and segment | Zero-centered normal prior; standard deviation 1.5, except 0.10 after the third decontamination; optimizer bounds $\pm\ln(4)$ |
 | Rate multipliers $\delta q_{k,s,j}$ | Per-tile log multipliers on baseline deposition, with at-most-two-day knot spacing | Zero-centered normal prior, standard deviation 1.5; optimizer bounds $\pm\ln(4)$ |
-| Post-reset response offsets | Fixed from the starting RCS-derived ice-thickness history; one per tile and reset | Retained at their RCS-only MAP values |
+| Post-reset response offsets $\Gamma_{D,k,s}$ | Fixed from the starting RCS-derived ice-thickness history; one cumulative offset per tile and segment | Retained at their Stage 1 MAP values |
+| Per-LED log offsets $\delta_{k,\ell}$ | Fixed from Stage 1; one time-independent nonreference offset per tile and LED | Retained at their Stage 1 MAP values |
 | Post-roll offset $\zeta_f$ | One log-response offset per filter to absorb the aggregate position-dependent response step; zero in the pre-roll group | Fitted within bounds $\pm 0.25$ |
 | Star/filter baseline magnitude $b_{sf}$ | Constant star/filter brightness term in the median-centered data | Profiled under the Student-$t$ likelihood |
 | Detector-level excess photometric scatter $\sigma_{\mathrm{det},D}$ | One positive scatter term per detector, added in quadrature to reported photometric uncertainty | Fitted within bounds $10^{-4}$--$100$ mmag |
@@ -1064,10 +1081,10 @@ bounded L-BFGS-B.
 We illustrate the model in detail with detector WFI02 and representative tile
 135, then summarize performance across all 18 WFI detectors in Appendix A. On
 WFI02, the joint fit improves agreement with RCS and reduces CAR201
-residual scatter, most strongly in F213 and F062. Across the 18 detectors,
-WFI02's CAR201 log-likelihood gain lies slightly below the array median
-(ranking 14th of 18), whereas its RCS likelihood gain is the largest of all 18
-detectors ($1.72\times$ the median; Appendix A).
+residual scatter, most strongly in F213 and F062. Across the 18 detectors, WFI02's mean CAR201 log-likelihood gain per
+measurement lies below the array median (ranking 14th of 18; its total CAR201
+gain ranks 12th of 18), whereas its mean RCS log-likelihood gain per group is
+the largest of all 18 detectors (1.72 times the median; Appendix A).
 
 All comparisons below are in-sample with respect to at least one fit: RCS
 measurements enter both fits, and CAR201 measurements enter the joint fit. The
@@ -1107,13 +1124,14 @@ post-dryout epoch corresponds to roughly three days of accumulation after
 recooling, when the short post-reset surge seen after Decon2 and Decon3 would
 normally have already subsided.
 
-The first fitted segment runs from the post-Decon1 reference epoch to Decon2,
-only 12.907 days later. Preliminary, unconverged fits to this short interval
-gave imprecise high rates and raised concern that the inferred thickness would
-quickly reach the 300 nm operational limit. With the completed four-interval
-dataset, the final fit now disentangles detector-optics changes from ice
-thickness well enough to estimate the segment-average and post-reset rates in
-Table 5.
+The first modeled segment spans 12.907 days between the reference epoch and
+Decon2, of which 11.3 days are covered by RCS observations. Preliminary,
+unconverged fits to this short interval gave imprecise high rates and raised
+concern that the inferred thickness would quickly reach the 300 nm operational
+limit. With the completed four-interval dataset, the final fit now disentangles
+detector-optics changes from ice thickness well enough to estimate the
+segment-average and post-reset rates in Table 5 (detector-level segment rates
+are tabulated in Table A4).
 
 | Summary | Interval / time | Rate | Detector spread |
 | --- | --- | ---: | ---: |
@@ -1222,7 +1240,7 @@ WFI03, WFI06, and WFI12). Although the absolute thickness at the end of Segment
 4 is much lower after the extended dryout (107.0 nm median versus 286.9 nm
 pre-Decon4), the relative spatial hierarchy across detectors is preserved
 (Spearman $\rho=0.92$ in detector-mean deposition rate between Segments 3 and
-4).
+4; Table A4).
 
 ![Figure 5. Fitted ice thickness from the joint RCS and stellar-photometry model across the WFI focal plane.](./figures/wfi_full_focal_plane_ice_thickness_segment_ends.png)
 
@@ -1261,10 +1279,12 @@ RCS-only fit (detector range 0.0194--0.1348) and 0.0237 for the joint fit
 autocorrelated: median detector-level lag-one correlations are 0.80 for the
 RCS-only fit and 0.79 for the joint fit (ranges 0.70--0.87 and 0.65--0.86).
 
-Because of this autocorrelation, the independent-pixel standard error severely
-underestimates the uncertainty of the group means. The weighted $\chi^2$/group
-values are relative goodness-of-fit diagnostics rather than reduced
-$\chi^2$ estimates; $\sigma_{\log}=0.005$ remains a conservative effective scale.
+The observed residual amplitudes and their strong temporal autocorrelation
+indicate that independent-pixel counting statistics alone substantially
+underestimate the empirical scatter about the fitted model. The weighted
+$\chi^2$/group values are relative goodness-of-fit diagnostics rather than
+reduced $\chi^2$ estimates; $\sigma_{\log}=0.005$ remains a conservative
+effective scale.
 The adopted RCS likelihood scale also determines the relative weighting of the
 RCS and stellar-photometry constraints in the joint optimization (Eq. 19); the
 resulting MAP estimates are therefore conditional on this choice.
@@ -1291,13 +1311,21 @@ detector/filter combinations (Table 7). Because the CAR201 comparison applies
 the adopted photometric nuisance corrections (the per-filter post-roll
 adjustment and profiled star/filter baseline magnitudes), this constitutes an
 external test of the RCS-derived optical predictions conditional on those
-nuisance corrections. Across the focal plane, the RCS-only model alone removes
+nuisance corrections. In this comparison, the no-ice-correction reference sets
+both the ice response and the Stage 1 reset-grey offsets $\Gamma_{D,k,s}$ to
+zero (retaining only the roll adjustment and profiled baselines), whereas the
+RCS-only prediction carries forward both the wavelength-dependent thin-film
+response and the fixed Stage 1 reset-grey offsets; moreover, because CAR201
+covers 28 September through 31 October 2026 (Segment 2 and early Segment 3), it
+provides no direct stellar validation of late Segment 3 or post-Decon4
+histories. Across the focal plane, the RCS-only model alone removes
 a median of 80.8% of the residual scatter in F129, 76.3% in F087, 61.0% in
 F184, and 38.5%--47.9% across the remaining five filters. Introducing Stage 2
 spectral modulation and joint ice refinement lowers NMAD further in 132 of 144
-detector/filter combinations, with the largest additional gains in the
-reddest and bluest edge filters beyond the LED anchors: F213 (14.0% median
-additional reduction) and F062 (13.3%), followed by F087 (5.2%).
+detector/filter combinations (evaluated from unrounded NMAD values), with the
+largest additional gains in the reddest and bluest edge filters beyond the LED
+anchors: F213 (14.0% median additional reduction) and F062 (13.3%), followed by
+F087 (5.2%).
 
 | Filter | No-ice NMAD (mmag) | RCS-only NMAD (mmag) | Joint NMAD (mmag) | RCS-only reduction over no-ice | Additional joint reduction |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1382,7 +1410,8 @@ $\nu=4$ Student-$t$ data log likelihood; positive favors the joint fit.
 Both predictions use the same
 roll-adjusted photometry and reported photometric uncertainties, with the
 detector-level excess photometric scatter held at its joint-fit estimate.
-Magnitude offsets are profiled separately for each fit.
+Magnitude offsets are profiled separately for each fit. Improvement counts are
+evaluated from unrounded NMAD values.
 
 | LED/filter | Nonreference groups | RCS-only fit $\chi^2$/group | Joint-fit $\chi^2$/group | $\Delta\bar{\ell}_{J-R}$/group |
 | --- | ---: | ---: | ---: | ---: |
@@ -1404,8 +1433,9 @@ Across 237,824 nonreference RCS groups on WFI02, weighted $\chi^2$ falls from
 Across 33,645 CAR201 measurements on WFI02, the joint photometric
 log-likelihood gain is $+1,664.7$. Relative to the no-ice-correction reference,
 the RCS-only fit lowers NMAD in all eight filters, and the joint fit lowers
-NMAD further in all eight WFI02 filters, with the largest reductions at F213
-(17\%) and F062 (9\%); F146 improves by 4\% (0.10 mmag).
+NMAD further in all eight WFI02 filters (with F184 improving marginally from
+4.303 to 4.300 mmag, tying at two decimal places in Table 8), with the largest
+reductions at F213 (17\%) and F062 (9\%); F146 improves by 4\% (0.10 mmag).
 Across all detectors, the joint fit also lowers RCS weighted $\chi^2$ in 98 of
 108 detector/LED groups, so its broad-band gains do not come at the expense of
 the six-band RCS agreement.
@@ -1418,11 +1448,11 @@ expanded joint model can improve its RCS predictions as well; for WFI02, the
 largest gains are in LEDs 2 and 3 (Table 9).
 
 The wavelength pattern in Tables 7 and 8 is consistent with Figure 7, where the
-joint modulation differs most from the RCS-only response at the blue and red
-support edges and in the 700--800 nm gap between LED1 and LED2. F062 extends
-blueward of LED1, while F213 lies redward of LED6; these filters add broad-band
-constraints where the RCS-only response is extrapolated beyond the LED anchors
-and show the largest residual improvements. By contrast, broad
+largest departures occur near the blue and red support edges, with smaller
+adjustments apparent between LED1 and LED2. F062 extends blueward of LED1,
+while F213 lies redward of LED6; these filters add broad-band constraints where
+the RCS-only response is extrapolated beyond the LED anchors and show the
+largest residual improvements. By contrast, broad
 F146 overlaps LED3--LED6, so its integrated response is already anchored by
 several RCS bands and averages over local spectral structure; its NMAD changes
 by only 0.10 mmag on WFI02. F062 and F213 nevertheless retain the largest WFI02
@@ -1430,8 +1460,9 @@ joint-fit NMADs (6.21 and 6.41 mmag; Table 8). The counterfactual above shows
 that SED diversity drives much of F062's spread; uncertain red SED slopes may
 also contribute to F213's residual floor because most faint-star SEDs lack
 usable 2MASS photometry (Section 2). Direct evaluation across all 4,608 fitted
-tiles and 1,876 wavelengths (475--2350 nm) confirms that the modulated optical
-boundary remains strictly passive everywhere, with
+tiles on both the full 5 nm Stage 2 effective-area support (470--2335 nm) and
+the 1 nm packaged export grid (475--2350 nm, 1,876 wavelengths) confirms that
+the modulated optical boundary remains strictly passive everywhere, with
 $\max|r_{\mathrm{mod}}|=0.702$, $\max|r_{\mathrm{int}}|=0.684$, and
 $P_{\mathrm{sub}}^{\mathrm{ice,mod}}\in[0.454,1.000]$.
 
@@ -1472,13 +1503,13 @@ Across the first three commissioning intervals—separated only by brief
 decontaminations—array-mean deposition declined gradually by roughly
 1.0 nm/day (~10%) per interval, from 10.0 to 9.1 and 8.0 nm/day (Table 5).
 Following the extended Decon4 dryout, the mean rate dropped sharply by 31%
-($-2.5$ nm/day) to 5.5 nm/day (4.9--6.3 nm/day across detectors). Two features
-of the post-Decon4 behavior stand out: (i) the step reduction is more than
-twice the gradual interval-to-interval decline seen after brief
+($-2.5$ nm/day) to 5.5 nm/day (4.9--6.3 nm/day across detectors; Table A4).
+Two features of the post-Decon4 behavior stand out: (i) the step reduction is
+more than twice the gradual interval-to-interval decline seen after brief
 decontaminations, and (ii) every detector's segment-average rate scales down by
-nearly the same fraction (29.8%--33.2% across all 18 detectors, median 31.2%),
-preserving the focal-plane spatial pattern (Spearman $\rho=0.92$ between
-Segment 3 and Segment 4 detector mean rates).
+nearly the same fraction (29.8%--33.2% across all 18 detectors, median 31.3%;
+Table A4), preserving the focal-plane spatial pattern (Spearman $\rho=0.92$
+between Segment 3 and Segment 4 detector mean rates).
 
 The nearly uniform fractional reduction across detectors, together with the
 preservation of the focal-plane spatial pattern, is consistent with a
@@ -1486,8 +1517,13 @@ substantial reduction in the volatile supply to the focal plane under broadly
 unchanged molecular-transport geometry. Depletion of a local volatile reservoir
 during the extended dryout provides a plausible explanation for this behavior,
 although a common multiplicative change in deposition efficiency or thermal
-conditions—as well as the shorter post-dryout interval and delayed monitoring
-resumption—complicate a unique causal attribution. By contrast, the absence of
+conditions—as well as the shorter post-dryout interval, delayed monitoring
+resumption, and ongoing intra-segment rate decay—complicate a unique causal
+attribution. For example, because the median instantaneous rate within Segment 3
+already declined to 6.7 nm/day by day 20 (compared with 6.1 nm/day at day 14 of
+Segment 4, a 9% difference across unequal elapsed times; Table 5), the 31%
+figure should be interpreted as a comparison of full segment averages rather
+than an isolated measurement of dryout efficiency. By contrast, the absence of
 an early post-reset surge in the Segment 4 rate curve (5.3 nm/day at $+0.5$ days
 after the first post-dryout observation, versus 15.2 and 11.8 nm/day after
 Decon2 and Decon3) cannot be attributed to the dryout alone: because RCS
@@ -1522,10 +1558,11 @@ individual microlensing events and mid-season decontamination scheduling.
 
 Accurate microlensing light-curve analysis requires modeling or removing the
 thin-film ice response across both the primary wide band and the interleaved
-color bands. Although broad F146 averages over multiple interference fringes
-and shows a smaller median ice-induced excursion than narrower filters (roughly
-10 mmag on WFI02; Figure 6, Table 8), millimagnitude time-dependent trends can
-still distort subtle planetary anomalies or long-timescale parallax signals.
+color bands. Although the broad F146 bandpass averages over
+wavelength-dependent variations in the thin-film response and exhibits a smaller
+median ice-induced excursion than the narrower filters (roughly 10 mmag on
+WFI02; Figure 6, Table 8), millimagnitude time-dependent trends can still
+distort subtle planetary anomalies or long-timescale parallax signals.
 Meanwhile, the GBTDS color filters F087 and F213 exhibit substantially larger
 ice-induced magnitude shifts (tens of millimagnitudes; Figure 6), directly
 affecting the multi-band color measurements used to characterize the source
@@ -1543,11 +1580,12 @@ the source star is magnified by the time-varying magnification $A(t)$, the
 relative contribution of the source and blend components changes continuously
 over the course of the event. Whenever the source and blend have different
 colors or extinctions, the target's effective composite SED evolves with time.
-A static, single-star ice correction therefore cannot accurately remove the
-thin-film response from a blended microlensing light curve; instead, the
-wavelength-dependent ice transmission must be applied separately to the
-unmagnified and magnified spectral components, or incorporated directly into
-the microlensing forward model.
+A static, single-star ice correction can therefore introduce time-dependent
+residuals in blended microlensing light curves, particularly when the source
+and blend have substantially different SEDs; applying the wavelength-dependent
+ice transmission separately to the magnified and unmagnified spectral
+components—or incorporating it directly into the microlensing forward
+model—avoids this bias.
 
 ### 7.3 Mid-Season Decontamination Scheduling and Survey Yields
 
@@ -1558,24 +1596,26 @@ below the nominal 300 nm operational limit over a full season without a
 mid-season decontamination requires a mean deposition rate below roughly
 $300\,\mathrm{nm}/70.5\,\mathrm{days} \approx 4.3\,\mathrm{nm/day}$ (near
 4 nm/day) even if the focal plane starts free of ice, and lower still if
-residual ice remains after the pre-season decontamination (Decon3 left a median
-starting thickness of 49.6 nm, whereas the 20.5 nm median at the first
-post-Decon4 observation largely reflects roughly three days of accumulation
-before RCS monitoring resumed). At the pre-dryout
+residual ice remains after the pre-season decontamination (the fitted median
+starting thickness following Decon3 was 49.6 nm, while the 20.5 nm median at
+the first post-Decon4 observation is consistent with roughly three days of
+accumulation before RCS monitoring resumed, though neither value separates
+residual ice from early redeposition). At the pre-dryout
 commissioning rates (segment averages of 8.0--10.0 nm/day; Table 5), the
 thickest detectors would cross the 300 nm operational limit roughly halfway
-through a 70.5-day season—as indeed occurred by 18 November, 29 days after
+through a 70.5-day season—consistent with the fitted thicknesses exceeding the
+nominal limit on parts of the focal plane by 18 November, 29 days after
 Decon3—requiring at least one mid-season decontamination event.
 
-The extended Decon4 dryout substantially improves this outlook. By lowering the
-array-mean deposition rate by 31% from 8.0 to 5.5 nm/day (4.9--6.3 nm/day
-across detectors) uniformly across the focal plane (Section 7.1), the extended
-dryout provides evidence that sustained warming reduces the volatile supply
-reaching the focal plane.
+The extended Decon4 dryout substantially improves this outlook. Following the
+extended Decon4 dryout, the array-mean deposition rate was 31% lower than in
+the preceding interval (5.5 versus 8.0 nm/day; 4.9--6.3 nm/day across
+detectors, Table A4), consistent with a reduction in the volatile supply
+reaching the focal plane (Section 7.1).
 Even so, the immediate post-Decon4 rates have not yet reached the single-season
 threshold on the fastest-accumulating detectors: starting from zero ice, WFI01
-at 6.3 nm/day would still reach 300 nm in roughly 48 days (or ~44--45 days if
-~20 nm of initial ice is present), whereas the slowest detectors at 4.9 nm/day
+at 6.3 nm/day (Table A4) would still reach 300 nm in roughly 48 days (or ~44--45 days if
+~20 nm of initial ice is present), whereas the slowest detector (WFI06) at 4.9 nm/day
 would reach ~300 nm near 61 days. Avoiding mid-season decontaminations across a
 full 70.5-day GBTDS season therefore still requires roughly another ~30%
 reduction on the thickest detectors (from 6.3 down to $\lesssim 4.3$ nm/day, or
@@ -1613,26 +1653,30 @@ LED bands. The commissioning results have five main implications:
    (Section 7.1). The RCS-only and joint ice histories agree closely across all
    4,608 tiles (Table 6).
 2. **External validation of thin-film physics.** Conditional on the adopted
-   photometric nuisance corrections, the RCS-only optical model lowers CAR201
-   NMAD in all 144 detector/filter combinations relative to no ice correction,
-   with median reductions of 80.8% in F129, 76.3% in F087, and 38.5%--61.0% in
-   the remaining six filters (Table 7).
+   photometric nuisance corrections (roll adjustment and profiled star/filter
+   baselines), the RCS-only optical model—carrying forward both its
+   wavelength-dependent thin-film response and fixed Stage 1 reset-grey
+   offsets—lowers CAR201 NMAD in all 144 detector/filter combinations relative
+   to zero modeled ice and grey offset, with median reductions of 80.8% in
+   F129, 76.3% in F087, and 38.5%--61.0% in the remaining six filters
+   (Table 7; covering CAR201 observations through 31 October 2026).
 3. **Broad-band extrapolation.** The joint fit lowers CAR201
-   NMAD further in 132 of 144 detector/filter combinations and RCS weighted
-   $\chi^2$ in 98 of 108 detector/LED groups. The largest median additional
-   NMAD reductions occur in F213 (14.0%) and F062 (13.3%), whose bandpasses
-   extend beyond the red and blue LED anchors.
-4. **Galactic Bulge Time-Domain Survey impacts.** The 31% post-Decon4 rate
-   reduction moves Roman substantially closer to the ~4.3 nm/day threshold
-   needed to complete a 70.5-day GBTDS season without mid-season
+   NMAD further in 132 of 144 detector/filter combinations (unrounded) and RCS
+   weighted $\chi^2$ in 98 of 108 detector/LED groups. The largest median
+   additional NMAD reductions occur in F213 (14.0%) and F062 (13.3%), whose
+   bandpasses extend beyond the red and blue LED anchors.
+4. **Galactic Bulge Time-Domain Survey impacts.** The 31% lower post-Decon4
+   segment-average rate moves Roman substantially closer to the ~4.3 nm/day
+   threshold needed to complete a 70.5-day GBTDS season without mid-season
    decontaminations, extending the estimated clean-start time to 300 nm on the
-   fastest detector (WFI01) from ~33 days to ~48 days. Avoiding mid-season
-   interruptions—and their unquantified impact on exoplanet yields—still
-   requires roughly another ~30% rate decline from secular outgassing decay or
-   additional dryouts. In microlensing light curves, blending of magnified
-   source and unmagnified background or lens light creates a time-varying
-   composite SED that requires component-level or joint ice modeling rather
-   than a static single-star correction.
+   fastest detector (WFI01; Table A4) from ~33 days to ~48 days. Avoiding
+   mid-season interruptions—and their unquantified impact on exoplanet
+   yields—still requires roughly another ~30% rate decline from secular
+   outgassing decay or additional dryouts. In microlensing light curves,
+   blending of magnified source and unmagnified background or lens light
+   creates a time-varying composite SED that can introduce time-dependent
+   residuals under a static single-star correction, motivating component-level
+   or joint ice modeling.
 5. **Limitations and independent validation.** Stellar predictions use
    posterior-median SEDs without propagating the full spectral-parameter
    covariance, and the remaining millimagnitude residuals are not calibrated
@@ -1687,10 +1731,11 @@ CAR201 stellar photometry for comparison.
 The likelihood convention defined above applies throughout this appendix; a
 positive $\Delta\bar{\ell}_{J-R}$ favors the joint fit. Pooled mean CAR201
 log-likelihood gains are largest in F213 (+0.165) and F062 (+0.145), followed
-by F087 (+0.061). For WFI02, the CAR201 log-likelihood gain lies slightly below
-the detector median (ranking 14th of 18), whereas the RCS gain ranks first
-of 18 (1.72 times the median), with NMAD improving in all eight filters
-and weighted $\chi^2$ improving in all six LEDs.
+by F087 (+0.061). For WFI02, the mean CAR201 log-likelihood gain per measurement lies below
+the detector median (ranking 14th of 18; total gain ranks 12th of 18), whereas
+the mean RCS log-likelihood gain per group ranks first of 18 (1.72 times the
+median), with NMAD improving in all eight filters and weighted $\chi^2$
+improving in all six LEDs.
 
 | Detector | Filter | $N$ | No-ice-correction NMAD (mmag) | RCS-only fit NMAD (mmag) | Joint-fit NMAD (mmag) | $\Delta\bar{\ell}_{J-R}$/obs |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1846,7 +1891,7 @@ fit minus the RCS-only fit's Student-$t$ log likelihood per measurement;
 positive favors the joint fit. The same
 reported photometric uncertainties and detector-level excess scatter are used
 for both predictions, with per-star/filter magnitude offsets profiled
-separately.
+separately. Improvement counts are calculated using unrounded NMAD values.
 
 \clearpage
 
@@ -2012,6 +2057,40 @@ values are in mmag. The excess scale is the fitted Student-$t$ scale added in
 quadrature to each reported measurement uncertainty. Median photometric error is
 calculated over valid observations in that detector's fit sample. Median filter
 NMAD is the median of the eight joint-fit filter NMADs in Table A1.
+
+\pagebreak
+
+| Detector | Seg 1 (nm/day) | Seg 2 (nm/day) | Seg 3 (nm/day) | Seg 4 (nm/day) | Seg 3 $\to$ Seg 4 reduction |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| WFI01 | 10.77 | 9.80 | 9.10 | 6.27 | 31.1% |
+| WFI02 | 10.55 | 9.51 | 8.39 | 5.60 | 33.2% |
+| WFI03 | 9.22 | 8.36 | 7.20 | 4.92 | 31.6% |
+| WFI04 | 10.76 | 9.69 | 8.41 | 5.76 | 31.6% |
+| WFI05 | 10.29 | 9.34 | 8.14 | 5.55 | 31.8% |
+| WFI06 | 9.17 | 8.32 | 7.13 | 4.90 | 31.3% |
+| WFI07 | 9.97 | 9.18 | 8.27 | 5.74 | 30.5% |
+| WFI08 | 9.87 | 9.05 | 8.10 | 5.55 | 31.4% |
+| WFI09 | 9.22 | 8.42 | 7.29 | 4.98 | 31.7% |
+| WFI10 | 10.90 | 9.89 | 8.88 | 6.14 | 30.8% |
+| WFI11 | 10.50 | 9.49 | 8.15 | 5.63 | 31.0% |
+| WFI12 | 9.10 | 8.22 | 7.01 | 4.92 | 29.8% |
+| WFI13 | 10.83 | 9.81 | 8.61 | 5.81 | 32.6% |
+| WFI14 | 10.36 | 9.40 | 8.25 | 5.55 | 32.8% |
+| WFI15 | 9.30 | 8.42 | 7.21 | 5.04 | 30.1% |
+| WFI16 | 10.13 | 9.15 | 8.07 | 5.54 | 31.3% |
+| WFI17 | 9.99 | 9.07 | 8.06 | 5.63 | 30.1% |
+| WFI18 | 9.24 | 8.49 | 7.89 | 5.51 | 30.1% |
+| **Array mean** | **10.01** | **9.09** | **8.01** | **5.50** | **31.3%** |
+
+**Table A4. Detector-level segment-average ice-deposition rates from the final
+joint model.** Each entry is the mean of the 256 tile-wise thickness slopes
+between the first and last RCS nodes of that segment (durations 11.3, 24.7,
+29.0, and 15.5 days for Segments 1--4, respectively). The rightmost column
+reports the fractional reduction from Segment 3 to Segment 4 (median 31.3%,
+range 29.8%--33.2%; Spearman rank correlation $\rho=0.92$ between Segment 3 and
+Segment 4 detector rates). The array-mean row averages the 18 detector means
+and reports the fractional reduction between the Segment 3 and Segment 4 array
+means.
 
 \clearpage
 
