@@ -240,7 +240,7 @@ def test_reader_h5_writer_preserves_arbitrary_reset_event_count(tmp_path):
         0.0,
     )
 
-    cumulative = np.cumsum(event_offsets[0])
+    cumulative = -np.cumsum(event_offsets[0])
     previous = np.r_[0.0, cumulative[:-1]]
     expected_gray = np.exp(cumulative) - np.exp(previous)
     with h5py.File(output_h5, "r") as archive:

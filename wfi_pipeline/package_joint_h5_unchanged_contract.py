@@ -212,15 +212,10 @@ def main():
             sca = int(detector[3:])
             actual_gray = np.asarray(model.gray(sca, x, y, stage_hours), dtype=float)
             log_offsets = fitted_gray_by_detector[detector]
-            if event_names.size == 2 and event_names[1] == 'third_decon':
-                expected_gray = np.exp(
-                    np.column_stack((np.zeros(256), log_offsets))
-                )
-            else:
-                cumulative_log_offsets = np.cumsum(log_offsets, axis=1)
-                expected_gray = np.exp(
-                    np.column_stack((np.zeros(256), cumulative_log_offsets))
-                )
+            cumulative_log_offsets = -np.cumsum(log_offsets, axis=1)
+            expected_gray = np.exp(
+                np.column_stack((np.zeros(256), cumulative_log_offsets))
+            )
             np.testing.assert_allclose(
                 actual_gray, expected_gray, rtol=2e-8, atol=2e-10,
                 err_msg=f'{detector}: unchanged-reader gray factors differ from current fitted tiles',

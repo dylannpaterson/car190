@@ -1829,20 +1829,11 @@ def update_reader_h5(base_h5, output_h5, base_model, bundle, factorization, time
             )
             if tile_event_offsets.shape != (tile_ids.size, gray_hours.size):
                 raise ValueError("Bundle reset-event offsets do not match H5 gray periods")
-            event_names = np.asarray(bundle.get("reset_event_names", [])).astype(str)
-            if event_names.size == 2 and event_names[1] == "third_decon":
-                tile_gray = np.column_stack(
-                    (
-                        np.expm1(tile_event_offsets[:, 0]),
-                        np.exp(tile_event_offsets[:, 1]) - np.exp(tile_event_offsets[:, 0]),
-                    )
-                )
-            else:
-                cumulative_log = np.cumsum(tile_event_offsets, axis=1)
-                previous_factor = np.column_stack(
-                    (np.ones(tile_ids.size), np.exp(cumulative_log[:, :-1]))
-                )
-                tile_gray = np.exp(cumulative_log) - previous_factor
+            cumulative_log = -np.cumsum(tile_event_offsets, axis=1)
+            previous_factor = np.column_stack(
+                (np.ones(tile_ids.size), np.exp(cumulative_log[:, :-1]))
+            )
+            tile_gray = np.exp(cumulative_log) - previous_factor
             fine_gray = tile_gray[fine_tile_index]
         else:
             fine_gray = np.asarray(instrument["gray"], dtype=float)

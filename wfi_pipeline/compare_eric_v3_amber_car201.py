@@ -253,17 +253,10 @@ def evaluate_model_on_sample(
     x_center = source_col * px + px // 2
     y_center = source_row * px + px // 2
 
-    # Eric's band_response uses the same no-ice transmission as the spectral
-    # integration weight, then integrates the relative ice response over it.
-    reflectance = model.reflectance(sca, x_center, y_center, wavelengths_nm)
-    _n, _kappa, fresnel = core.optics_at(
-        model.wavelength_nm,
-        model._n,
-        model._kappa,
-        model._b,
-        wavelengths_nm,
-    )
-    no_ice_transmission = core.no_ice_transmission(reflectance, fresnel)
+    # Eric's band_response(no_ice_weight=False) integrates the relative ice
+    # response directly against photon_SED * effective_area (which already
+    # includes clean detector QE). Only the legacy fitted_photometry branch
+    # applies an extra clean_relative_weight curve.
     if fitted_photometry:
         with h5py.File(model.path, 'r') as h5:
             photometry = h5['photometry']
@@ -275,6 +268,8 @@ def evaluate_model_on_sample(
             np.interp(wavelengths_nm, native_wave, curve) for curve in curves
         ])[inverse]
         normalize_band = False
+    else:
+        no_ice_transmission = np.ones((unique_sp.size, wavelengths_nm.size), dtype=float)
     if np.any(~np.isfinite(no_ice_transmission)) or np.any(no_ice_transmission <= 0.0):
         raise ValueError(f"{detector}: invalid v3 no-ice transmission")
 
@@ -358,17 +353,10 @@ def evaluate_model_on_sample(
         wavelengths_nm,
         check_weight,
         gray=not fitted_photometry,
-        no_ice_weight=not fitted_photometry,
+        no_ice_weight=False,
     )[0, 0]
     if not normalize_band:
-        check_reflection = model.reflectance(
-            sca, [x_pixel[check_row]], [y_pixel[check_row]], wavelengths_nm
-        )
-        api_response *= (
-            np.sum(check_weight) if fitted_photometry else np.sum(
-                check_weight * core.no_ice_transmission(check_reflection, fresnel)[0]
-            )
-        )
+        api_response *= np.sum(check_weight)
     np.testing.assert_allclose(
         response[check_source, check_filter, check_pass],
         api_response,
@@ -439,36 +427,9 @@ def evaluate_with_eric_cached_spectra(
         raise ValueError(f"{detector}: no model-valid Amber measurements")
 
     # Eric's reader maps pixel coordinates to superpixels before evaluating the
-    # response. Keep one representative pixel coordinate for each used cell.
+    # response.
     all_superpixels = np.asarray(model.superpixel(sca, x_pixel, y_pixel), dtype=int)
-    unique_superpixels, first_row = np.unique(all_superpixels, return_index=True)
-    superpixel_for_row = np.searchsorted(unique_superpixels, all_superpixels)
     used_superpixels = np.unique(all_superpixels[valid_rows])
-    reflectance = np.asarray(
-        model.reflectance(
-            sca,
-            x_pixel[first_row],
-            y_pixel[first_row],
-            wavelengths_nm,
-        )
-    )
-    if reflectance.shape != (unique_superpixels.size, wavelengths_nm.size):
-        raise ValueError(f"{detector}: Eric reader returned an unexpected reflectance shape")
-    _n, _kappa, fresnel = core.optics_at(
-        model.wavelength_nm,
-        model._n,
-        model._kappa,
-        model._b,
-        wavelengths_nm,
-    )
-    no_ice_transmission = np.asarray(
-        core.no_ice_transmission(reflectance, fresnel), dtype=float
-    )
-    if (
-        not np.isfinite(no_ice_transmission).all()
-        or np.any(no_ice_transmission <= 0.0)
-    ):
-        raise ValueError(f"{detector}: invalid Eric-reader no-ice transmission")
 
     # response() vectorizes over positions and times as a Cartesian product.
     # Group by one exact time at a time to evaluate only the position/time pairs
@@ -515,15 +476,13 @@ def evaluate_with_eric_cached_spectra(
             )
 
     # This is the same integral implemented by Eric's unchanged
-    # IceResponseModel.band_response(no_ice_weight=True):
-    # sum(P * photon_SED * area * quadrature * S0) / sum(photon_SED * area * quadrature * S0).
-    spectral_weights_by_row = (
+    # IceResponseModel.band_response(no_ice_weight=False) default for stars:
+    # sum(P * photon_SED * area * quadrature) / sum(photon_SED * area * quadrature).
+    integration_weights = (
         photon_shapes[source_index[valid_rows]]
         * area_by_filter[filter_index[valid_rows]]
         * weights[None, :]
     )
-    no_ice_by_row = no_ice_transmission[superpixel_for_row[valid_rows]]
-    integration_weights = spectral_weights_by_row * no_ice_by_row
     denominators = integration_weights.sum(axis=1)
     numerators = np.einsum(
         "rl,rl->r", response_by_valid_row, integration_weights, optimize=True
@@ -563,7 +522,7 @@ def evaluate_with_eric_cached_spectra(
                 wavelengths_nm,
                 photon_shapes[source] * area_by_filter[fi] * weights,
                 gray=True,
-                no_ice_weight=True,
+                no_ice_weight=False,
             ),
             dtype=float,
         )
@@ -591,8 +550,8 @@ def evaluate_with_eric_cached_spectra(
     model_valid_cells = np.isfinite(response)
     return predicted_delta_mag, model_valid_cells, {
         "evaluation_method": (
-            "unchanged Eric IceResponseModel.response and reflectance, with the same "
-            "band_response no_ice_weight=True weighted integral"
+            "unchanged Eric IceResponseModel.response, with the default "
+            "band_response no_ice_weight=False weighted integral"
         ),
         "unique_reader_response_time_calls": int(unique_hours.size),
         "unique_position_time_spectra": int(response_pair_count),
@@ -1057,9 +1016,9 @@ def main(argv=None):
             "saved joint-fit Amber roll offsets identically to all variants"
         ),
         "joint_photometry_normalization": (
-            "Use the unchanged Eric reader's response and reflectance methods, caching spectra by "
-            "unique position/time. Apply the exact IceResponseModel.band_response no_ice_weight=True "
-            "integral with gray=True and photon SED * detector effective area * quadrature weights; "
+            "Use the unchanged Eric reader's response method, caching spectra by "
+            "unique position/time. Apply the exact IceResponseModel.band_response no_ice_weight=False "
+            "default stellar integral with gray=True and photon SED * detector effective area * quadrature weights; "
             "validate distributed measurements against the public band_response API. Both H5s use "
             "the same reader calls, flags, and integral; no added H5 groups or model-specific "
             "weighting are used."

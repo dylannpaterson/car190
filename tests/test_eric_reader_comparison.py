@@ -101,6 +101,6 @@ def test_standard_comparison_caches_reader_spectra_and_checks_public_band_respon
     assert len(model.band_response_calls) == 2
     assert all(call["sca"] == 1 for call in model.band_response_calls)
     assert all(call["gray"] is True for call in model.band_response_calls)
-    assert all(call["no_ice_weight"] is True for call in model.band_response_calls)
+    assert all(call["no_ice_weight"] is False for call in model.band_response_calls)
     np.testing.assert_allclose(model.band_response_calls[0]["weight"], [50.0, 100.0])
     np.testing.assert_allclose(model.band_response_calls[1]["weight"], [50.0, 100.0])

@@ -52,7 +52,13 @@ def band_terms(air_reflection, wavelengths, thickness):
 
 
 class ReaderCompatiblePhotometryForward:
-    """Identical interface to CachedPhotometryForward, using the reader integral."""
+    """Identical interface to CachedPhotometryForward, using the reader integral.
+
+    Integrates the relative ice response ``R(lambda, d) = P_ice / P_clean``
+    directly over ``S_photon * A_eff * dlambda`` (matching Eric's default
+    ``IceResponseModel.band_response(..., no_ice_weight=False)`` for stellar
+    photometry, where ``A_eff`` already incorporates clean detector QE).
+    """
     def __init__(self, model):
         self.model = model
         self.source = model.clean_reflection_by_tile
@@ -62,7 +68,8 @@ class ReaderCompatiblePhotometryForward:
         for fi, area in enumerate(model.effective_area):
             support = np.flatnonzero(area > 0)
             kernel = model.star_photon_shapes[:, support]*(area[support]*quadrature[support])[None, :]
-            self.cells.append((support, kernel))
+            denominator = kernel.sum(axis=1)
+            self.cells.append((support, kernel, denominator))
 
     def evaluate(self, parameters):
         """Evaluate log responses relative to the first pass."""
@@ -86,26 +93,21 @@ class ReaderCompatiblePhotometryForward:
         logs = np.empty((model.star_count, model.filter_count, model.pass_count))
         jac = np.empty((*logs.shape, 2*count))
         self.depth_sensitivity = np.empty_like(logs)
-        for fi, (support, kernel) in enumerate(self.cells):
+        for fi, (support, kernel, denominator) in enumerate(self.cells):
             wave = model.wavelengths_nm[support]
             basis = model.basis[:, support]
             terms = band_terms(reflection[:, support], wave, model.tile_thickness_by_id[:, fi, :])
             power, clean, amp, phase, depth, clean_amp, clean_phase = terms
+            ratio_all = power / clean[:, None, :]
+            ratio_amp_all = amp - clean_amp[:, None, :]
+            ratio_phase_all = phase - clean_phase[:, None, :]
             for pi in range(model.pass_count):
                 tiles = model.source_tile_ids[:, fi, pi]
-                numerator_kernel = kernel*power[tiles, pi]
-                denominator_kernel = kernel*clean[tiles]
+                numerator_kernel = kernel*ratio_all[tiles, pi]
                 numerator = numerator_kernel.sum(axis=1)
-                denominator = denominator_kernel.sum(axis=1)
                 logs[:, fi, pi] = np.log(numerator)-np.log(denominator)
-                jac[:, fi, pi, :count] = (
-                    ((numerator_kernel*amp[tiles, pi])@basis.T)/numerator[:, None]
-                    - ((denominator_kernel*clean_amp[tiles])@basis.T)/denominator[:, None]
-                )
-                jac[:, fi, pi, count:] = (
-                    ((numerator_kernel*phase[tiles, pi])@basis.T)/numerator[:, None]
-                    - ((denominator_kernel*clean_phase[tiles])@basis.T)/denominator[:, None]
-                )
+                jac[:, fi, pi, :count] = ((numerator_kernel*ratio_amp_all[tiles, pi])@basis.T)/numerator[:, None]
+                jac[:, fi, pi, count:] = ((numerator_kernel*ratio_phase_all[tiles, pi])@basis.T)/numerator[:, None]
                 self.depth_sensitivity[:, fi, pi] = (numerator_kernel*depth[tiles, pi]).sum(axis=1)/numerator
         if hasattr(model, 'reader_gray_log_by_tile'):
             for fi in range(model.filter_count):

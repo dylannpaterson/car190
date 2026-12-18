@@ -40,6 +40,18 @@ def test_optical_and_depth_derivatives():
         upper=theta.copy();lower=theta.copy();upper[i]+=eps;lower[i]-=eps
         numerical=(forward.evaluate(upper)[0]-forward.evaluate(lower)[0])/(2*eps)
         np.testing.assert_allclose(jac[...,i],numerical,rtol=1e-5,atol=1e-8)
+    # Also verify depth_sensitivity matches finite differences of evaluate_absolute
+    base_abs = forward.evaluate_absolute(theta)
+    depth_sens = forward.depth_sensitivity.copy()
+    for fi in range(model.filter_count):
+        for pi in range(model.pass_count):
+            orig = model.tile_thickness_by_id[:, fi, pi].copy()
+            model.tile_thickness_by_id[:, fi, pi] = orig + eps
+            hi = forward.evaluate_absolute(theta)[:, fi, pi]
+            model.tile_thickness_by_id[:, fi, pi] = orig - eps
+            lo = forward.evaluate_absolute(theta)[:, fi, pi]
+            model.tile_thickness_by_id[:, fi, pi] = orig
+            np.testing.assert_allclose(depth_sens[:, fi, pi], (hi - lo) / (2 * eps), rtol=1e-5, atol=1e-8)
     wave=model.wavelengths_nm
     thickness=np.array([[50.,100.],[30.,80.],[25.,110.]])
     terms=band_terms(model.clean_reflection_by_tile,wave,thickness)
@@ -66,8 +78,7 @@ def test_forward_matches_reader_algebra_including_changed_tiles():
                 tile=model.source_tile_ids[si,fi,pi]
                 d=model.tile_thickness_by_id[tile,fi,pi]
                 q=b*r[tile]
-                clean=(1-np.abs(r[tile])**2)/np.abs(1+q)**2
                 film=np.abs(1+q)**2/np.abs(1+q*np.exp(4j*np.pi*1.25*d/wave))**2
-                expected[si,fi,pi]=np.log(np.sum(k*clean*film)/np.sum(k*clean))
+                expected[si,fi,pi]=np.log(np.sum(k*film)/np.sum(k))
     expected-=expected[:,:,:1]
     np.testing.assert_allclose(actual,expected,rtol=1e-10,atol=1e-12)

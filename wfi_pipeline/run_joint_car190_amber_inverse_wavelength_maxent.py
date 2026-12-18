@@ -425,7 +425,10 @@ def main():
                     ).reshape(-1)
                 if tile_offsets.size != reset_days.size:
                     raise ValueError(f"{detector} tile {tile} has incomplete reset offsets")
-                grey_offsets[tile, 1:] = tile_offsets
+                # Stage 1 adds cumulative reset offsets to observed log flux
+                # (observed_adj = y + sum_{r: t >= t_r} gamma_r), so the
+                # predicted observed log response shifts by -cumsum(gamma).
+                grey_offsets[tile, 1:] = -np.cumsum(tile_offsets)
 
         def gray_at_days(days):
             return grey_offsets[:, np.searchsorted(reset_days, np.asarray(days), side="right")]

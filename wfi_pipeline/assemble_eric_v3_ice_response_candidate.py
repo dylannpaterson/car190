@@ -63,7 +63,15 @@ def write_compressed(group, name, values, dtype=None, chunks=None):
 
 
 def gray_levels_from_log_offsets(selected_offsets, reset_event_names):
-    """Convert fitted log gray offsets to the unchanged reader's additive levels."""
+    """Convert fitted incremental Stage 1 log offsets to Eric-reader gray steps.
+
+    Stage 1 adds cumulative reset offsets to observed log flux
+    (``observed_adj = y + sum_{r: t >= t_r} gamma_r``), so the predicted
+    multiplicative throughput factor in stage ``s`` is
+    ``exp(-sum_{r <= s} gamma_r)``. Eric's reader multiplies flux response by
+    ``1 + sum_{r <= s} gray_r``, so ``gray_0 = exp(-gamma_0) - 1`` and
+    ``gray_r = exp(-Gamma_r) - exp(-Gamma_{r-1})``.
+    """
     selected_offsets = np.asarray(selected_offsets, dtype=float)
     reset_event_names = np.asarray(reset_event_names).astype(str).reshape(-1)
     if selected_offsets.ndim != 2 or selected_offsets.shape[1] != reset_event_names.size:
@@ -71,23 +79,11 @@ def gray_levels_from_log_offsets(selected_offsets, reset_event_names):
     if not np.isfinite(selected_offsets).all():
         raise ValueError("Gray offsets must be finite")
 
-    if reset_event_names.size == 2 and reset_event_names[1] == "third_decon":
-        # Preserve the validated two-reset gray convention. New event lists
-        # use incremental offsets, converted to cumulative episode factors.
-        first_log_gray = selected_offsets[:, 0]
-        third_log_gray = selected_offsets[:, 1]
-        fitted_gray = np.column_stack(
-            (
-                np.expm1(first_log_gray),
-                np.exp(third_log_gray) - np.exp(first_log_gray),
-            )
-        )
-    else:
-        cumulative_log_gray = np.cumsum(selected_offsets, axis=1)
-        factors = np.exp(cumulative_log_gray)
-        fitted_gray = np.empty_like(factors)
-        fitted_gray[:, 0] = np.expm1(cumulative_log_gray[:, 0])
-        fitted_gray[:, 1:] = factors[:, 1:] - factors[:, :-1]
+    cumulative_log_gray = -np.cumsum(selected_offsets, axis=1)
+    factors = np.exp(cumulative_log_gray)
+    fitted_gray = np.empty_like(factors)
+    fitted_gray[:, 0] = np.expm1(cumulative_log_gray[:, 0])
+    fitted_gray[:, 1:] = factors[:, 1:] - factors[:, :-1]
 
     if not np.isfinite(fitted_gray).all():
         raise ValueError("Nonfinite fitted gray factors while expanding to Eric superpixels")
