@@ -67,7 +67,29 @@ archives remain in the separate `relative_response/` subtree and must not
 replace the standard full-TMM outputs.
 
 The production forward model, parameterisation, priors, and regularisation
-are documented in `docs/WFI_TMM_PRODUCTION_MODEL.md`.
+are documented in `docs/WFI_TMM_PRODUCTION_MODEL.md` (PDF:
+`docs/WFI_TMM_PRODUCTION_MODEL.pdf`, machine-readable table/figure CSVs in
+`docs/paper_data/`).
+
+## Public Model Products (Zenodo)
+
+The commissioning v1 joint-fit water-ice optical response model is archived on
+Zenodo ([doi:10.5281/zenodo.25427594](https://doi.org/10.5281/zenodo.25427594))
+in two complementary representations of the same underlying fit:
+
+- **`rges_pit_ice_model_v1.h5`**: Public HDF5 model conforming to the
+  `rcs_response_model/1` schema for drop-in use with the official
+  [`RomanSpaceTelescope/roman-wfi-throughput`](https://github.com/RomanSpaceTelescope/roman-wfi-throughput)
+  interface (`IceResponseModel`). Uses a shared 64-mode reflectance basis
+  (`475–2350 nm`, 1 nm step) and the schema's rank-1 spatial/temporal
+  deposition factorization across all 18 SCAs (median thickness difference
+  `0.61 nm` vs. the independent tile fits, 95th percentile `2.60 nm`).
+- **`rges_pit_ice_model_v1_full_tiles.npz`** (pipeline product
+  `wfi_all_2nm_rank16_modulated.npz`): Exact per-tile NumPy bundle evaluated in
+  the paper, retaining full independent per-tile ice thickness and rate
+  histories across all 4,608 tiles (no rank-1 temporal approximation) and
+  per-tile rank-16 `(thickness × wavelength)` log-response tables over
+  `470–2700 nm` and `0–500 nm` ice (max SVD error `< 7.5e-5`).
 
 The exploratory
 `archive/exploratory/legacy_root_scripts/fit_wfi_tmm_numpyro.py` workflow
@@ -420,7 +442,7 @@ warmup and H5-anchored thickness prior. Event days must be strictly increasing.
 Fit archives and bundles retain generic reset-event arrays; the existing
 `third_decon_*` fields remain compatibility aliases for the validated default.
 
-The deliverable H5 is `production/wavelength_response_bundle/final/joint_modulated_v2.h5`.
+The deliverable H5 is `production/wavelength_response_bundle/final/rges_pit_ice_model_v1.h5`.
 The reflectance-mode, history-reference, and prototype H5s are build-stage
 intermediates under `production/wavelength_response_bundle/intermediates/h5/`.
 
@@ -438,7 +460,7 @@ CAR190/Amber joint fit is used by the ice estimator.
 ```bash
 python update_ice_history.py \
   --input-path /path/to/Nexus/20261113 \
-  --base-h5 /path/to/Nexus/20261111/production/wavelength_response_bundle/final/joint_modulated_v2.h5 \
+  --base-h5 /path/to/Nexus/20261111/production/wavelength_response_bundle/final/rges_pit_ice_model_v1.h5 \
   --output-path /path/to/Nexus/20261113/production/pipeline_runs/relative_response_update
 ```
 
@@ -455,7 +477,7 @@ the base H5's recorded source-bundle provenance, so the H5 can be copied to a
 separate directory while its original bundle directory remains available. LED
 offsets are fitted from the corrected statistics. Batch size, 48-hour spline
 spacing, and iteration limits use internal defaults. It writes the usual base/modulated bundle and
-`final/joint_modulated_v2.h5` filenames.
+`final/rges_pit_ice_model_v1.h5` filenames.
 The complete independent tile histories are retained at every data epoch in
 `production/wavelength_response_bundle/intermediates/h5/joint_ice_history_reference.h5`;
 the Eric-reader H5 keeps the rank-one deposition projection for compatibility.
