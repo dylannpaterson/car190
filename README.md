@@ -100,17 +100,17 @@ since `2026-09-12T01:25:50.714 UTC`:
 ```python
 import numpy as np
 
-z = np.load("rges_pit_ice_model_v1_full_tiles.npz", allow_pickle=False)
+model = np.load("rges_pit_ice_model_v1_full_tiles.npz", allow_pickle=False)
 tile = (sca - 1) * 256 + (y // 256) * 16 + (x // 256)
-seg = int(np.searchsorted(z["reset_event_days"], t_day, side="right"))
-in_seg = z["observation_segment"] == seg
-d_nm = float(np.interp(t_day, z["observation_days"][in_seg], z["tile_ice_thickness"][tile, in_seg]))
+seg = int(np.searchsorted(model["reset_event_days"], t_day, side="right"))
+in_seg = model["observation_segment"] == seg
+d_nm = float(np.interp(t_day, model["observation_days"][in_seg], model["tile_ice_thickness"][tile, in_seg]))
 left_vec = np.array([
-    np.interp(d_nm, z["ice_thickness_nm"], z["response_left"][tile, :, r])
-    for r in range(int(z["response_rank"]))
+    np.interp(d_nm, model["ice_thickness_nm"], model["response_left"][tile, :, r])
+    for r in range(int(model["response_rank"]))
 ])
-rel_response = np.exp(left_vec @ z["response_right"][tile]) * float(
-    z["segment_tile_grey_throughput_factors"][tile, seg]
+rel_response = np.exp(left_vec @ model["response_right"][tile]) * float(
+    model["segment_tile_grey_throughput_factors"][tile, seg]
 )
 ```
 
