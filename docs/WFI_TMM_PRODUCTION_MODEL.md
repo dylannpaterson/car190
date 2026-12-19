@@ -1695,7 +1695,7 @@ LED bands. The commissioning results have five main implications:
 - CAR201/Program 1043 Level-2 WFI images are available from [MAST](https://mast.stsci.edu/); the commissioning forced-aperture photometry catalogs and stellar SED grids used in the joint fit are available from the authors upon request.
 - Detector-specific WFI effective areas: [Roman Space Telescope technical-information repository, revision `14a9b0c98b0da723d0f2e4c6277956183c1fdd06`](https://github.com/RomanSpaceTelescope/roman-technical-information/tree/14a9b0c98b0da723d0f2e4c6277956183c1fdd06).
 - RCS LED spectral-energy distributions: relative output measurements transcribed from the 2024-Oct-25 `sRCS_PersonalityTable.xlsx`, “LED Spectrum” sheet, into the [public Roman WFI technical-information ECSV](https://github.com/RomanSpaceTelescope/roman-technical-information/blob/ff3bcfea58b5693169d7c30fa71dc90fc8346ea3/roman_technical_information/data/WideFieldInstrument/RelativeCalibrationSystem/WFI_RCS_LEDP_spectral_energy_distribution.ecsv) ([data review PR #93](https://github.com/RomanSpaceTelescope/roman-technical-information/pull/93)).
-- Machine-readable table and figure data: CSV datasets underlying every numerical table (Tables 5--9 and A1--A2) and figure (Figures 1--7 and A1, including the full 144-row detector/filter CAR201 and 108-row detector/LED RCS evaluations), indexed by matching filenames and documented in `docs/paper_data/README.md`, are archived under `docs/paper_data/` in the project repository (regenerable via `docs/export_paper_data.py`). Figure 6 exports only the plotted per-visit summary percentiles and dense model curves rather than raw star-by-star CAR201 catalogs.
+- Pipeline code and machine-readable table/figure data: modeling and analysis code and CSV datasets underlying every numerical table (Tables 5--9 and A1--A2) and figure (Figures 1--7 and A1, including the full 144-row detector/filter CAR201 and 108-row detector/LED RCS evaluations) are hosted in the [project GitHub repository](https://github.com/dylannpaterson/car190) under [`docs/paper_data/`](https://github.com/dylannpaterson/car190/tree/main/docs/paper_data) (indexed in [`README.md`](https://github.com/dylannpaterson/car190/blob/main/docs/paper_data/README.md) and regenerable via [`docs/export_paper_data.py`](https://github.com/dylannpaterson/car190/blob/main/docs/export_paper_data.py)). Figure 6 exports only the plotted per-visit summary percentiles and dense model curves rather than raw star-by-star CAR201 catalogs.
 
 ## Acknowledgements
 
@@ -1743,10 +1743,10 @@ and weighted $\chi^2$ improving in all six LEDs.
 
 Figure A1 summarizes all 144 detector/filter CAR201 evaluations and all 108
 detector/LED RCS evaluations across the 18 WFI detectors; the complete
-unrounded 144-row CAR201 and 108-row RCS tables are archived in
-machine-readable CSV form under `docs/paper_data/`
-(`figure_A1a_all_detector_car201_by_filter.csv` and
-`figure_A1b_all_detector_rcs_by_led.csv`; see Data Availability).
+unrounded [144-row CAR201 CSV](https://github.com/dylannpaterson/car190/blob/main/docs/paper_data/figure_A1a_all_detector_car201_by_filter.csv)
+and [108-row RCS CSV](https://github.com/dylannpaterson/car190/blob/main/docs/paper_data/figure_A1b_all_detector_rcs_by_led.csv)
+are hosted in the [project repository](https://github.com/dylannpaterson/car190/tree/main/docs/paper_data)
+(see Data Availability).
 Improvement counts cited in the main text (144/144 RCS-only over no-ice,
 132/144 joint over RCS-only, and 98/108 detector/LED groups) are calculated
 from those unrounded values.
