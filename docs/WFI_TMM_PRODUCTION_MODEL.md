@@ -53,8 +53,8 @@ local volatile reservoir. Conditional on adopted nuisance corrections, the
 RCS-only model (including its fitted reset-grey offsets) lowers stellar residual
 scatter in all 144 detector/filter combinations (median reductions up to 80.8%
 in F129 and 76.3% in F087); joint fitting yields the largest further gains in
-F213 (14.0%) and F062 (13.3%) while keeping inferred ice histories stable within
-~1 nm. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
+F213 (14.0%) and F062 (13.3%) while changing the inferred pre-dryout ice
+thickness by a median absolute difference of only 0.82 nm across tiles. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
 decontaminations across 70.5-day seasons (~4.3 nm/day) still requires a further
 ~30% drop on the fastest detectors, and blended microlensing targets benefit
 from composite-SED ice modeling. Slitless-prism spectroscopy can independently
@@ -1529,7 +1529,7 @@ unchanged molecular-transport geometry. Depletion of a local volatile reservoir
 during the extended dryout provides a plausible explanation for this behavior,
 although a common multiplicative change in deposition efficiency or thermal
 conditions—as well as the shorter post-dryout interval, delayed monitoring
-resumption, and ongoing intra-segment rate decay—complicate a unique causal
+resumption, and intra-segment rate evolution—complicate a unique causal
 attribution. For example, because the median instantaneous rate within Segment 3
 already declined to 6.7 nm/day by day 20 (compared with 6.1 nm/day at day 14 of
 Segment 4, a 9% difference across unequal elapsed times; Table 5), the 31%
@@ -1665,7 +1665,7 @@ LED bands. The commissioning results have five main implications:
    reduction in volatile supply under broadly unchanged transport geometry
    (Section 7.1). The RCS-only and joint ice histories agree closely across all
    4,608 tiles (Table 6).
-2. **External validation of thin-film physics.** Conditional on the adopted
+2. **External validation of the RCS-derived response model.** Conditional on the adopted
    photometric nuisance corrections (roll adjustment and profiled star/filter
    baselines), the RCS-only optical model—carrying forward both its
    wavelength-dependent thin-film response and fixed Stage 1 reset-grey
@@ -1791,9 +1791,10 @@ late Segment 3 (from elapsed day 60 to the final pre-dryout observation on
 day 67.8) before returning to 1.42 millilog after Decon4;
 the diagnostics do not identify a specific hardware defect.
 
-\pagebreak
-
-\begingroup\footnotesize\setlength{\tabcolsep}{4pt}
+```{=latex}
+\clearpage
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.88}\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}
+```
 
 | Det. | $N$ | $\sigma_{\mathrm{det}}$ | Med. err | NMAD (R/J) | CAR201 $\Delta\bar{\ell}$ | RCS (R/N) | RCS $\Delta\bar{\ell}$ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -1816,7 +1817,10 @@ the diagnostics do not identify a specific hardware defect.
 | WFI17 | 31,391 | 0.765 | 3.25 | 3.50 / 3.46 | +0.0523 | 0.73 / 0.46 | +0.00116 |
 | WFI18 | 28,505 | 0.045 | 3.28 | 3.70 / 3.52 | +0.0811 | 1.45 / 0.97 | +0.00108 |
 
+```{=latex}
 \endgroup
+\begingroup\small
+```
 
 **Table A1. Per-detector summary of CAR201 photometry, excess scatter, and RCS
 fit performance.** Columns list each detector's valid CAR201 measurement count
@@ -1827,6 +1831,11 @@ Student-$t$ log-likelihood gain per measurement ($\Delta\bar{\ell}_{J-R}$/obs),
 joint-fit all-LED RCS group-mean RMSE and NMAD (`R/N`, millilog units), and
 mean RCS log-likelihood gain per nonreference group ($\Delta\bar{\ell}_{J-R}$/grp
 across 237,824 groups per detector).
+
+```{=latex}
+\endgroup
+\begingroup\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.88}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+```
 
 | Detector | Seg 1 (nm/day) | Seg 2 (nm/day) | Seg 3 (nm/day) | Seg 4 (nm/day) | Seg 3 $\to$ Seg 4 reduction |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1850,6 +1859,11 @@ across 237,824 groups per detector).
 | WFI18 | 9.24 | 8.49 | 7.89 | 5.51 | 30.1% |
 | **Array mean** | **10.01** | **9.09** | **8.01** | **5.50** | **31.3%** |
 
+```{=latex}
+\endgroup
+\begingroup\small
+```
+
 **Table A2. Detector-level segment-average ice-deposition rates from the final
 joint model.** Each entry is the mean of the 256 tile-wise thickness slopes
 between the first and last RCS nodes of that segment (durations 11.3, 24.7,
@@ -1860,7 +1874,10 @@ Segment 4 detector rates). The array-mean row averages the 18 detector means
 and reports the fractional reduction between the Segment 3 and Segment 4 array
 means.
 
+```{=latex}
+\endgroup
 \clearpage
+```
 
 ## Appendix B. Spectral-Modulation Basis Definitions
 
