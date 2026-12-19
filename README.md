@@ -84,12 +84,35 @@ in two complementary representations of the same underlying fit:
   (`475–2350 nm`, 1 nm step) and the schema's rank-1 spatial/temporal
   deposition factorization across all 18 SCAs (median thickness difference
   `0.61 nm` vs. the independent tile fits, 95th percentile `2.60 nm`).
-- **`rges_pit_ice_model_v1_full_tiles.npz`** (pipeline product
-  `wfi_all_2nm_rank16_modulated.npz`): Exact per-tile NumPy bundle evaluated in
-  the paper, retaining full independent per-tile ice thickness and rate
-  histories across all 4,608 tiles (no rank-1 temporal approximation) and
-  per-tile rank-16 `(thickness × wavelength)` log-response tables over
-  `470–2700 nm` and `0–500 nm` ice (max SVD error `< 7.5e-5`).
+- **`rges_pit_ice_model_v1_full_tiles.npz`** (curated public export of
+  `wfi_all_2nm_rank16_modulated.npz`, with legacy duplicate aliases and internal
+  paths stripped): Exact per-tile NumPy bundle evaluated in the paper, retaining
+  full independent per-tile ice thickness and rate histories across all 4,608
+  tiles (no rank-1 temporal approximation), pre-accumulated per-segment grey
+  throughput factors (`segment_tile_grey_throughput_factors`), and per-tile
+  rank-16 `(thickness × wavelength)` log-response tables over `470–2700 nm` and
+  `0–500 nm` ice (max SVD error `< 7.5e-5`).
+
+Quick example for evaluating `rges_pit_ice_model_v1_full_tiles.npz` at SCA
+`1..18`, 0-indexed science pixel `(x, y)` in `0..4095`, and elapsed day `t_day`
+since `2026-09-12T01:25:50.714 UTC`:
+
+```python
+import numpy as np
+
+z = np.load("rges_pit_ice_model_v1_full_tiles.npz", allow_pickle=False)
+tile = (sca - 1) * 256 + (y // 256) * 16 + (x // 256)
+seg = int(np.searchsorted(z["reset_event_days"], t_day, side="right"))
+in_seg = z["observation_segment"] == seg
+d_nm = float(np.interp(t_day, z["observation_days"][in_seg], z["tile_ice_thickness"][tile, in_seg]))
+left_vec = np.array([
+    np.interp(d_nm, z["ice_thickness_nm"], z["response_left"][tile, :, r])
+    for r in range(int(z["response_rank"]))
+])
+rel_response = np.exp(left_vec @ z["response_right"][tile]) * float(
+    z["segment_tile_grey_throughput_factors"][tile, seg]
+)
+```
 
 The exploratory
 `archive/exploratory/legacy_root_scripts/fit_wfi_tmm_numpyro.py` workflow
