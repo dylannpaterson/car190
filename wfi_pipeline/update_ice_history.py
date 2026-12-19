@@ -34,6 +34,7 @@ import wfi_wavelength_response_bundle as bundle_io
 from export_joint_ice_history_reference import deposition_factorizations_on_blocks
 from wfi_pipeline_defaults import (
     DETECTORS,
+    FINAL_H5_NAME,
     RELATIVE_RESPONSE,
     THIRD_DECON_DAY,
     TILE_SIZE_PIXELS,
@@ -2487,7 +2488,7 @@ def _legacy_main_streaming(argv=None):
             updated_bundle,
         )
     )
-    output_h5 = paths["h5_root"] / "joint_modulated_v2.h5"
+    output_h5 = paths["h5_root"] / FINAL_H5_NAME
     output_h5 = update_reader_h5(
         base_h5,
         output_h5,
@@ -2804,7 +2805,7 @@ def _legacy_main(argv=None):
             updated_bundle,
         )
     )
-    output_h5 = output_paths(output_root, RELATIVE_RESPONSE)["h5_root"] / "joint_modulated_v2.h5"
+    output_h5 = output_paths(output_root, RELATIVE_RESPONSE)["h5_root"] / FINAL_H5_NAME
     output_h5 = update_reader_h5(
         base_h5,
         output_h5,
@@ -3379,7 +3380,7 @@ def main_streaming(argv=None):
             updated_bundle,
         )
     )
-    output_h5 = paths["h5_root"] / "joint_modulated_v2.h5"
+    output_h5 = paths["h5_root"] / FINAL_H5_NAME
     output_h5 = update_reader_h5(
         base_h5,
         output_h5,
@@ -3707,7 +3708,7 @@ def _unused_duplicate_main(argv=None):
             updated_bundle,
         )
     )
-    output_h5 = output_paths(output_root, "relative_response")["h5_root"] / "joint_modulated_v2.h5"
+    output_h5 = output_paths(output_root, "relative_response")["h5_root"] / FINAL_H5_NAME
     output_h5 = update_reader_h5(
         base_h5,
         output_h5,

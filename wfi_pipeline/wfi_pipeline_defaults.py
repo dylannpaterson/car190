@@ -34,7 +34,7 @@ ERIC_V3_BASE_MODEL = (
 
 JOINT_EXPERIMENT_NAME = "car190_amber_joint_2day_reader_compatible_current_gray_v2"
 JOINT_MODULATED_BUNDLE_NAME = "wfi_all_2nm_rank16_modulated.npz"
-FINAL_H5_NAME = "joint_modulated_v2.h5"
+FINAL_H5_NAME = "rges_pit_ice_model_v1.h5"
 
 SPECTRAL_CACHE_WAVELENGTH_MIN_NM = 470.0
 SPECTRAL_CACHE_WAVELENGTH_MAX_NM = 2700.0

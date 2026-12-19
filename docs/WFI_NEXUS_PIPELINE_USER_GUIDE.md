@@ -168,8 +168,8 @@ Paths below are relative to the `--output-path` used for that fit (for example,
       wfi_all_2nm_rank16.npz                  # base response bundle
       wfi_all_2nm_rank16_modulated.npz        # joint-modulated response bundle
       final/
-        joint_modulated_v2.h5                # final model consumed by the reader
-        joint_modulated_v2.validation.json
+        rges_pit_ice_model_v1.h5             # final model consumed by the reader
+        rges_pit_ice_model_v1.validation.json
     plots/<route>/                            # joint-modulated trend and fit plots
 ```
 
@@ -236,8 +236,9 @@ aws s3 ls s3://roman-s3-romcom/rges-pit/ice_model/wfi_all_2nm_rank16_modulated.n
 
 ### Separately upload the reader HDF5 model
 
-The reader-compatible `joint_modulated_v2.h5` is a separate one-object upload;
-it is not part of the paired NPZ sync above. For the HDF5 validation and current
+The reader-compatible `rges_pit_ice_model_v1.h5` is a separate one-object upload;
+it is not part of the paired NPZ sync above (increment `v1` only for major model
+or schema changes, not routine data updates). For the HDF5 validation and current
 uploader behavior, see [`WFI_JOINT_MODULATED_H5_PIPELINE.md`](WFI_JOINT_MODULATED_H5_PIPELINE.md).
 The Nexus `eric_format` upload used this source file and destination key:
 
@@ -246,15 +247,14 @@ cd /teams/romcom/data/dpaterson/CAR190/completed_model/eric_format
 ```
 
 Preview the single-object copy with the HDF5 uploader. Pass the source and key
-explicitly so the helper uses the `joint_modulated_v2.h5` names from this run;
-the checked-in helper's default names are different:
+explicitly so the helper uses `rges_pit_ice_model_v1.h5` from this run:
 
 ```bash
 python upload_joint_modulated_all_detectors_s3.py \
-  --source joint_modulated_v2.h5 \
+  --source rges_pit_ice_model_v1.h5 \
   --bucket roman-s3-romcom \
   --prefix rges-pit/ice_model \
-  --key joint_modulated_v2.h5 \
+  --key rges_pit_ice_model_v1.h5 \
   --dry-run
 ```
 
@@ -263,10 +263,10 @@ the intended model, repeat without `--dry-run`:
 
 ```bash
 python upload_joint_modulated_all_detectors_s3.py \
-  --source joint_modulated_v2.h5 \
+  --source rges_pit_ice_model_v1.h5 \
   --bucket roman-s3-romcom \
   --prefix rges-pit/ice_model \
-  --key joint_modulated_v2.h5
+  --key rges_pit_ice_model_v1.h5
 ```
 
 This helper validates the HDF5 model and performs one `aws s3 cp` with the
@@ -274,5 +274,5 @@ This helper validates the HDF5 model and performs one `aws s3 cp` with the
 Confirm the object is present:
 
 ```bash
-aws s3 ls s3://roman-s3-romcom/rges-pit/ice_model/joint_modulated_v2.h5
+aws s3 ls s3://roman-s3-romcom/rges-pit/ice_model/rges_pit_ice_model_v1.h5
 ```
