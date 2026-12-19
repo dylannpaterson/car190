@@ -3,6 +3,7 @@ title: Water-Ice Deposition on the Roman Wide Field Instrument During Commission
 author: 'Dylan\ Paterson$^{1}$ and Amber\ Malpas$^{1}$'
 header-includes:
   - \usepackage{titling}
+  - \usepackage{needspace}
   - \pretitle{\begin{center}\fontsize{13pt}{16.5pt}\selectfont\bfseries}
   - \posttitle{\end{center}}
   - \preauthor{\begin{center}\large}
@@ -44,19 +45,20 @@ stellar photometry refines the histories and detector response between and
 beyond the LED bands. Across 12 September--14 December 2026 (four intervals
 separated by two brief decontaminations and an extended dryout, allowing residual
 ice after each reset), mean deposition declined from 10.0 to 9.1 and
-8.0 nm/day, reaching 314.0 nm in WFI10 (above the nominal 300 nm limit for
+8.0 nm/day, reaching 314.0 nm in WFI10 (above the 300 nm limit for
 fixed $n_{\mathrm{ice}}=1.25$) before the dryout. Afterward, the mean rate fell
 31% to 5.5 nm/day (4.9--6.3 nm/day across detectors), scaling down nearly
-uniformly across the focal plane and consistent with substantial depletion of a
-local volatile reservoir. Conditional on adopted photometric nuisance
-corrections, the RCS-only optical model lowers stellar residual scatter in all
-144 detector/filter combinations (median reductions up to 80.8% in F129 and
-76.3% in F087), while joint fitting yields the largest further gains in F213
-(14.0%) and F062 (13.3%). For the Galactic Bulge Time-Domain Survey (GBTDS),
-completing 70.5-day seasons without mid-season decontaminations (~4.3 nm/day)
-still requires a further ~30% drop on the fastest detectors, and blended
-microlensing targets benefit from time-varying composite-SED ice modeling.
-Slitless-prism spectroscopy can independently test the reconstruction.
+uniformly across the focal plane, consistent with substantial depletion of a
+local volatile reservoir. Conditional on adopted nuisance corrections, the
+RCS-only model (including its fitted reset-grey offsets) lowers stellar residual
+scatter in all 144 detector/filter combinations (median reductions up to 80.8%
+in F129 and 76.3% in F087); joint fitting yields the largest further gains in
+F213 (14.0%) and F062 (13.3%) while keeping inferred ice histories stable within
+~1 nm. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
+decontaminations across 70.5-day seasons (~4.3 nm/day) still requires a further
+~30% drop on the fastest detectors, and blended microlensing targets benefit
+from composite-SED ice modeling. Slitless-prism spectroscopy can independently
+test the reconstruction.
 
 ## 1. Introduction
 
@@ -664,9 +666,10 @@ $\Gamma_{k,s(g)}=\sum_{r=1}^{s(g)}\gamma_{k,r}$ is the cumulative post-reset
 grey offset. Equivalently, the predicted observed log response is
 $y^{\mathrm{pred}}_{kg}=m^0_{kg}+\mathbb{1}_{g\ne g_0(\ell(g))}\delta_{k,\ell(g)}-\Gamma_{k,s(g)}$.
 $g_0(\ell)$ denotes the first observation group for LED $\ell$, so the indicator
-is zero for the reference observation and one otherwise. Each offset has an
-independent zero-centered normal prior with standard deviation 0.01 in log
-response. The log-response noise scale is $\sigma_{\log}=0.005$. These are
+is zero for the reference observation and one otherwise. The per-LED offsets $\delta_{k,\ell}$ and incremental post-reset grey offsets
+$\gamma_{k,r}$ have independent zero-centered normal priors with standard
+deviations of 0.01 and 0.1 in log response, respectively (Table 3). The
+log-response noise scale is $\sigma_{\log}=0.005$. These are
 fitted model nuisance parameters, not additional count-space corrections. The
 weights $w_{kg}$ set the relative influence of each group. For each tile $k$,
 let
@@ -1297,8 +1300,9 @@ cluster of edge tiles similarly raising WFI13's RMSE (1.29 millilog, NMAD 0.55
 millilog). By contrast, WFI18 shows broadly elevated residuals across all tiles
 and LEDs (NMAD 0.97 millilog, median tile RMS 1.45 millilog), with fewer valid
 pairs than the other detectors and unweighted RMS rising from 1.41 millilog
-before day 60 to 2.32 millilog in late Segment 3 (days 60--77.7) before
-returning to 1.42 millilog after Decon4.
+before day 60 to 2.32 millilog in late Segment 3 (from elapsed day 60 to the
+final pre-dryout observation on day 67.8) before returning to 1.42 millilog
+after Decon4.
 
 ### 6.4 CAR201 Data and Predictions
 
@@ -1328,6 +1332,8 @@ detector/filter combinations (evaluated from unrounded NMAD values), with the
 largest additional gains in the reddest and bluest edge filters beyond the LED
 anchors: F213 (14.0% median additional reduction) and F062 (13.3%), followed by
 F087 (5.2%).
+
+\needspace{18\baselineskip}
 
 | Filter | No-ice NMAD (mmag) | RCS-only NMAD (mmag) | Joint NMAD (mmag) | RCS-only reduction over no-ice | Additional joint reduction |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1365,7 +1371,7 @@ the observations.
 WFI02.** The panels summarize 33,645 valid measurements from 604 stars in eight
 filters. Black points show median observed changes in the joint model's zero-ice
 frame; bars span the 16th--84th percentiles. The transformation subtracts
-profiled star/filter baselines, reset-gray and post-roll terms, then adds the
+profiled star/filter baselines, reset-grey and post-roll terms, then adds the
 joint model's EP3 pass-1 response relative to its ice-free stack. CAR201 has no
 direct ice-free visit, so this display is model-conditioned. Blue dashed curves
 show the RCS-only response; orange curves and shading show the joint response
@@ -1415,6 +1421,8 @@ roll-adjusted photometry and reported photometric uncertainties, with the
 detector-level excess photometric scatter held at its joint-fit estimate.
 Magnitude offsets are profiled separately for each fit. Improvement counts are
 evaluated from unrounded NMAD values.
+
+\needspace{16\baselineskip}
 
 | LED/filter | Nonreference groups | RCS-only fit $\chi^2$/group | Joint-fit $\chi^2$/group | $\Delta\bar{\ell}_{J-R}$/group |
 | --- | ---: | ---: | ---: | ---: |
@@ -1538,9 +1546,9 @@ at $+7$ days and 6.1 nm/day at $+14$ days rather than decaying monotonically.
 Over this shorter 15.5-day post-dryout baseline (72 RCS groups per tile versus
 264--384 in Segments 2--3), that mild upward drift could reflect gradual
 re-equilibration of slower, more distant outgassing sources into the cavity,
-residual thermal settling, or endpoint leverage in the unregularized
-trajectory; longer post-dryout monitoring is needed to distinguish a steady
-~5.5--6 nm/day plateau from continued secular decay.
+residual thermal settling, or sensitivity to the placement of the final
+rate-control nodes; longer post-dryout monitoring is needed to distinguish a
+steady ~5.5--6 nm/day plateau from continued secular decay.
 
 ### 7.2 Impacts on GBTDS Microlensing Photometry
 
@@ -1619,7 +1627,9 @@ Even so, the immediate post-Decon4 rates have not yet reached the single-season
 threshold on the fastest-accumulating detectors: starting from zero ice, WFI01
 at 6.3 nm/day (Table A2) would still reach 300 nm in roughly 48 days (or ~44--45 days if
 ~20 nm of initial ice is present), whereas the slowest detector (WFI06) at 4.9 nm/day
-would reach ~300 nm near 61 days. Avoiding mid-season decontaminations across a
+would reach ~300 nm near 61 days. These estimates use detector-averaged
+deposition rates; individual tiles with higher local deposition rates (up to
+6.48 nm/day on WFI01) may reach the operational limit earlier. Avoiding mid-season decontaminations across a
 full 70.5-day GBTDS season therefore still requires roughly another ~30%
 reduction on the thickest detectors (from 6.3 down to $\lesssim 4.3$ nm/day, or
 lower if residual starting ice remains). Whether continued secular outgassing
@@ -1776,10 +1786,13 @@ millilog; NMAD 0.97 millilog). Its median valid-pair count is 48,780 per
 tile/group, compared with 64,487 for the median of the other 17 detectors,
 which may increase group-mean noise. The unweighted RMS of its tile/group mean
 residuals rises from 1.41 millilog before elapsed day 60 to 2.32 millilog in
-late Segment 3 (days 60--77.7) before returning to 1.42 millilog after Decon4;
+late Segment 3 (from elapsed day 60 to the final pre-dryout observation on
+day 67.8) before returning to 1.42 millilog after Decon4;
 the diagnostics do not identify a specific hardware defect.
 
 \pagebreak
+
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}
 
 | Det. | $N$ | $\sigma_{\mathrm{det}}$ | Med. err | NMAD (R/J) | CAR201 $\Delta\bar{\ell}$ | RCS (R/N) | RCS $\Delta\bar{\ell}$ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -1801,6 +1814,8 @@ the diagnostics do not identify a specific hardware defect.
 | WFI16 | 35,426 | 0.013 | 3.27 | 3.46 / 3.33 | +0.0574 | 0.70 / 0.55 | +0.00130 |
 | WFI17 | 31,391 | 0.765 | 3.25 | 3.50 / 3.46 | +0.0523 | 0.73 / 0.46 | +0.00116 |
 | WFI18 | 28,505 | 0.045 | 3.28 | 3.70 / 3.52 | +0.0811 | 1.45 / 0.97 | +0.00108 |
+
+\endgroup
 
 **Table A1. Per-detector summary of CAR201 photometry, excess scatter, and RCS
 fit performance.** Columns list each detector's valid CAR201 measurement count
