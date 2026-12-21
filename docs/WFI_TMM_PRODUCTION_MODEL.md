@@ -55,7 +55,13 @@ scatter in all 144 detector/filter combinations across 28 September--6 December
 2026 (median reductions up to 77.1% in F129 and 74.4% in F087); joint fitting
 yields the largest further gains in F213 (19.9%) and F062 (10.9%) while changing
 the inferred pre-dryout ice thickness by a median absolute difference of only
-0.99 nm across tiles. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
+0.99 nm across tiles. Sensitivity tests show that deposition rates and the 31%
+post-dryout fractional reduction are tightly constrained across prior, optical,
+and refractive-index variations, whereas absolute ice thickness is more weakly
+constrained—carrying a ~10--15 nm zero-point uncertainty from degeneracies
+between the detector optical stack and total thickness (conditioned on the
+initial-thickness prior), in addition to inverse scaling with the fixed
+$n_{\mathrm{ice}}$. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
 decontaminations across 70.5-day seasons (~4.3 nm/day) still requires a further
 ~30% drop on the fastest detectors, and blended microlensing targets benefit
 from composite-SED ice modeling. Slitless-prism spectroscopy can independently
@@ -1535,13 +1541,15 @@ and the correspondence with ice thickness is descriptive rather than causal.
 Because the production fits report MAP point estimates without full joint
 posterior sampling, Table 10 decomposes the dominant sensitivity scales
 affecting the inferred ice thicknesses, deposition rates, and post-Decon4
-fractional rate reduction across four distinct tests. First, under fixed Stage 1
-detector optics on representative WFI02 tile 135, a local Laplace
-approximation marginalizing over the six per-LED offsets and three reset-grey
-offsets yields small formal uncertainties on both starting thicknesses
-(0.4--0.8 nm at the empirical residual RMS, or 0.9--1.8 nm at
-$\sigma_{\log}=0.005$, with inter-segment correlations $|\rho|\le 0.14$) and
-segment-average rates (0.03--0.18 nm/day). Second, across all 4,608 tiles,
+fractional rate reduction across four distinct tests. First, to isolate the
+effect of RCS measurement noise and nuisance offsets alone, we hold the fitted
+Stage 1 detector optical stack fixed on representative WFI02 tile 135 and
+evaluate a local Laplace approximation (marginalizing over the six per-LED
+offsets and three reset-grey offsets) at both the empirical residual RMS and the
+conservative $\sigma_{\log}=0.005$ likelihood scale; this yields small formal
+uncertainties on both starting thicknesses (0.4--0.8 nm at empirical RMS, or
+0.9--1.8 nm at $\sigma_{\log}=0.005$, with inter-segment correlations
+$|\rho|\le 0.14$) and segment-average rates (0.03--0.18 nm/day). Second, across all 4,608 tiles,
 adding the Stage 2 spectral modulation and CAR201 photometry shifts
 starting/final thickness medians by 0.8--2.9 nm and segment-average rates by at
 most 0.12 nm/day (Table 6). Third, refitting WFI02 tile 135 from scratch in
@@ -1577,7 +1585,7 @@ reduction are robust across prior, optical, and refractive-index variations.
 
 | Sensitivity component | Test basis | Effect on thickness | Effect on rate | Post-Decon4 drop |
 | --- | --- | --- | --- | --- |
-| Fixed-optics RCS nuisances | WFI02 tile 135 Laplace (LED + grey) | 0.4--1.8 nm ($1\sigma$ on $d_0$; $|\rho|\le 0.14$) | 0.03--0.18 nm/day ($1\sigma$) | $<1$ pp |
+| RCS noise & offsets (fixed optics) | WFI02 tile 135 Laplace (RMS to $\sigma_{\log}=0.005$) | 0.4--1.8 nm ($1\sigma$ on $d_0$; $|\rho|\le 0.14$) | 0.03--0.18 nm/day ($1\sigma$) | $<1$ pp |
 | Stage 1 $\to$ Stage 2 refinement | All 4,608 tiles (Table 6) | 0.8--2.9 nm medians (0.99 nm med. at peak) | $\le 0.12$ nm/day | 29.0% $\to$ 31.3% |
 | Thickness prior & stack phase | WFI02 tile 135 full-TMM (10 $\to$ 1 nm) | $-9.2$ to $-13.5$ nm shift (peak $-11.7$ nm) | $\le 0.31$ nm/day ($-0.04$ to $+0.31$) | 29.0% $\to$ 30.8% (tile 135) |
 | Fixed ice refractive index | Optical-path scaling ($\pm 4\%$ on $n_{\mathrm{ice}}=1.25$) | $\pm 4\%$ ($\approx\pm 12$ nm at 300 nm) | $\pm 4\%$ ($\pm 0.22$--0.40 nm/day) | Invariant (0 pp) |
