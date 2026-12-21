@@ -766,7 +766,12 @@ def plot_car201_model_data() -> tuple[Path, Path]:
         / FIT_SUBDIR
         / "experiments/car190_amber_joint_2day_reader_compatible_current_gray_v2"
     )
-    source_ids, seds, raw_magnitude, raw_error, sample_valid, common, frames = joint_fit.raw_common_training_sample(DETECTOR)
+    from docs.paper_run_paths import load_joint_training_sample
+    summary = json.loads((fit_dir / "summary.json").read_text())
+    (
+        source_ids, seds, raw_magnitude, raw_error, sample_valid, common, frames,
+        pass_names, pass_zero_point_group_ids, _roll_group_names
+    ) = load_joint_training_sample(DETECTOR, summary, joint_fit)
     with np.load(fit_dir / "joint_fit.npz", allow_pickle=False) as archive:
         parameters = np.asarray(archive["parameters"], dtype=float)
         fit_source_ids = np.asarray(archive["source_ids"]).astype(str)
@@ -785,25 +790,25 @@ def plot_car201_model_data() -> tuple[Path, Path]:
     np.testing.assert_array_equal(valid, fit_valid)
     np.testing.assert_allclose(magnitude, raw_magnitude, rtol=0, atol=0, equal_nan=True)
     np.testing.assert_allclose(error, raw_error, rtol=0, atol=0, equal_nan=True)
-    summary = json.loads((fit_dir / "summary.json").read_text())
     history_root = Path(summary["ice_history_fit_root"])
     model = joint_fit.model_for_raw_sample(
         DETECTOR, source_ids, seds, valid, frames,
         ROOT / "external_reference_data/roman_effarea_v8_20240301/Roman_effarea_v8_SCA02_20240301.ecsv",
         history_root, Path(summary["optical_cache_root"]),
+        pass_names=pass_names, pass_zero_point_group_ids=pass_zero_point_group_ids,
     )
     with np.load(history_root / "tile_000/posterior_samples.npz", allow_pickle=False) as archive:
         reset_days = np.asarray(archive["ice_reset_days"], dtype=float)
     reference_mjd = Time(run.workflow.fit_model.ICE_REFERENCE_UTC, format="isot", scale="utc").mjd
     pass_days = np.asarray([
-        [joint_fit.common_pass_mjd(frames, band, name) - reference_mjd for name in run.PASSES]
+        [joint_fit.common_pass_mjd(frames, band, name) - reference_mjd for name in pass_names]
         for band in run.FILTERS
     ])
     pass_indices = np.searchsorted(history_times, pass_days)
     np.testing.assert_allclose(history_times[pass_indices], pass_days, rtol=0, atol=1e-10)
     mode = model.mode_count
     zero_points = parameters[2*mode:].reshape(len(run.FILTERS), model.zero_point_group_count)
-    roll_mag = np.zeros((len(source_ids), len(run.FILTERS), len(run.PASSES)), dtype=float)
+    roll_mag = np.zeros((len(source_ids), len(run.FILTERS), len(pass_names)), dtype=float)
     for pass_index, group in enumerate(model.pass_zero_point_group_ids):
         if group:
             roll_mag[:, :, pass_index] = (-zero_points[:, group-1]/run.workflow.LOG_FLUX_PER_MAG)[None, :]
@@ -825,11 +830,11 @@ def plot_car201_model_data() -> tuple[Path, Path]:
         raise ValueError(f"Roll transfer changed joint-model residuals by {joint_transfer_error:g} mmag")
     extra_scale = float(summary["extra_student_t_scale_mmag"])
     scales = np.where(valid, np.hypot(error*1000, extra_scale), 1.)
-    group_valid = valid.reshape((-1,len(run.PASSES)))
+    group_valid = valid.reshape((-1,len(pass_names)))
     active = group_valid.sum(axis=1)>=2
-    group_scales = scales.reshape((-1,len(run.PASSES)))
+    group_scales = scales.reshape((-1,len(pass_names)))
     def profile(model_values):
-        residual=(roll_adjusted_data-model_values).reshape((-1,len(run.PASSES)))
+        residual=(roll_adjusted_data-model_values).reshape((-1,len(pass_names)))
         location=np.zeros(len(residual))
         location[active]=profile_student_locations(residual[active],group_scales[active],group_valid[active])[0]
         return location.reshape(magnitude.shape[:2])
@@ -941,7 +946,7 @@ def plot_car201_model_data() -> tuple[Path, Path]:
     for fi in range(filter_count):
         reference_tiles=source_tile_ids[:,fi,0]
         reference_gray=reader_gray[reference_tiles,fi,0]
-        for pi in range(len(run.PASSES)):
+        for pi in range(len(pass_names)):
             current_tiles=source_tile_ids[:,fi,pi]
             gray_log_delta[:,fi,pi]=reader_gray[current_tiles,fi,pi]-reference_gray
     gray_magnitude_delta=-1000*gray_log_delta/log_flux_per_mag
@@ -1021,13 +1026,14 @@ def plot_car201_model_data() -> tuple[Path, Path]:
     ).to_datetime()
     print("Figure 6 CAR201 visit coverage (UTC):",observed_span[0],"to",observed_span[1])
     print("Figure 6 joint-fit model coverage (UTC):",model_span[0],"to",model_span[1])
-    postroll_index=int(np.flatnonzero(np.asarray(model.pass_zero_point_group_ids)>0)[0])
-    postroll_date=float(np.median(pass_dates[:,postroll_index]))
+    group_ids_arr=np.asarray(model.pass_zero_point_group_ids)
+    roll_transition_indices=[int(np.flatnonzero(group_ids_arr==gid)[0]) for gid in range(1, int(group_ids_arr.max())+1)]
+    roll_transition_dates=[float(np.median(pass_dates[:,idx])) for idx in roll_transition_indices]
     active_source=active.reshape(source_count,filter_count)
     limits=[]; data_summaries=[]; model_summaries=[]
     for fi in range(filter_count):
         rows=[]
-        for pi in range(len(run.PASSES)):
+        for pi in range(len(pass_names)):
             use=valid[:,fi,pi]
             if use.any():
                 values=roll_adjusted_data[use,fi,pi]
@@ -1059,7 +1065,8 @@ def plot_car201_model_data() -> tuple[Path, Path]:
             name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
             style, _ = reset_style_and_label(reset_index, name)
             axis.axvline(date,color="0.35",linestyle=style,linewidth=.8)
-        axis.axvline(postroll_date,color="0.45",linestyle="--",linewidth=.8)
+        for rdate in roll_transition_dates:
+            axis.axvline(rdate,color="0.45",linestyle="--",linewidth=.8)
         for date,p16,median,p84 in data_summaries[fi]:
             axis.errorbar(date,median,yerr=[[median-p16],[p84-median]],fmt="o",color="black",markersize=2.2,elinewidth=.45,capsize=.8,zorder=5)
         base_median=np.empty(len(dense_days))
@@ -1078,13 +1085,13 @@ def plot_car201_model_data() -> tuple[Path, Path]:
             axis.plot(x,base_median[use],color=blue,linestyle="--",linewidth=1.4)
             axis.fill_between(x,j16[use],j84[use],color=orange,alpha=.16,linewidth=0)
             axis.plot(x,jmedian[use],color=orange,linewidth=1.5)
-        for pi in range(len(run.PASSES)):
+        for pi in range(len(pass_names)):
             cohort=valid[:,fi,pi]
             if cohort.any():
                 time_index=int(np.searchsorted(dense_days,pass_days[fi,pi]))
                 data_median=float(np.median(roll_adjusted_data[cohort,fi,pi]))
                 model_median=float(np.median(joint_plot[cohort,fi,time_index]))
-                model_summaries.append((band,run.PASSES[pi],data_median,model_median))
+                model_summaries.append((band,pass_names[pi],data_median,model_median))
         axis.set_title(band, fontsize=8)
         axis.set_ylim(med_high, med_low)
         axis.set_yticks([-50, -25, 0, 25])
@@ -1136,7 +1143,7 @@ def plot_car201_model_data() -> tuple[Path, Path]:
     zero_ice_model_quantiles=[]
     for fi in range(filter_count):
         rows=[]
-        for pi in range(len(run.PASSES)):
+        for pi in range(len(pass_names)):
             use=valid[:,fi,pi]
             if use.any():
                 values=zero_ice_observed[use,fi,pi]
@@ -1184,7 +1191,8 @@ def plot_car201_model_data() -> tuple[Path, Path]:
             name = RESET_NAMES[reset_index] if reset_index < len(RESET_NAMES) else None
             style, _ = reset_style_and_label(reset_index, name, short=True)
             axis.axvline(date,color="0.35",linestyle=style,linewidth=.8)
-        axis.axvline(postroll_date,color="0.45",linestyle="--",linewidth=.8)
+        for rdate in roll_transition_dates:
+            axis.axvline(rdate,color="0.45",linestyle="--",linewidth=.8)
         for date,p16,median,p84 in zero_ice_data_summaries[fi]:
             axis.errorbar(
                 date,median,yerr=[[median-p16],[p84-median]],fmt="o",
@@ -1234,7 +1242,7 @@ def plot_car201_model_data() -> tuple[Path, Path]:
             Line2D([0],[0],color="0.35",linestyle=style,linewidth=.8,label=label)
         )
     ice_handles.append(
-        Line2D([0],[0],color="0.45",linestyle="--",linewidth=.8,label="Post-roll")
+        Line2D([0],[0],color="0.45",linestyle="--",linewidth=.8,label="Roll transition")
     )
     ice_figure.legend(
         handles=ice_handles,loc="upper center",bbox_to_anchor=(.5,.995),ncol=4,

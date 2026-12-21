@@ -35,7 +35,7 @@ LED_H5 = PINNED_LED_QUADRATURE
 LED_FILTERS = ("F062", "F087", "F106", "F129", "F158", "F184")
 
 sys.path.insert(0, str(ROOT))
-from docs.paper_run_paths import resolve_pipeline_run
+from docs.paper_run_paths import load_joint_training_sample, resolve_pipeline_run
 
 sys.path[:0] = [
     str(ROOT / "wfi_pipeline"),
@@ -114,9 +114,18 @@ def compute_detector(detector: str, led_wavelength_nm, led_weights):
     summary = json.loads((fit_root / "summary.json").read_text())
     area_path = detector_effective_area(detector)
 
-    source_ids, seds, raw_magnitude, raw_error, raw_valid, common, frames = (
-        joint_fit.raw_common_training_sample(detector)
-    )
+    (
+        source_ids,
+        seds,
+        raw_magnitude,
+        raw_error,
+        raw_valid,
+        common,
+        frames,
+        pass_names,
+        pass_zero_point_group_ids,
+        _roll_group_names,
+    ) = load_joint_training_sample(detector, summary, joint_fit)
     with np.load(fit_root / "training_inputs.npz", allow_pickle=False) as archive:
         magnitude = np.asarray(archive["magnitude"], dtype=float)
         error = np.asarray(archive["error"], dtype=float)
@@ -150,6 +159,8 @@ def compute_detector(detector: str, led_wavelength_nm, led_weights):
         area_path,
         history_root,
         optical_cache_root,
+        pass_names=pass_names,
+        pass_zero_point_group_ids=pass_zero_point_group_ids,
     )
     with np.load(history_root / "tile_000/posterior_samples.npz", allow_pickle=False) as archive:
         reset_days = np.asarray(archive["ice_reset_days"], dtype=float)
@@ -157,7 +168,7 @@ def compute_detector(detector: str, led_wavelength_nm, led_weights):
         run.workflow.fit_model.ICE_REFERENCE_UTC, format="isot", scale="utc"
     ).mjd
     pass_days = np.asarray([
-        [joint_fit.common_pass_mjd(frames, band, name) - reference_mjd for name in run.PASSES]
+        [joint_fit.common_pass_mjd(frames, band, name) - reference_mjd for name in pass_names]
         for band in run.FILTERS
     ])
     pass_indices = np.searchsorted(history_times, pass_days)
@@ -169,7 +180,7 @@ def compute_detector(detector: str, led_wavelength_nm, led_weights):
     model.reader_gray_log_by_tile = gray_by_tile[:, np.searchsorted(reset_days, pass_days, side="right")]
 
     filter_count = len(run.FILTERS)
-    pass_count = len(run.PASSES)
+    pass_count = len(pass_names)
     source_count = len(source_ids)
     mode = model.mode_count
     zero_points = parameters[2 * mode :].reshape(filter_count, model.zero_point_group_count)

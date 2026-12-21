@@ -142,9 +142,206 @@ def raw_common_training_sample(detector):
     return source_ids, seds, magnitude, error, valid, common, frames
 
 
-def model_for_raw_sample(detector, source_ids, seds, valid, frames,
-                         area_path, history_root, cache_root):
+def roll_offset_identifiability(valid, pass_zero_point_group_ids, filters=None):
+    """Determine which per-filter roll-group offsets are connected to an earlier roll.
+
+    For each filter, build the undirected connectivity graph over roll groups
+    linked by stars observed in both roll groups. In each connected component,
+    the lowest-index roll group is the gauge anchor (fixed to 0); every other
+    roll group in that component has an identifiable free offset.
+    """
+    filter_names = tuple(run.FILTERS if filters is None else filters)
+    groups = np.asarray(pass_zero_point_group_ids, dtype=int)
+    n_groups = int(groups.max()) + 1
+    support = []
+    fitted_flags = np.zeros((len(filter_names), max(n_groups - 1, 0)), dtype=bool)
+    for fi, band in enumerate(filter_names):
+        present = [np.any(valid[:, fi, groups == g], axis=1) for g in range(n_groups)]
+        adj = {g: set() for g in range(n_groups)}
+        for g1 in range(n_groups):
+            for g2 in range(g1 + 1, n_groups):
+                if int(np.sum(present[g1] & present[g2])) > 0:
+                    adj[g1].add(g2)
+                    adj[g2].add(g1)
+        visited = set()
+        component_anchor = {}
+        for g in range(n_groups):
+            if g in visited:
+                continue
+            stack = [g]
+            comp = set()
+            while stack:
+                node = stack.pop()
+                if node in visited:
+                    continue
+                visited.add(node)
+                comp.add(node)
+                stack.extend(adj[node] - visited)
+            anchor = min(comp)
+            for node in comp:
+                component_anchor[node] = anchor
+        for gid in range(1, n_groups):
+            direct_to_0 = int(np.sum(present[0] & present[gid]))
+            any_other = int(
+                np.sum(
+                    present[gid]
+                    & np.logical_or.reduce([present[g] for g in range(n_groups) if g != gid])
+                )
+            )
+            is_fitted = component_anchor[gid] != gid
+            fitted_flags[fi, gid - 1] = is_fitted
+            support.append({
+                "filter": band,
+                "roll_group_id": gid,
+                "component_anchor_group_id": int(component_anchor[gid]),
+                "cross_roll_stars_to_roll0": direct_to_0,
+                "cross_roll_stars_to_any_other_roll": any_other,
+                "offset_fitted": bool(is_fitted),
+            })
+    return fitted_flags, support
+
+
+def raw_amber_v2_training_sample(
+    detector,
+    amber_path,
+    sed_path,
+    *,
+    max_mjd=None,
+    exclude_epochs=(),
+    drop_orphan_rolls=True,
+):
+    """Build self-contained native-DQ Amber v2 + SED v3 repeated measurements."""
     workflow = run.workflow
+    amber_path = Path(amber_path).resolve()
+    sed_path = Path(sed_path).resolve()
+    amber = pd.read_parquet(amber_path)
+    if "early_commissioning" in amber.columns:
+        amber = amber.loc[~amber["early_commissioning"].fillna(False).astype(bool)].copy()
+    amber["mjd"] = pd.to_numeric(amber["mjd"], errors="coerce")
+    if max_mjd is not None:
+        amber = amber.loc[amber["mjd"] <= float(max_mjd)].copy()
+
+    # Determine canonical guided roll groups and pass ordering across all SCAs
+    roll_order = (
+        amber.groupby("roll_group")["mjd"]
+        .min()
+        .sort_values()
+        .index.astype(str)
+        .tolist()
+    )
+    dropped_orphan_rolls = []
+    if drop_orphan_rolls:
+        epochs_per_roll = amber.groupby("roll_group")["epoch"].nunique()
+        dropped_orphan_rolls = [r for r in roll_order if int(epochs_per_roll.get(r, 0)) < 2]
+        if dropped_orphan_rolls:
+            amber = amber.loc[~amber["roll_group"].isin(dropped_orphan_rolls)].copy()
+            roll_order = [r for r in roll_order if r not in dropped_orphan_rolls]
+
+    # Slice to this detector and apply per-SCA source-level saturation veto BEFORE
+    # dropping any recommended anomalous epoch (matching audit-18sca-20261221.json).
+    det = amber.loc[amber["sca"] == detector].copy()
+    det["source_id"] = det["source_id"].astype(str)
+    dq_vals = pd.to_numeric(det["dq_flag"], errors="coerce").fillna(0).astype(np.int64)
+    sat_mask = (dq_vals & 2) != 0
+    if "any_saturated_aperture" in det.columns:
+        sat_mask = sat_mask | det["any_saturated_aperture"].fillna(False).astype(bool)
+    saturated_sources = set(det.loc[sat_mask, "source_id"])
+
+    excluded_set = set(str(e) for e in exclude_epochs)
+    if excluded_set:
+        amber = amber.loc[~amber["epoch"].astype(str).isin(excluded_set)].copy()
+        det = det.loc[~det["epoch"].astype(str).isin(excluded_set)].copy()
+
+    # Global canonical pass list and roll-group IDs after exclusions
+    epoch_meta = (
+        amber.groupby("epoch")
+        .agg(mjd_min=("mjd", "min"), roll_group=("roll_group", "first"))
+        .sort_values("mjd_min")
+    )
+    pass_names = tuple(epoch_meta.index.astype(str).tolist())
+    roll_group_names = tuple(
+        r for r in roll_order if r in set(epoch_meta["roll_group"].astype(str))
+    )
+    roll_lookup = {name: idx for idx, name in enumerate(roll_group_names)}
+    pass_zero_point_group_ids = tuple(
+        roll_lookup[str(epoch_meta.loc[ep, "roll_group"])] for ep in pass_names
+    )
+
+    dq_det = pd.to_numeric(det["dq_flag"], errors="coerce").fillna(0).astype(np.int64)
+    det["mag_obs"] = pd.to_numeric(det["mag_obs"], errors="coerce")
+    det["mag_err"] = pd.to_numeric(det["mag_err"], errors="coerce")
+    det["x_pixel"] = pd.to_numeric(det["x_pixel"], errors="coerce")
+    det["y_pixel"] = pd.to_numeric(det["y_pixel"], errors="coerce")
+    det = det.loc[
+        ((dq_det & 3) == 0)
+        & (~det["source_id"].isin(saturated_sources))
+        & det["filter"].isin(run.FILTERS)
+        & np.isfinite(det["mag_obs"])
+        & np.isfinite(det["mag_err"])
+        & (det["mag_err"] > 0.0)
+        & np.isfinite(det["mjd"])
+        & np.isfinite(det["x_pixel"])
+        & np.isfinite(det["y_pixel"])
+    ].copy()
+
+    candidate_ids = sorted(det["source_id"].unique())
+    all_seds = workflow._load_successful_seds(((sed_path, "sed_v3"),), candidate_ids)
+    det = det.loc[det["source_id"].isin(all_seds)].copy()
+    det["pass"] = det["epoch"].astype(str)
+
+    repeated = det.groupby(["source_id", "filter"]).size()
+    repeated_keys = set(repeated[repeated >= 2].index)
+    key_index = pd.MultiIndex.from_frame(det[["source_id", "filter"]])
+    common = det.loc[key_index.isin(repeated_keys)].copy()
+    if common.empty:
+        raise ValueError(f"No native Amber v2 repeated measurements for {detector}")
+
+    source_ids = sorted(common["source_id"].unique())
+    source_lookup = {source_id: index for index, source_id in enumerate(source_ids)}
+    filter_lookup = {name: index for index, name in enumerate(run.FILTERS)}
+    pass_lookup = {name: index for index, name in enumerate(pass_names)}
+    shape = (len(source_ids), len(run.FILTERS), len(pass_names))
+    magnitude = np.full(shape, np.nan)
+    error = np.full(shape, np.nan)
+    valid = np.zeros(shape, dtype=bool)
+    indices = (
+        common["source_id"].map(source_lookup).to_numpy(int),
+        common["filter"].map(filter_lookup).to_numpy(int),
+        common["pass"].map(pass_lookup).to_numpy(int),
+    )
+    if len(set(zip(*indices))) != len(common):
+        raise ValueError(f"Duplicate Amber v2 cells for {detector}")
+    magnitude[indices] = common["mag_obs"].to_numpy(float)
+    error[indices] = common["mag_err"].to_numpy(float)
+    valid[indices] = True
+    seds = {source_id: all_seds[source_id] for source_id in source_ids}
+    common["mjd_amber"] = common["mjd"]
+    frames = []
+    for pass_name in pass_names:
+        frame_for_pass = common.loc[
+            common["pass"] == pass_name,
+            ["source_id", "filter", "mjd", "x_pixel", "y_pixel"],
+        ].copy()
+        frame_for_pass["pass"] = pass_name
+        frames.append(frame_for_pass)
+    meta = {
+        "pass_names": list(pass_names),
+        "pass_zero_point_group_ids": list(pass_zero_point_group_ids),
+        "roll_group_names": list(roll_group_names),
+        "dropped_orphan_rolls": dropped_orphan_rolls,
+        "excluded_epochs": sorted(excluded_set),
+        "max_mjd": float(max_mjd) if max_mjd is not None else None,
+        "amber_input": str(amber_path),
+        "sed_posteriors_input": str(sed_path),
+    }
+    return source_ids, seds, magnitude, error, valid, common, frames, meta
+
+
+def model_for_raw_sample(detector, source_ids, seds, valid, frames,
+                         area_path, history_root, cache_root,
+                         pass_names=None, pass_zero_point_group_ids=None):
+    workflow = run.workflow
+    passes = tuple(run.PASSES if pass_names is None else pass_names)
     wavelengths, effective_area = workflow._make_wavelength_grid(
         5.0, effective_area_path=area_path, full_effective_area_support=True
     )
@@ -157,16 +354,20 @@ def model_for_raw_sample(detector, source_ids, seds, valid, frames,
         workflow._tile_histories(
             detector,
             np.array([
-                [common_pass_mjd(frames, band, pass_name) for pass_name in run.PASSES]
+                [common_pass_mjd(frames, band, pass_name) for pass_name in passes]
                 for band in run.FILTERS
             ]) - Time(workflow.fit_model.ICE_REFERENCE_UTC, format="isot", scale="utc").mjd,
             history_root=history_root,
         ),
         dtype=float,
     )
-    source_tile_ids = workflow._source_tile_ids(source_ids, frames)
+    source_tile_ids = workflow._source_tile_ids(source_ids, frames, passes=passes)
     optical_arrays = workflow._optical_tile_arrays(detector, wavelengths, cache_root)
-    pass_groups = workflow.fit_model.PASS_SET_CONFIG["ep3v2_ep4"]["zero_point_group_ids"]
+    pass_groups = (
+        workflow.fit_model.PASS_SET_CONFIG["ep3v2_ep4"]["zero_point_group_ids"]
+        if pass_zero_point_group_ids is None
+        else list(pass_zero_point_group_ids)
+    )
     model = workflow.fit_model.RealPhotometryFit(
         wavelengths,
         effective_area,
@@ -267,6 +468,16 @@ def main():
     )
     parser.add_argument("--initial-fit-dir", type=Path,
                         help="Initialize from an existing full-history joint fit, without modifying it")
+    parser.add_argument("--amber-photometry-path", type=Path, default=None,
+                        help="Use self-contained native-DQ Amber v2 parquet directly instead of Zane/Amber v1 merge")
+    parser.add_argument("--sed-posteriors-path", type=Path, default=None,
+                        help="Stellar SED posteriors H5 (e.g. car201-posteriors-v3-all.h5)")
+    parser.add_argument("--exclude-epoch", action="append", default=[],
+                        help="Exclude a CAR201 epoch ID (repeatable, e.g. --exclude-epoch r010430400600)")
+    parser.add_argument("--max-mjd", type=float, default=None,
+                        help="Upper MJD cut for CAR201 observations (defaults to Stage 1 RCS max MJD in Amber v2 mode)")
+    parser.add_argument("--keep-orphan-rolls", action="store_true",
+                        help="Do not automatically drop roll groups with fewer than 2 passes after MJD filtering")
     args = parser.parse_args()
     if (args.maxiter <= 0 or not np.isfinite(args.ftol) or args.ftol <= 0.0
             or not np.isfinite(args.gtol) or args.gtol <= 0.0):
@@ -359,10 +570,57 @@ def main():
         raise FileExistsError(f"Refusing to overwrite existing fit output: {output}")
     output.mkdir(parents=True, exist_ok=True)
 
-    source_ids, seds, magnitude, error, valid, common, frames = raw_common_training_sample(detector)
-    print(f"{detector}: raw common sample has {len(source_ids)} stars and {int(valid.sum())} Amber measurements", flush=True)
+    reference_mjd = Time(run.workflow.fit_model.ICE_REFERENCE_UTC, format="isot", scale="utc").mjd
+    if args.amber_photometry_path is not None:
+        if args.sed_posteriors_path is None:
+            parser.error("--sed-posteriors-path is required with --amber-photometry-path")
+        max_mjd = args.max_mjd
+        if max_mjd is None:
+            with np.load(history_root / "tile_000/posterior_samples.npz", allow_pickle=False) as ref_arch:
+                max_rcs_day = float(np.max(np.asarray(ref_arch["observation_days"], dtype=float)))
+            max_mjd = reference_mjd + max_rcs_day
+        (
+            source_ids, seds, magnitude, error, valid, common, frames, sample_meta
+        ) = raw_amber_v2_training_sample(
+            detector,
+            args.amber_photometry_path,
+            args.sed_posteriors_path,
+            max_mjd=max_mjd,
+            exclude_epochs=args.exclude_epoch,
+            drop_orphan_rolls=not args.keep_orphan_rolls,
+        )
+        pass_names = tuple(sample_meta["pass_names"])
+        pass_zero_point_group_ids = tuple(sample_meta["pass_zero_point_group_ids"])
+        roll_group_names = tuple(sample_meta["roll_group_names"])
+        print(
+            f"{detector}: native Amber v2 sample has {len(source_ids)} stars and "
+            f"{int(valid.sum())} measurements across {len(pass_names)} passes "
+            f"({len(roll_group_names)} roll groups)",
+            flush=True,
+        )
+    else:
+        source_ids, seds, magnitude, error, valid, common, frames = raw_common_training_sample(detector)
+        pass_names = tuple(run.PASSES)
+        pass_zero_point_group_ids = tuple(
+            run.workflow.fit_model.PASS_SET_CONFIG["ep3v2_ep4"]["zero_point_group_ids"]
+        )
+        roll_group_names = tuple(
+            run.workflow.fit_model.PASS_SET_CONFIG["ep3v2_ep4"]["zero_point_group_names"]
+        )
+        sample_meta = {
+            "pass_names": list(pass_names),
+            "pass_zero_point_group_ids": list(pass_zero_point_group_ids),
+            "roll_group_names": list(roll_group_names),
+            "dropped_orphan_rolls": [],
+            "excluded_epochs": [],
+            "max_mjd": None,
+            "amber_input": str(run.AMBER.resolve()),
+            "sed_posteriors_input": str(run.workflow.FAINT_SED_PATH.resolve()),
+        }
+        print(f"{detector}: raw common sample has {len(source_ids)} stars and {int(valid.sum())} Amber measurements", flush=True)
     model = model_for_raw_sample(
-        detector, source_ids, seds, valid, frames, area_path, history_root, cache_root
+        detector, source_ids, seds, valid, frames, area_path, history_root, cache_root,
+        pass_names=pass_names, pass_zero_point_group_ids=pass_zero_point_group_ids,
     )
     objective = StudentObjective(model, magnitude, error, valid)
     forward_class = CachedPhotometryForward
@@ -385,9 +643,8 @@ def main():
     if led.basis.shape[0] != mode:
         raise ValueError(f"{detector}: CAR190/Amber modulation basis mismatch")
 
-    reference_mjd = Time(run.workflow.fit_model.ICE_REFERENCE_UTC, format="isot", scale="utc").mjd
     star_days = np.array([
-        [common_pass_mjd(frames, band, pass_name) - reference_mjd for pass_name in run.PASSES]
+        [common_pass_mjd(frames, band, pass_name) - reference_mjd for pass_name in pass_names]
         for band in run.FILTERS
     ])
     led_days = np.unique(np.concatenate([item[9] for tiles in led.bands for item in tiles]))
@@ -471,8 +728,19 @@ def main():
         sigma[trajectory.specs[event_index + 1]["initial_index"]] = float(
             prior.get("log_sigma", 1.5)
         )
+    roll_fitted_flags, roll_support = roll_offset_identifiability(
+        valid, pass_zero_point_group_ids, run.FILTERS
+    )
+    zp_bounds = []
+    for fi in range(len(run.FILTERS)):
+        for gid in range(model.zero_point_group_count):
+            if roll_fitted_flags[fi, gid]:
+                zp_bounds.append((-25.0, 25.0))
+            else:
+                zp_bounds.append((0.0, 0.0))
+                initial[2 * mode + fi * model.zero_point_group_count + gid] = 0.0
     shared_bounds = [(-3.0, 3.0)] * mode + [(-10.0, 10.0)] * mode
-    shared_bounds += [(-25.0, 25.0)] * model.zero_point_count
+    shared_bounds += zp_bounds
     shared_bounds += [(np.log(1e-4), np.log(100.0))]
     shared_bounds[7] = shared_bounds[8] = (-6.0, 6.0)
     bounds = shared_bounds + [(-np.log(4.0), np.log(4.0))] * (
@@ -567,12 +835,35 @@ def main():
     )
     report = {
         "detector": detector,
-        "run_mode": "raw_common_zane_amber_student_t_joint_fit",
+        "run_mode": (
+            "native_amber_v2_sed_v3_student_t_joint_fit"
+            if args.amber_photometry_path is not None else
+            "raw_common_zane_amber_student_t_joint_fit"
+        ),
+        "pass_set": (
+            f"amber_v2_{len(pass_names)}pass"
+            if args.amber_photometry_path is not None else
+            "ep3v2_ep4"
+        ),
         "response_convention": args.response_convention,
         "full_independent_tile_histories_in_fit": True,
         "initial_fit_dir": str(args.initial_fit_dir) if args.initial_fit_dir is not None else None,
+        "amber_input": sample_meta["amber_input"],
+        "sed_posteriors_input": sample_meta["sed_posteriors_input"],
+        "pass_names": sample_meta["pass_names"],
+        "pass_zero_point_group_ids": sample_meta["pass_zero_point_group_ids"],
+        "roll_group_names": sample_meta["roll_group_names"],
+        "dropped_orphan_rolls": sample_meta["dropped_orphan_rolls"],
+        "excluded_epochs": sample_meta["excluded_epochs"],
+        "max_mjd": sample_meta["max_mjd"],
+        "roll_identifiability": roll_support,
         "training_selection": (
-        "raw ep3v2/ep4 Zane rows with current DQ/saturation cuts, union of pass source coverage, "
+            "native Amber v2 guided passes within RCS MJD span; (dq_flag & 3) == 0; "
+            "per-SCA source-level saturation veto; orphan roll groups dropped; "
+            f"excluded epochs={sample_meta['excluded_epochs']}; "
+            "successful SED v3 (faint+bright) posteriors; source/filter groups require >=2 visits"
+            if args.amber_photometry_path is not None else
+            "raw ep3v2/ep4 Zane rows with current DQ/saturation cuts, union of pass source coverage, "
             "successful faint-v2 SEDs, joined to finite Amber rows; source/filter groups require >=2 visits; "
             "no prior fit tables, manual exclusions, or repeat-outlier output tables used"
         ),
@@ -642,6 +933,9 @@ def main():
         stellar_prediction_mag=stellar_prediction / 1000.0,
         wavelengths_nm=model.wavelengths_nm,
         basis=model.basis,
+        pass_names=np.asarray(pass_names),
+        pass_zero_point_group_ids=np.asarray(pass_zero_point_group_ids, dtype=np.int16),
+        roll_group_names=np.asarray(roll_group_names),
         car190_chi2=2.0 * fitted_led_cost,
         ice_history_fit_root=str(history_root),
         optical_cache_root=str(cache_root),

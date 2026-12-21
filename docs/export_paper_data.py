@@ -487,7 +487,11 @@ def export_figure_06_and_tables_07_08_A1(run_root: Path, out_dir: Path) -> None:
 
     # Figure 6: WFI02 CAR201 visit summaries (p16/p50/p84) + dense zero-ice model curves
     fit_dir = figgen.PRODUCTION_ROOT / "wfi02" / figgen.FIT_SUBDIR / f"experiments/{jname}"
-    source_ids, seds, _, _, _, _, frames = joint_fit.raw_common_training_sample("WFI02")
+    from docs.paper_run_paths import load_joint_training_sample
+    summary = json.loads((fit_dir / "summary.json").read_text())
+    (
+        source_ids, seds, _, _, _, _, frames, pass_names, pass_zero_point_group_ids, _roll_group_names
+    ) = load_joint_training_sample("WFI02", summary, joint_fit)
     with np.load(fit_dir / "joint_fit.npz", allow_pickle=False) as arc:
         parameters = np.asarray(arc["parameters"], dtype=float)
         joint_pred_roll = np.asarray(arc["stellar_prediction_mag"], dtype=float) * 1000.0
@@ -500,23 +504,23 @@ def export_figure_06_and_tables_07_08_A1(run_root: Path, out_dir: Path) -> None:
         baseline_history = np.asarray(arc["baseline_thickness_nm"], dtype=float)
         fitted_history = np.asarray(arc["fitted_thickness_nm"], dtype=float)
 
-    summary = json.loads((fit_dir / "summary.json").read_text())
     history_root = Path(summary["ice_history_fit_root"])
     model = joint_fit.model_for_raw_sample(
         "WFI02", source_ids, seds, valid, frames,
         ROOT / "external_reference_data/roman_effarea_v8_20240301/Roman_effarea_v8_SCA02_20240301.ecsv",
         history_root, Path(summary["optical_cache_root"]),
+        pass_names=pass_names, pass_zero_point_group_ids=pass_zero_point_group_ids,
     )
     with np.load(history_root / "tile_000/posterior_samples.npz", allow_pickle=False) as arc:
         reset_days = np.asarray(arc["ice_reset_days"], dtype=float)
     ref_mjd = Time(run.workflow.fit_model.ICE_REFERENCE_UTC, format="isot", scale="utc").mjd
     pass_days = np.asarray([
-        [joint_fit.common_pass_mjd(frames, band, name) - ref_mjd for name in run.PASSES]
+        [joint_fit.common_pass_mjd(frames, band, name) - ref_mjd for name in pass_names]
         for band in run.FILTERS
     ])
     mode = model.mode_count
     zero_points = parameters[2 * mode :].reshape(len(run.FILTERS), model.zero_point_group_count)
-    roll_mag = np.zeros((len(source_ids), len(run.FILTERS), len(run.PASSES)), dtype=float)
+    roll_mag = np.zeros((len(source_ids), len(run.FILTERS), len(pass_names)), dtype=float)
     for pi, grp in enumerate(model.pass_zero_point_group_ids):
         if grp:
             roll_mag[:, :, pi] = (-zero_points[:, grp - 1] / run.workflow.LOG_FLUX_PER_MAG)[None, :]
@@ -531,10 +535,10 @@ def export_figure_06_and_tables_07_08_A1(run_root: Path, out_dir: Path) -> None:
     joint_no_roll = joint_pred_roll - roll_mag * 1000.0
     extra_scale = float(summary["extra_student_t_scale_mmag"])
     scales = np.where(valid, np.hypot(error * 1000.0, extra_scale), 1.0)
-    gvalid = valid.reshape((-1, len(run.PASSES)))
+    gvalid = valid.reshape((-1, len(pass_names)))
     active = gvalid.sum(axis=1) >= 2
-    gscales = scales.reshape((-1, len(run.PASSES)))
-    res_j = (roll_adj - joint_no_roll).reshape((-1, len(run.PASSES)))
+    gscales = scales.reshape((-1, len(pass_names)))
+    res_j = (roll_adj - joint_no_roll).reshape((-1, len(pass_names)))
     loc_j = np.zeros(len(res_j))
     loc_j[active] = profile_student_locations(res_j[active], gscales[active], gvalid[active])[0]
     joint_location = loc_j.reshape(magnitude.shape[:2])
@@ -605,7 +609,7 @@ def export_figure_06_and_tables_07_08_A1(run_root: Path, out_dir: Path) -> None:
     for fi in range(n_flt):
         rtiles = source_tiles[:, fi, 0]
         rgray = reader_gray[rtiles, fi, 0]
-        for pi in range(len(run.PASSES)):
+        for pi in range(len(pass_names)):
             ctiles = source_tiles[:, fi, pi]
             gray_log_delta[:, fi, pi] = reader_gray[ctiles, fi, pi] - rgray
     gray_mag_delta = -1000.0 * gray_log_delta / lfm
@@ -614,7 +618,7 @@ def export_figure_06_and_tables_07_08_A1(run_root: Path, out_dir: Path) -> None:
     # Visit summary CSV
     v_rows = []
     for fi, band in enumerate(run.FILTERS):
-        for pi, pname in enumerate(run.PASSES):
+        for pi, pname in enumerate(pass_names):
             use = valid[:, fi, pi]
             if not use.any():
                 continue

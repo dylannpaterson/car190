@@ -81,3 +81,54 @@ def resolve_pipeline_run(path: Path) -> PaperRunPaths:
         reset_days=reset_days,
         reset_names=reset_names,
     )
+
+
+def load_joint_training_sample(detector: str, summary: dict, joint_fit_module):
+    """Load CAR201 training inputs matching a saved Stage 2 summary (v1 or Amber v2 + SED v3)."""
+    if summary.get("run_mode") == "native_amber_v2_sed_v3_student_t_joint_fit":
+        (
+            source_ids,
+            seds,
+            magnitude,
+            error,
+            valid,
+            common,
+            frames,
+            meta,
+        ) = joint_fit_module.raw_amber_v2_training_sample(
+            detector,
+            summary["amber_input"],
+            summary["sed_posteriors_input"],
+            max_mjd=summary.get("max_mjd"),
+            exclude_epochs=summary.get("excluded_epochs") or (),
+            drop_orphan_rolls=bool(summary.get("dropped_orphan_rolls", True)),
+        )
+        return (
+            source_ids,
+            seds,
+            magnitude,
+            error,
+            valid,
+            common,
+            frames,
+            tuple(meta["pass_names"]),
+            tuple(meta["pass_zero_point_group_ids"]),
+            tuple(meta["roll_group_names"]),
+        )
+    source_ids, seds, magnitude, error, valid, common, frames = (
+        joint_fit_module.raw_common_training_sample(detector)
+    )
+    run_mod = joint_fit_module.run
+    cfg = run_mod.workflow.fit_model.PASS_SET_CONFIG["ep3v2_ep4"]
+    return (
+        source_ids,
+        seds,
+        magnitude,
+        error,
+        valid,
+        common,
+        frames,
+        tuple(run_mod.PASSES),
+        tuple(cfg["zero_point_group_ids"]),
+        tuple(cfg["zero_point_group_names"]),
+    )

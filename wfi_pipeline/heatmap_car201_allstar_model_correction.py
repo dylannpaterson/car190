@@ -256,7 +256,8 @@ def _tile_histories(detector, target_days_by_filter, history_root=None):
     days_by_id = [None] * (TILE_GRID_SIZE**2)
     thickness_by_id = [None] * (TILE_GRID_SIZE**2)
     reset_days = None
-    target_flat = np.asarray(target_days_by_filter, dtype=float).reshape(-1)
+    target_arr = np.asarray(target_days_by_filter, dtype=float)
+    target_flat = target_arr.reshape(-1)
     for path in archives:
         tile_id = int(path.parent.name.split("_")[1])
         with np.load(path, allow_pickle=False) as archive:
@@ -278,19 +279,20 @@ def _tile_histories(detector, target_days_by_filter, history_root=None):
             days, thickness, reset_days, target_flat
         )
     return np.asarray(thickness_by_id, dtype=float).reshape(
-        (TILE_GRID_SIZE**2, len(FILTERS), len(PASSES))
+        (TILE_GRID_SIZE**2, target_arr.shape[0], target_arr.shape[1])
     )
 
 
-def _source_tile_ids(source_ids, frames):
+def _source_tile_ids(source_ids, frames, passes=None):
+    pass_names = tuple(PASSES if passes is None else passes)
     source_lookup = {source_id: i for i, source_id in enumerate(source_ids)}
     filter_lookup = {filter_name: i for i, filter_name in enumerate(FILTERS)}
-    pass_lookup = {pass_name: i for i, pass_name in enumerate(PASSES)}
+    pass_lookup = {pass_name: i for i, pass_name in enumerate(pass_names)}
     default_by_source = np.full(len(source_ids), -1, dtype=np.int16)
     tile_ids = np.full(
-        (len(source_ids), len(FILTERS), len(PASSES)), -1, dtype=np.int16
+        (len(source_ids), len(FILTERS), len(pass_names)), -1, dtype=np.int16
     )
-    for pass_name, frame in zip(PASSES, frames, strict=True):
+    for pass_name, frame in zip(pass_names, frames, strict=True):
         pass_index = pass_lookup[pass_name]
         for row in frame.itertuples(index=False):
             source_index = source_lookup.get(row.source_id)

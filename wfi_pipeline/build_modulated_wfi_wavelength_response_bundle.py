@@ -192,7 +192,7 @@ def _load_joint_detector_modulation(
         curvature_grid_points = int(joint_summary["curvature_grid_points"])
     modulation_summary = {
         "detector": detector,
-        "pass_set": "ep3v2_ep4",
+        "pass_set": joint_summary.get("pass_set", "ep3v2_ep4"),
         "optimizer_success": True,
         "ice_history": {
             "per_measurement_tile_position_available": True,
@@ -211,7 +211,9 @@ def _load_joint_detector_modulation(
     provenance = {
         "photometry": "Amber CAR201 + CAR190",
         "amber_photometry_dataset": "CAR201",
-        "amber_input": str(amber.AMBER.resolve()),
+        "amber_input": str(joint_summary.get("amber_input", amber.AMBER.resolve())),
+        "sed_posteriors_input": joint_summary.get("sed_posteriors_input"),
+        "excluded_epochs": joint_summary.get("excluded_epochs", []),
         "likelihood": "joint: Amber Student-t nu=4 plus CAR190 production Gaussian",
         "nu": 4.0,
         "fit_kind": JOINT_MODULATION_FIT,

@@ -2,7 +2,7 @@
 
 Machine-readable CSV datasets underlying every numerical table and figure in
 `docs/WFI_TMM_PRODUCTION_MODEL.md` / `.pdf`, generated deterministically from the
-`20261216/full_tmm_pipeline_v2` production run by `docs/export_paper_data.py`.
+`20261216/full_tmm_pipeline_v3` production run by `docs/export_paper_data.py`.
 
 Elapsed days (`days_since_t0`) are measured from `2026-09-12T01:25:50.714Z`.
 Raw star-by-star CAR201 photometry catalogs are not redistributed here; Figure 6

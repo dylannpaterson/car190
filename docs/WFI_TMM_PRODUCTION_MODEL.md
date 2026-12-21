@@ -45,16 +45,17 @@ stellar photometry refines the histories and detector response between and
 beyond the LED bands. Across 12 September--14 December 2026 (four intervals
 separated by two brief decontaminations and an extended dryout, allowing residual
 ice after each reset), mean deposition declined from 10.0 to 9.1 and
-8.0 nm/day, reaching 314.0 nm in WFI10 (above the 300 nm limit for
+8.0 nm/day, reaching 314.3 nm in WFI01 (above the 300 nm limit for
 fixed $n_{\mathrm{ice}}=1.25$) before the dryout. Afterward, the mean rate fell
 31% to 5.5 nm/day (4.9--6.3 nm/day across detectors), scaling down nearly
 uniformly across the focal plane, consistent with substantial depletion of a
 local volatile reservoir. Conditional on adopted nuisance corrections, the
 RCS-only model (including its fitted reset-grey offsets) lowers stellar residual
-scatter in all 144 detector/filter combinations (median reductions up to 80.8%
-in F129 and 76.3% in F087); joint fitting yields the largest further gains in
-F213 (14.0%) and F062 (13.3%) while changing the inferred pre-dryout ice
-thickness by a median absolute difference of only 0.82 nm across tiles. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
+scatter in all 144 detector/filter combinations across 28 September--6 December
+2026 (median reductions up to 77.1% in F129 and 74.4% in F087); joint fitting
+yields the largest further gains in F213 (19.9%) and F062 (10.9%) while changing
+the inferred pre-dryout ice thickness by a median absolute difference of only
+0.99 nm across tiles. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
 decontaminations across 70.5-day seasons (~4.3 nm/day) still requires a further
 ~30% drop on the fastest detectors, and blended microlensing targets benefit
 from composite-SED ice modeling. Slitless-prism spectroscopy can independently
@@ -298,23 +299,26 @@ respectively.
 ### 2.2 CAR201 WFI Photometry and Source Matching
 
 CAR201 WFI photometry is derived from MAST Level-2 calibrated images in Program
-1043. Stellar fluxes are measured with forced apertures at known source
-positions on all 18 detectors, including initial and post-roll positions. The
-measurements cover filters F062, F087, F106, F129, F158, F184, F146, and F213.
+1043, after undoing the weekly RomanCal ice-flat correction back to the static
+ground flat field so that the photometry preserves the full time- and
+wavelength-dependent ice signal. Stellar fluxes are measured with forced
+apertures ($r=4.5$ pixels, with clipped-median sky annuli at 15--25 pixels and
+PSF encircled-energy corrections) at known Gaia source positions on all 18
+detectors across multiple spacecraft roll angles. The measurements cover
+filters F062, F087, F106, F129, F158, F184, F146, and F213.
 
 The source list comes from Gaia Data Release 3 (DR3; Gaia Collaboration et al.
-2023): a 0.75-degree-radius
-circle centered at right ascension 294.3170 degrees and declination 46.3557
-degrees, selected solely by Gaia $G$ magnitude ($13\le G<21.5$) without
-temperature cuts. The query contains 85,297 sources; 52,173 are in the fainter
-subset ($19\le G<21.5$).
+2023): a 0.75-degree-radius circle centered at right ascension 294.3170 degrees
+and declination 46.3557 degrees, selected solely by Gaia $G$ magnitude without
+temperature cuts. For SED modeling, we combine 52,173 fainter sources
+($19\le G<21.5$) with 3,997 brighter on-detector sources ($16.5\le G<19$);
+brighter stars ($G<16.5$) saturate in at least one WFI filter and are excluded.
 
 Gaia, Pan-STARRS, and 2MASS photometry provide the catalog inputs for stellar
-SED estimates used in the joint detector-response model; the matching and
-acceptance rules are summarized here.
+SED estimates used in the joint detector-response model; both the faint and
+bright subsets use the same cross-matching and acceptance rules summarized here.
 
-For the fainter stars, Pan-STARRS DR2 (Flewelling et al. 2020) mean
-point-spread-function (PSF)
+Pan-STARRS DR2 (Flewelling et al. 2020) mean point-spread-function (PSF)
 photometry is matched to Gaia positions within one arcsecond. Gaia positions are
 propagated from epoch 2016 to an approximate Pan-STARRS epoch of 2012 using Gaia
 proper motions where available; missing proper motions are flagged. A
@@ -323,36 +327,40 @@ arcsecond or the same counterpart is assigned to another Gaia source, including
 a brighter source. We also apply an approximate brighter-neighbor veto to flag
 likely blends.
 
-Two Micron All Sky Survey (2MASS; Skrutskie et al. 2006) point-source matches use Gaia positions
-propagated to each candidate observation date. A match must be within one
-arcsecond, have no other 2MASS candidate within two arcseconds, and not be
-shared with another Gaia source. 2MASS quality flags are used to exclude
-individual band measurements.
+Two Micron All Sky Survey (2MASS; Skrutskie et al. 2006) point-source matches
+use Gaia positions propagated to each candidate observation date. A match must
+be within one arcsecond, have no other 2MASS candidate within two arcseconds,
+and not be shared with another Gaia source. 2MASS quality flags are used to
+exclude individual band measurements.
 
-Brighter stars ($13 \le G < 19$) use Gaia and 2MASS photometry, without
-Pan-STARRS. Their 2MASS measurements are restricted to quality flags A--C and
-uncertainties below 0.2 mag. Every star in this bright subset has at least
-three usable Gaia-band measurements.
-
-For the joint ice fit, we use the first eleven visits through 31 October 2026,
-matched by source, filter, and visit. They comprise Execution Plan 3 (EP3)
-passes 1--6 and Execution Plan 4 (EP4) passes 1--5. The roll separates EP4 pass
-1 from pass 2 and moves many
-stars to new detector positions. Because no large-scale flat (L-flat) was applied
-to these CAR201 measurements, the changed positions can produce flux steps from
-spatial response variation, apart from the time-dependent ice signal. The median
-timestamp of the first post-roll pass is `2026-10-18T09:39:36.654 UTC`. We discard
-exposures flagged `DO_NOT_USE` (bit 1) and remove any star entirely if any of its
-measurements is flagged `SATURATED` (bit 2). Retained rows must have finite
-magnitudes and positive finite photometric uncertainties.
-Each source/filter group must have at least two visits, and each star must
-have a successful spectral-energy distribution (SED)
+For the joint ice fit, we retain 18 guided visits spanning 28 September through
+6 December 2026 (within the 14 December RCS baseline), covering Segments 2, 3,
+and post-Decon4 Segment 4 across three spacecraft roll groups: the original
+roll (seven visits, 28 September--18 October), a second roll beginning
+18 October (six retained visits through 11 November), and a third roll
+beginning 11 November (five visits spanning 11 November--6 December). We
+exclude the two unguided early-commissioning visits (20--21 September), visits
+after the final RCS epoch (along with the single remaining fourth-roll visit on
+6 December that would otherwise form an unanchored single-visit roll group),
+and the 6 November morning visit, which exhibits a $+4.8$--$+8.3$ mmag
+upper-focal-plane focus anomaly prior to a midday ACM move whereas the
+afternoon visit 13.8 hr later agrees with prior visits within $<0.7$ mmag.
+Because no large-scale flat (L-flat) was applied to these CAR201 measurements,
+roll transitions move stars to new detector positions and can produce flux
+steps from spatial response variation apart from the time-dependent ice signal.
+Using per-measurement data-quality flags, we discard measurements flagged as
+unusable (`DO_NOT_USE`) or saturated (`SATURATED`) and apply a per-detector
+source-level saturation veto removing any star with a saturated aperture in any
+exposure. Retained rows must have finite magnitudes and positive finite
+photometric uncertainties. Each source/filter group must have at least two
+visits, and each star must have a successful spectral-energy distribution (SED)
 estimate as described below.
 
-Across the 18 detector-specific fit samples, the CAR201 data comprise 9,480
-distinct Gaia sources and 605,084 valid detector/filter/visit measurements.
-Each source is counted once in the source total, while every valid
-detector/filter/visit contributes to the measurement total.
+Across the 18 detector-specific fit samples, the CAR201 data comprise 12,828
+distinct Gaia sources (10,847 faint and 1,981 bright) and 988,611 valid
+detector/filter/visit measurements. Each source is counted once in the source
+total, while every valid detector/filter/visit contributes to the measurement
+total.
 
 For photometric weighting, we tabulate each detector's Roman WFI v8
 effective-area curve (see Data Availability) on a 5 nm grid over its full nonzero
@@ -361,38 +369,37 @@ support.
 ### 2.3 Stellar SED Estimation
 
 Each star is fit with a grid of PHOENIX/BT-Settl stellar-atmosphere spectra
-(Husser et al. 2013; Allard et al. 2012) to
-estimate its wavelength-dependent spectral energy distribution (SED). Dust
-attenuation follows the Fitzpatrick (1999) extinction law, with the
-total-to-selective extinction ratio $R_V=3.1$ fixed; extinction $A_V$ is fit
-for each star. Model fluxes are integrated through Gaia EDR3 passbands and zero
-points (Gaia Collaboration et al. 2021), Pan-STARRS, and 2MASS response curves.
+(Husser et al. 2013; Allard et al. 2012) to estimate its wavelength-dependent
+spectral energy distribution (SED). Dust attenuation follows the Fitzpatrick
+(1999) extinction law, with the total-to-selective extinction ratio $R_V=3.1$
+fixed; extinction $A_V$ is fit for each star under a distance-dependent
+Bayestar19 extinction prior. Model fluxes are integrated through Gaia EDR3
+passbands and zero points (Gaia Collaboration et al. 2021), Pan-STARRS, and
+2MASS response curves, and Gaia DR3 parallaxes (with zero-point correction when
+$\mathrm{RUWE}\le 1.4$) provide distance constraints alongside a Galactic
+population prior trained on SynthPop stellar-field realizations.
 
-The fit varies five parameters: effective temperature (3000--10,000 K),
-surface gravity ($\log g$, base-10 logarithm in cm/s$^2$, from 0 to 5.5),
-metallicity (-1 to $+0.5$ dex relative to solar), visual extinction $A_V$
-(0--4 mag), and overall flux normalization.
-Every source with at least one usable measurement is fit; faint sources with one or
-two bands are flagged as weakly constrained, with their SED estimates largely
-determined by the priors.
+The fit varies five parameters: effective temperature (3000--10,000 K), surface
+gravity ($\log g$, base-10 logarithm in cm/s$^2$, from 0 to 5.5), metallicity
+($-1$ to $+0.5$ dex relative to solar), visual extinction $A_V$, and overall
+flux normalization. Every source with at least one usable measurement is fit;
+faint sources with one or two bands are flagged as weakly constrained, with
+their SED estimates largely determined by the priors.
 
-For a faint-star SED fit, each photometric measurement must have a finite
-magnitude and finite positive uncertainty. The catalog retains single-detection
-Pan-STARRS measurements and imposes no upper cut on their ordinary photometric
-uncertainties. A faint-star 2MASS band requires an accepted quality flag, a
-finite positive uncertainty below 8 mag (larger values are catalogue flags),
-and no contamination flag; poor-profile-fit `E` flags are retained and recorded,
-while upper limits (`U`) and unusable (`F` or `X`) measurements are excluded.
-These criteria filter individual bands while retaining the star in the SED
-sample.
+For both faint and bright SED fits, each photometric measurement must have a
+finite magnitude and finite positive uncertainty. The catalog retains
+single-detection Pan-STARRS measurements and imposes no upper cut on their
+ordinary photometric uncertainties. A 2MASS band requires an accepted quality
+flag (`A`--`E`), a finite positive uncertainty below 8 mag (larger values are
+catalogue flags), and no contamination flag; upper limits (`U`) and unusable
+(`F` or `X`) measurements are excluded. These criteria filter individual bands
+while retaining the star in the SED sample.
 
-The SED fits use nested sampling (`dynesty`; Speagle 2020) with 80 live points
-and stop when the estimated remaining log evidence is below 1
-($\mathrm{dlogz}=1$). Each fitted
-star has 128 approximate posterior draws; each draw is a complete extincted
-spectrum that retains correlations across wavelength. We apply a 0.03 mag floor
-to photometric uncertainties for calibration and model error, then treat flux
-uncertainties as independent and Gaussian.
+The SED posteriors are evaluated by importance sampling against the Galactic
+population priors (using expanded draw banks whenever the effective sample size
+falls below 100), retaining 128 posterior draws per star. We apply a 0.03 mag
+floor to photometric uncertainties for calibration and model error, then treat
+flux uncertainties as independent and Gaussian.
 
 The SED posterior conditions on the Fitzpatrick extinction law and selected
 atmosphere-model family, with uncertainty represented through the fitted
@@ -400,11 +407,12 @@ stellar parameters. Rather than marginalizing over the 128 posterior draws, the
 joint forward model evaluates one photon spectrum per star from its
 posterior-median parameters and the BT-Settl grid. The likelihood includes the
 reported photometric uncertainties and fitted detector-level excess scatter.
-Within the 52,173-star
-faint subset ($19\le G<21.5$), 50,445 stars lack usable 2MASS detections, and
-1,441 have only one or two usable photometric bands across Gaia, Pan-STARRS, and
-2MASS combined. These sparse-band SED constraints depend strongly on the
-adopted atmosphere and extinction models.
+Within the 52,173-star faint subset ($19\le G<21.5$), 50,445 stars lack usable
+2MASS detections and 1,441 have only one or two usable photometric bands across
+Gaia, Pan-STARRS, and 2MASS combined; within the 3,997-star bright subset
+($16.5\le G<19$), 2,211 stars have at least one usable 2MASS band. Sparse-band
+SED constraints depend strongly on the adopted atmosphere, extinction, and
+population models.
 
 #### Independent Spectrum Checks
 
@@ -859,7 +867,7 @@ energy spectrum. For the Stage 2 RCS term, the six LED bandpasses use the
 wavelength nodes and quadrature weights of the reference bandpass
 characterization. Both data terms share the modulated optical state and jointly
 refined tile ice histories, with $\Gamma_{D,k,s}$ held fixed at its Stage 1
-estimate. The reference visit $v_0$ is EP3 pass 1 for every star/filter group.
+estimate. The reference visit $v_0$ is the first retained guided visit (28 September) for every star/filter group.
 
 #### Spectral-Modulation Basis Specification
 
@@ -894,10 +902,17 @@ $\delta_{k,\ell}$ from Stage 1 are held fixed at their Stage 1 MAP estimates
 during Stage 2 optimization rather than being refitted.
 
 To prevent roll-induced spatial-response steps from being misattributed to ice
-evolution, a per-filter post-roll log-response offset $\zeta_f$ captures the
-aggregate flux shift as stars sample new detector positions. The reference group
-has $\zeta_{f,0}=0$; offsets apply to EP4 passes 2--5, after the EP3 passes and
-EP4 pass 1 reference group. Each is fitted within bounds $\pm 0.25$.
+evolution, a per-filter, per-roll-group log-response offset $\zeta_{f,r}$
+captures the aggregate flux shift as stars sample new detector positions across
+the three guided roll groups ($r\in\{0,1,2\}$, with $\zeta_{f,0}=0$ in the
+original roll group and offsets applying to the post-18 October and post-11
+November roll groups). Each identifiable offset is fitted within bounds
+$\pm 0.25$ whenever cross-roll stars connect that roll group to an earlier roll
+on that detector and filter (all 16 offsets on the 12 inner and middle
+detectors); on the six outer detectors (WFI07--WFI09 and WFI16--WFI18), where
+spacecraft rolls shift the detectors onto disjoint star fields with zero
+cross-roll overlap, the disconnected roll offsets are gauge-degenerate with the
+per-star baselines and are fixed to zero.
 This filter-wide offset absorbs only the mean roll step; it cannot correct
 star-to-star spatial-response differences as sources move across the detector's
 L-flat.
@@ -936,7 +951,7 @@ subsequent rate controls to adjust (log-prior width 1.5).
 | Rate multipliers $\delta q_{k,s,j}$ | Per-tile log multipliers on baseline deposition, with at-most-two-day knot spacing | Zero-centered normal prior, standard deviation 1.5; optimizer bounds $\pm\ln(4)$ |
 | Post-reset response offsets $\Gamma_{D,k,s}$ | Fixed from the starting RCS-derived ice-thickness history; one cumulative offset per tile and segment | Retained at their Stage 1 MAP values |
 | Per-LED log offsets $\delta_{k,\ell}$ | Fixed from Stage 1; one time-independent nonreference offset per tile and LED | Retained at their Stage 1 MAP values |
-| Post-roll offset $\zeta_f$ | One log-response offset per filter to absorb the aggregate position-dependent response step; zero in the pre-roll group | Fitted within bounds $\pm 0.25$ |
+| Roll-group offsets $\zeta_{f,r}$ | One log-response offset per filter for each post-roll group ($r\in\{1,2\}$) to absorb aggregate position-dependent response steps; zero in the original roll group | Fitted within bounds $\pm 0.25$ when connected by cross-roll stars; fixed to zero on disconnected outer-detector roll groups |
 | Star/filter baseline magnitude $b_{sf}$ | Constant star/filter brightness term in the median-centered data | Profiled under the Student-$t$ likelihood |
 | Detector-level excess photometric scatter $\sigma_{\mathrm{det},D}$ | One positive scatter term per detector, added in quadrature to reported photometric uncertainty | Fitted within bounds $10^{-4}$--$100$ mmag |
 
@@ -1119,7 +1134,7 @@ over much of Segments 1--3. Because these rates are numerical derivatives of
 the piecewise MAP thickness history, the brief post-reset peaks after Decon2
 and Decon3 cannot cleanly separate rapid redeposition of locally mobilized
 volatiles from boundary sensitivity or residual detector cooling. In the post-Decon4 segment, no analogous early rate spike is observed: tile 135
-begins near 6--7 nm/day and stays near 4.2--6.5 nm/day (mean slope 5.7 nm/day)
+begins near 6--7 nm/day and stays near 4.7--6.6 nm/day (mean slope 5.7 nm/day)
 across the 15.5-day interval. Rather than ruling out a brief post-dryout
 transient, however, this absence is consistent with the delayed start of
 post-Decon4 RCS monitoring: the ~20 nm starting thickness at the first
@@ -1142,13 +1157,13 @@ are tabulated in Table A2).
 |  | Decon2--Decon3 (24.7 days) | 9.1 | 8.2--9.9 |
 |  | Decon3--Decon4 (29.0 days) | 8.0 | 7.0--9.1 |
 |  | Post-Decon4--final RCS observation (15.5 days) | 5.5 | 4.9--6.3 |
-| Post-reset median | Decon2, 0.5 days after reset | 15.2 | 10.4--16.6 |
+| Post-reset median | Decon2, 0.5 days after reset | 15.3 | 10.3--16.6 |
 |  | Decon2, 7 days after reset | 10.1 | 9.0--10.8 |
 |  | Decon2, 20 days after reset | 8.0 | 7.2--8.6 |
-|  | Decon3, 0.5 days after reset | 11.8 | 8.2--14.2 |
-|  | Decon3, 7 days after reset | 8.6 | 7.5--9.3 |
-|  | Decon3, 20 days after reset | 6.7 | 6.0--7.3 |
-|  | Post-Decon4, 0.5 days after first observation | 5.3 | 5.1--5.7 |
+|  | Decon3, 0.5 days after reset | 11.9 | 8.2--14.2 |
+|  | Decon3, 7 days after reset | 8.5 | 7.5--9.3 |
+|  | Decon3, 20 days after reset | 6.5 | 5.8--7.2 |
+|  | Post-Decon4, 0.5 days after first observation | 5.3 | 4.8--5.6 |
 |  | Post-Decon4, 7 days after first observation | 5.8 | 5.3--6.4 |
 |  | Post-Decon4, 14 days after first observation | 6.1 | 5.5--6.5 |
 
@@ -1164,43 +1179,43 @@ interpolated within each reset segment.
 
 At the last Segment 3 observation before the extended Decon4 dryout
 (`2026-11-18 21:37 UTC`), the joint-model thickness reaches a focal-plane
-median of 286.9 nm (10th--90th percentile 257.0--304.5 nm) and a maximum of
-314.0 nm in WFI10 tile 159 (with WFI01 reaching 313.7 nm), placing
-802 of 4,608 tiles (17.4%) across 10 upper and central detectors above the
+median of 286.4 nm (10th--90th percentile 257.3--304.4 nm) and a maximum of
+314.3 nm in WFI01 tile 97 (with WFI10 reaching 314.2 nm), placing
+751 of 4,608 tiles (16.3%) across 9 upper and central detectors above the
 nominal 300 nm operational limit for fixed $n_{\mathrm{ice}}=1.25$. Because
 these MAP estimates have no calibrated thickness uncertainty (and scale
 inversely with the assumed ice refractive index; Section 3.1), they place the
 upper/central focal plane near or slightly above the operational limit rather
 than establishing a precise tile-level threshold crossing. At the Decon3
 boundary, the fitted starting thickness is 49.6 nm median across 4,608 tiles
-(10th--90th percentile 45.0--55.8 nm; full range 25.2--63.9 nm). This inferred
+(10th--90th percentile 45.0--55.8 nm; full range 24.8--63.5 nm). This inferred
 post-Decon3 thickness is consistent with substantial residual ice remaining
 after the brief third decontamination, although its absolute value remains
 sensitive to the adopted warmup-centered boundary prior (Table 3) and the
 degeneracy with early post-reset deposition. Following
 the extended Decon4 dryout, the fitted starting thickness at the first
 post-dryout RCS observation (`2026-11-28 17:39 UTC`) is 20.5 nm median
-(10th--90th percentile 16.1--23.8 nm; 99th percentile 31.3 nm, excluding one
+(10th--90th percentile 15.9--23.7 nm; 99th percentile 31.2 nm, excluding one
 isolated high-residual edge tile, WFI08 tile 143), consistent with roughly
 three days of post-dryout accumulation during the delay between dryout
 completion/recooling and the resumption of RCS monitoring (together with any
 small residual ice). By the final observation on `2026-12-14 05:19 UTC`,
-fitted ice reaches a median of 107.0 nm (10th--90th percentile 91.9--116.9 nm;
-up to 123.2 nm across well-fit tiles on WFI10), well below the 300 nm limit.
+fitted ice reaches a median of 107.0 nm (10th--90th percentile 92.0--116.8 nm;
+up to 123.1 nm across well-fit tiles on WFI10), well below the 300 nm limit.
 
 Table 6 compares the focal-plane ice histories inferred by the RCS-only and
 joint models across all 4,608 tiles. Introducing the detector-shared spectral
 modulation and CAR201 photometry leaves the physical ice histories remarkably
-stable: the pre-Decon4 median thickness shifts by 1.3 nm (0.5%), the median
-tile-level absolute shift at pre-Decon4 is 0.82 nm (90th percentile 1.58 nm),
+stable: the pre-Decon4 median thickness shifts by 0.8 nm (0.3%), the median
+tile-level absolute shift at pre-Decon4 is 0.99 nm (90th percentile 2.90 nm),
 and segment-average deposition rates agree to within 0.12 nm/day across all
 four intervals. We discuss the physical interpretation of the post-Decon4 rate
 reduction in Section 7.1.
 
 | Quantity (4,608 tiles) | RCS-only | Joint |
 | --- | ---: | ---: |
-| Pre-Decon4 median thickness (nm) | 285.6 | 286.9 |
-| Pre-Decon4 maximum thickness (nm) | 313.0 | 314.0 |
+| Pre-Decon4 median thickness (nm) | 285.6 | 286.4 |
+| Pre-Decon4 maximum thickness (nm) | 313.0 | 314.3 |
 | Post-Decon3 median starting thickness (nm) | 51.4 | 49.6 |
 | Post-Decon4 median starting thickness (nm) | 17.6 | 20.5 |
 | Final Segment 4 median thickness (nm) | 106.2 | 107.0 |
@@ -1240,9 +1255,9 @@ The maps show a persistent, broad spatial gradient across all three epochs,
 with thicker fitted ice on upper and central detectors such as WFI01 and WFI10,
 and thinner ice toward the bottom and outer edge of the focal plane (e.g.,
 WFI03, WFI06, and WFI12). Although the absolute thickness at the end of Segment
-4 is much lower after the extended dryout (107.0 nm median versus 286.9 nm
+4 is much lower after the extended dryout (107.0 nm median versus 286.4 nm
 pre-Decon4), the relative spatial hierarchy across detectors is preserved
-(Spearman $\rho=0.92$ in detector-mean deposition rate between Segments 3 and
+(Spearman $\rho=0.94$ in detector-mean deposition rate between Segments 3 and
 4; Table A2).
 
 ![Figure 5. Fitted ice thickness from the joint RCS and stellar-photometry model across the WFI focal plane.](./figures/wfi_full_focal_plane_ice_thickness_segment_ends.png)
@@ -1274,13 +1289,13 @@ the 18 detectors, the median RCS-only group-mean RMSE is
 $0.821\times10^{-3}$ and the median NMAD is $0.549\times10^{-3}$ (detector
 ranges $0.698$--$2.245$ and $0.484$--$0.964$, respectively, in units of
 $10^{-3}$ log response). For the joint fit, the corresponding medians are
-$0.773\times10^{-3}$ and $0.520\times10^{-3}$, with detector ranges
-$0.654$--$2.226$ and $0.452$--$0.970$. The weighted $\chi^2$ divided by the
+$0.777\times10^{-3}$ and $0.526\times10^{-3}$, with detector ranges
+$0.668$--$2.235$ and $0.457$--$0.988$. The weighted $\chi^2$ divided by the
 number of non-reference tile/LED observations has a median of 0.0267 for the
-RCS-only fit (detector range 0.0194--0.1348) and 0.0237 for the joint fit
-(0.0170--0.1316). Successive non-reference residuals are strongly
+RCS-only fit (detector range 0.0194--0.1348) and 0.0240 for the joint fit
+(0.0177--0.1326). Successive non-reference residuals are strongly
 autocorrelated: median detector-level lag-one correlations are 0.80 for the
-RCS-only fit and 0.79 for the joint fit (ranges 0.70--0.87 and 0.65--0.86).
+RCS-only fit and 0.79 for the joint fit (ranges 0.70--0.87 and 0.64--0.86).
 
 The observed residual amplitudes and their strong temporal autocorrelation
 indicate that independent-pixel counting statistics alone substantially
@@ -1294,13 +1309,13 @@ resulting MAP estimates are therefore conditional on this choice.
 Two distinct detector-level residual exceptions appear in Appendix A (Figure A1
 and Table A1):
 WFI08 has the largest detector-wide RMSE (2.23 millilog) despite a typical NMAD
-(0.52 millilog), driven by a single isolated high-residual edge tile (tile 143,
-RMS 33.5 millilog; median WFI08 tile RMS is 0.71 millilog), with a smaller
-cluster of edge tiles similarly raising WFI13's RMSE (1.29 millilog, NMAD 0.55
+(0.53 millilog), driven by a single isolated high-residual edge tile (tile 143,
+RMS 33.4 millilog; median WFI08 tile RMS is 0.68 millilog), with a smaller
+cluster of edge tiles similarly raising WFI13's RMSE (1.30 millilog, NMAD 0.55
 millilog). By contrast, WFI18 shows broadly elevated residuals across all tiles
-and LEDs (NMAD 0.97 millilog, median tile RMS 1.45 millilog), with fewer valid
-pairs than the other detectors and unweighted RMS rising from 1.41 millilog
-before day 60 to 2.32 millilog in late Segment 3 (from elapsed day 60 to the
+and LEDs (NMAD 0.99 millilog, median tile RMS 1.44 millilog), with fewer valid
+pairs than the other detectors and unweighted RMS rising from 1.40 millilog
+before day 60 to 2.34 millilog in late Segment 3 (from elapsed day 60 to the
 final pre-dryout observation on day 67.8) before returning to 1.42 millilog
 after Decon4.
 
@@ -1309,87 +1324,96 @@ after Decon4.
 A central validation of the thin-film physical model is how well the RCS-only
 fit—constrained solely by internal six-LED calibration illumination—predicts
 time- and wavelength-dependent magnitude changes in astronomical sources
-observed through the telescope optics in CAR201. Across all 605,084 valid
-CAR201 measurements spanning 18 detectors and eight filters (Figure A1 and
-Table A1), the
+observed through the telescope optics in CAR201. Across all 988,611 valid
+CAR201 measurements spanning 18 detectors, eight filters, and 18 guided visits
+(Figure A1 and Table A1), the
 RCS-only model lowers residual NMAD relative to no ice correction in all 144
 detector/filter combinations (Table 7). Because the CAR201 comparison applies
-the adopted photometric nuisance corrections (the per-filter post-roll
-adjustment and profiled star/filter baseline magnitudes), this constitutes an
+the adopted photometric nuisance corrections (the per-filter roll-group
+adjustments and profiled star/filter baseline magnitudes), this constitutes an
 external test of the RCS-derived optical predictions conditional on those
 nuisance corrections. In this comparison, the no-ice-correction reference sets
 both the ice response and the Stage 1 reset-grey offsets $\Gamma_{D,k,s}$ to
-zero (retaining only the roll adjustment and profiled baselines), whereas the
+zero (retaining only the roll adjustments and profiled baselines), whereas the
 RCS-only prediction carries forward both the wavelength-dependent thin-film
-response and the fixed Stage 1 reset-grey offsets; moreover, because CAR201
-covers 28 September through 31 October 2026 (Segment 2 and early Segment 3), it
-provides no direct stellar validation of late Segment 3 or post-Decon4
-histories. Across the focal plane, the RCS-only model alone removes
-a median of 80.8% of the residual scatter in F129, 76.3% in F087, 61.0% in
-F184, and 38.5%--47.9% across the remaining five filters. Introducing Stage 2
-spectral modulation and joint ice refinement lowers NMAD further in 132 of 144
-detector/filter combinations (evaluated from unrounded NMAD values), with the
+response and the fixed Stage 1 reset-grey offsets. Because the retained CAR201
+visits span 28 September through 6 December 2026 (Segments 2, 3, and
+post-Decon4 Segment 4), they directly test the optical predictions across the
+pre-Decon4 thickness peak on 18 November and across the extended dryout drop
+into December (Figure 6). Across the focal plane, the RCS-only model alone
+removes a median of 77.1% of the residual scatter in F129, 74.4% in F087,
+67.4% in F158, 60.7% in F184, and 43.3%--55.6% across the remaining four
+filters. Introducing Stage 2
+spectral modulation and joint ice refinement lowers NMAD further in 140 of 144
+detector/filter combinations (and Student-$t$ NLL in 140 of 144 combinations
+and all 18 detectors; evaluated from unrounded values), with the
 largest additional gains in the reddest and bluest edge filters beyond the LED
-anchors: F213 (14.0% median additional reduction) and F062 (13.3%), followed by
-F087 (5.2%).
+anchors: F213 (19.9% median additional reduction) and F062 (10.9%), followed by
+F087 (4.6%) and F158 (3.7%).
 
 \needspace{18\baselineskip}
 
 | Filter | No-ice NMAD (mmag) | RCS-only NMAD (mmag) | Joint NMAD (mmag) | RCS-only reduction over no-ice | Additional joint reduction |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| F062 | 10.90 | 6.58 | 5.52 | 38.5% | 13.3% |
-| F087 | 17.49 | 4.14 | 3.76 | 76.3% | 5.2% |
-| F106 | 5.64 | 3.34 | 3.32 | 40.4% | 0.9% |
-| F129 | 17.38 | 3.17 | 3.04 | 80.8% | 2.9% |
-| F158 | 6.05 | 3.01 | 2.91 | 47.9% | 2.9% |
-| F184 | 10.44 | 3.98 | 3.90 | 61.0% | 0.9% |
-| F146 | 3.55 | 2.09 | 2.07 | 38.8% | 2.8% |
-| F213 | 12.08 | 6.44 | 5.43 | 47.7% | 14.0% |
+| F062 | 12.97 | 6.11 | 5.12 | 52.5% | 10.9% |
+| F087 | 15.90 | 4.07 | 3.71 | 74.4% | 4.6% |
+| F106 | 6.31 | 3.36 | 3.34 | 43.3% | 1.1% |
+| F129 | 14.50 | 3.15 | 3.05 | 77.1% | 2.6% |
+| F158 | 10.24 | 3.18 | 3.03 | 67.4% | 3.7% |
+| F184 | 9.78 | 3.89 | 3.82 | 60.7% | 0.7% |
+| F146 | 4.99 | 2.33 | 2.28 | 50.4% | 2.4% |
+| F213 | 14.01 | 6.19 | 4.93 | 55.6% | 19.9% |
 
 **Table 7. Array-wide CAR201 NMAD performance by filter across all 18 WFI
-detectors (605,084 measurements).** Columns report the median across the 18
+detectors (988,611 measurements).** Columns report the median across the 18
 detectors of each filter's NMAD and of the detector-by-detector fractional
 NMAD reductions from no-ice to RCS-only and from RCS-only to the joint fit
 (computed from the full-precision 144-row machine-readable CAR201 table
 accompanying Appendix A), conditional
-on the adopted per-filter roll adjustment and profiled star/filter baselines.
+on the adopted per-filter roll adjustments and profiled star/filter baselines.
 
 Figure 6 shows CAR201 data for WFI02 in the joint fit's model-conditioned
 zero-ice frame. Across the six filters overlapping the RCS LEDs (F087, F106,
 F129, F158, F184, and broad F146), the RCS-only and joint predictions are
-nearly identical and closely track the observed multi-epoch magnitude changes,
-including the roughly 50--60 mmag excursions in F087 and F129 and the muted
-response in broad F146. The clearest differences appear in the edge filters
+nearly identical and closely track the observed multi-epoch magnitude changes
+across Segments 2, 3, and post-Decon4 Segment 4, including the roughly
+50--60 mmag excursions in F087 and F129, the turnovers near peak pre-Decon4
+ice thickness in mid-November, the drop across the extended dryout, and the
+muted response in broad F146. The clearest differences appear in the edge filters
 extending beyond the LED anchors: in F062 the RCS-only model underpredicts the
 brightening peak, and in F213 it overpredicts the dimming slope, whereas the
 joint fit's spectral modulation brings both filters into close agreement with
-the observations.
+the observations across all three commissioning segments.
 
 ![Figure 6. CAR201 data and fitted ice-induced magnitude response relative to a zero-ice stack for WFI02.](./figures/wfi02_full_car201_model_data.png)
 
 **Figure 6. CAR201 ice-induced magnitude response relative to zero ice for
-WFI02.** The panels summarize 33,645 valid measurements from 604 stars in eight
-filters. Black points show median observed changes in the joint model's zero-ice
-frame; bars span the 16th--84th percentiles. The transformation subtracts
-profiled star/filter baselines, reset-grey and post-roll terms, then adds the
-joint model's EP3 pass-1 response relative to its ice-free stack. CAR201 has no
-direct ice-free visit, so this display is model-conditioned. Blue dashed curves
-show the RCS-only response; orange curves and shading show the joint response
-and 16th--84th percentile range. Zero denotes no modeled ice response for each
+WFI02.** The panels summarize 58,108 valid measurements from 926 stars in eight
+filters across 18 guided visits (28 September--6 December 2026). Black points
+show median observed changes in the joint model's zero-ice frame; bars span the
+16th--84th percentiles. The transformation subtracts profiled star/filter
+baselines, reset-grey and roll-group terms, then adds the joint model's first
+guided visit response relative to its ice-free stack. CAR201 has no direct
+ice-free visit, so this display is model-conditioned. Blue dashed curves show
+the RCS-only response; orange curves and shading show the joint response and
+16th--84th percentile range. Zero denotes no modeled ice response for each
 model's own ice-free stack. Dotted, dash-dot, and dash-dot-dotted lines mark
-Decon2, Decon3, and the post-Decon4 segment start; dashed lines mark post-roll.
-Between visits, curves use a 0.25-day grid and nearest available tile
-assignment, splitting at resets and omitting the unobserved extended Decon4
-dryout gap (9.8 days). CAR201 visits end 31 October 2026; curves continue to 14 December.
+Decon2, Decon3, and the post-Decon4 segment start; dashed lines mark spacecraft
+roll transitions on 18 October and 11 November. Between visits, curves use a
+0.25-day grid and nearest available tile assignment, splitting at resets and
+omitting the unobserved extended Decon4 dryout gap (9.8 days). CAR201 visits
+continue through 6 December 2026, validating both the pre-Decon4 peak and
+post-dryout recovery; model curves continue to 14 December.
 
 The wide F062 model band is driven primarily by stellar SED diversity rather
-than the WFI02 tile gradient. At EP4 pass 5, the full 16th--84th percentile
-width is 33.0 mmag; it remains 27.3 mmag when all 380 valid sources are placed
-on a representative tile with median assigned ice thickness but retain their
-individual SEDs, and falls to 11.9 mmag when they use the cohort-median SED at
-their actual tile assignments. This one-at-a-time counterfactual comparison is
-not additive, but indicates that SED variation dominates this spread while
-tile-to-tile response variation adds a smaller contribution.
+than the WFI02 tile gradient. During the 31 October visit, the full
+16th--84th percentile width is 29.7 mmag; it remains 25.1 mmag when all 394
+valid sources are placed on a representative tile with median assigned ice
+thickness but retain their individual SEDs, and falls to 10.6 mmag when they
+use the cohort-median SED at their actual tile assignments. This one-at-a-time
+counterfactual comparison is not additive, but indicates that SED variation
+dominates this spread while tile-to-tile response variation adds a smaller
+contribution.
 
 For Tables 8 and 9, define
 $\Delta\bar{\ell}_{J-R}=\bar{\ell}_{\mathrm{joint}}-
@@ -1403,14 +1427,14 @@ joint weighted $\chi^2$.
 
 | Filter | $N$ | No-ice-correction reference NMAD (mmag) | RCS-only fit NMAD (mmag) | Joint-fit NMAD (mmag) | $\Delta\bar{\ell}_{J-R}$/obs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| F062 | 4,211 | 13.11 | 6.82 | 6.21 | +0.0816 |
-| F087 | 4,206 | 15.00 | 4.56 | 4.32 | +0.0360 |
-| F106 | 4,207 | 7.72 | 4.01 | 3.87 | +0.0145 |
-| F129 | 4,204 | 20.22 | 3.53 | 3.43 | +0.0103 |
-| F158 | 4,207 | 6.68 | 3.57 | 3.47 | +0.0167 |
-| F184 | 4,201 | 11.06 | 4.30 | 4.30 | +0.0010 |
-| F146 | 4,204 | 3.67 | 2.49 | 2.39 | +0.0174 |
-| F213 | 4,205 | 11.17 | 7.70 | 6.41 | +0.2182 |
+| F062 | 7,343 | 16.07 | 7.38 | 6.43 | +0.0996 |
+| F087 | 7,326 | 19.45 | 4.98 | 4.76 | +0.0186 |
+| F106 | 7,330 | 10.41 | 4.33 | 4.26 | +0.0062 |
+| F129 | 7,322 | 18.01 | 4.04 | 3.92 | +0.0083 |
+| F158 | 7,323 | 11.96 | 4.13 | 4.02 | +0.0136 |
+| F184 | 7,390 | 11.75 | 4.85 | 4.88 | -0.0026 |
+| F146 | 6,672 | 5.28 | 3.35 | 3.26 | +0.0111 |
+| F213 | 7,402 | 15.13 | 7.67 | 6.12 | +0.1778 |
 
 **Table 8. WFI02 CAR201 residual metrics.** NMAD (mmag) is $1.4826$ times the
 median absolute deviation after fitting per-star/filter magnitude offsets.
@@ -1426,12 +1450,12 @@ evaluated from unrounded NMAD values.
 
 | LED/filter | Nonreference groups | RCS-only fit $\chi^2$/group | Joint-fit $\chi^2$/group | $\Delta\bar{\ell}_{J-R}$/group |
 | --- | ---: | ---: | ---: | ---: |
-| 1/F062 | 40,448 | 0.03863 | 0.03686 | +0.000888 |
-| 2/F087 | 40,448 | 0.06092 | 0.04704 | +0.006939 |
-| 3/F106 | 40,448 | 0.01650 | 0.01173 | +0.002387 |
-| 4/F129 | 39,680 | 0.02292 | 0.02093 | +0.000994 |
-| 5/F158 | 38,912 | 0.02231 | 0.01916 | +0.001574 |
-| 6/F184 | 37,888 | 0.01177 | 0.00933 | +0.001222 |
+| 1/F062 | 40,448 | 0.03863 | 0.03858 | +0.000028 |
+| 2/F087 | 40,448 | 0.06092 | 0.04700 | +0.006957 |
+| 3/F106 | 40,448 | 0.01650 | 0.01178 | +0.002364 |
+| 4/F129 | 39,680 | 0.02292 | 0.02086 | +0.001029 |
+| 5/F158 | 38,912 | 0.02231 | 0.01915 | +0.001577 |
+| 6/F184 | 37,888 | 0.01177 | 0.00936 | +0.001208 |
 
 **Table 9. WFI02 RCS likelihood by LED.** Values are production-weighted
 $\chi^2$/group across 256 tiles, excluding each LED's first reference group.
@@ -1440,16 +1464,17 @@ group, equal to half the RCS-only fit minus joint-fit weighted $\chi^2$ per
 group; positive favors the joint fit.
 
 Across 237,824 nonreference RCS groups on WFI02, weighted $\chi^2$ falls from
-6,917.5 to 5,797.2 ($\Delta\log L_{J-R}=+560.1$), improving in all six LEDs.
-Across 33,645 CAR201 measurements on WFI02, the joint photometric
-log-likelihood gain is $+1,664.7$. Relative to the no-ice-correction reference,
+6,917.5 to 5,865.3 ($\Delta\log L_{J-R}=+526.1$), improving in all six LEDs.
+Across 58,108 CAR201 measurements on WFI02, the joint photometric
+log-likelihood gain is $+2,445.5$. Relative to the no-ice-correction reference,
 the RCS-only fit lowers NMAD in all eight filters, and the joint fit lowers
-NMAD further in all eight WFI02 filters (with F184 improving marginally from
-4.303 to 4.300 mmag, tying at two decimal places in Table 8), with the largest
-reductions at F213 (17\%) and F062 (9\%); F146 improves by 4\% (0.10 mmag).
-Across all detectors, the joint fit also lowers RCS weighted $\chi^2$ in 98 of
-108 detector/LED groups, so its broad-band gains do not come at the expense of
-the six-band RCS agreement.
+NMAD and Student-$t$ NLL further in seven of eight WFI02 filters (with F184
+increasing slightly from 4.85 to 4.88 mmag), with the largest
+reductions at F213 (20\%) and F062 (13\%); F146 improves by 3\% (0.09 mmag).
+Across all detectors, the joint fit also lowers RCS weighted $\chi^2$ in 91 of
+108 detector/LED groups and improves total RCS log-likelihood on all 18
+detectors, so its broad-band gains do not come at the expense of the six-band
+RCS agreement.
 
 The joint fit can also improve the RCS likelihood after Stage 1 because Stage 1
 optimizes the RCS-only parameterization, whereas Stage 2 adds detector-shared
@@ -1466,16 +1491,16 @@ the RCS-only response is extrapolated beyond the LED anchors and show the
 largest residual improvements. By contrast, broad
 F146 overlaps LED3--LED6, so its integrated response is already anchored by
 several RCS bands and averages over local spectral structure; its NMAD changes
-by only 0.10 mmag on WFI02. F062 and F213 nevertheless retain the largest WFI02
-joint-fit NMADs (6.21 and 6.41 mmag; Table 8). The counterfactual above shows
+by only 0.09 mmag on WFI02. F062 and F213 nevertheless retain the largest WFI02
+joint-fit NMADs (6.43 and 6.12 mmag; Table 8). The counterfactual above shows
 that SED diversity drives much of F062's spread; uncertain red SED slopes may
 also contribute to F213's residual floor because most faint-star SEDs lack
 usable 2MASS photometry (Section 2). Direct evaluation across all 4,608 fitted
 tiles on both the full 5 nm Stage 2 effective-area support (470--2335 nm) and
-the 1 nm packaged export grid (475--2350 nm, 1,876 wavelengths) confirms that
+the 1 nm public-model wavelength grid (475--2350 nm, 1,876 wavelengths) confirms that
 the modulated optical boundary remains strictly passive everywhere, with
-$\max|r_{\mathrm{mod}}|=0.702$, $\max|r_{\mathrm{int}}|=0.684$, and
-$P_{\mathrm{sub}}^{\mathrm{ice,mod}}\in[0.454,1.000]$.
+$\max|r_{\mathrm{mod}}|=0.699$, $\max|r_{\mathrm{int}}|=0.682$, and
+$P_{\mathrm{sub}}^{\mathrm{ice,mod}}\in[0.457,1.000]$.
 
 ![Figure 7. Effect of joint-fit spectral modulation on the ice-free WFI02 tile-135 complex reflection.](./figures/wfi02_tile135_complex_reflectance.png)
 
@@ -1492,19 +1517,18 @@ wavelength, retaining the fitted phase shift. Both curves are MAP spectra of
 the ice-free reflection.
 
 **Detector-level excess photometric scatter.** Across the 18 detectors, fitted
-$\sigma_{\mathrm{det},D}$ has a median of 0.41 mmag (range 0.002--3.09; Table
+$\sigma_{\mathrm{det},D}$ has a median of 1.40 mmag (range 0.008--3.98; Table
 A1). For comparison, the per-detector median reported error has an array median
-of 3.35 mmag (3.21--3.42), and the per-detector median joint-fit filter NMAD
-has an array median of 3.52 mmag (3.33--4.73). Nine excess scales are below
-0.1 mmag; WFI01's 3.09 mmag is 92\% of its reported-error median and 65\% of
-its median filter NMAD. Across detectors, $\sigma_{\mathrm{det},D}$ tracks the
-median filter NMAD (Spearman $\rho=0.81$), but not the reported-error median
-($\rho=0.27$). This fitted Student-$t$ scale is not a residual RMS; estimated
-from the same residuals, it captures unexplained width but cannot distinguish
-intrinsic stellar variability from visit/detector systematics or residual model
-error. The two largest scales occur on WFI01 and WFI10, which also have the
-thickest modeled ice; this correspondence is descriptive and does not establish
-a causal link.
+of 3.08 mmag (2.92--3.20), and the per-detector median joint-fit filter NMAD
+has an array median of 3.55 mmag (3.20--5.31). The two largest excess scales
+occur on WFI10 (3.98 mmag) and WFI01 (3.67 mmag), which also have the thickest
+modeled ice and largest median filter NMADs (5.31 and 5.14 mmag). Across
+detectors, $\sigma_{\mathrm{det},D}$ tracks the median filter NMAD tightly
+(Spearman $\rho=0.94$), but not the reported-error median ($\rho=-0.09$). This
+fitted Student-$t$ scale is not a residual RMS; estimated from the same
+residuals, it captures unexplained width but cannot distinguish intrinsic
+stellar variability from visit/detector systematics or residual model error,
+and the correspondence with ice thickness is descriptive rather than causal.
 
 ## 7. Discussion
 
@@ -1519,7 +1543,7 @@ Two features of the post-Decon4 behavior stand out: (i) the step reduction is
 more than twice the gradual interval-to-interval decline seen after brief
 decontaminations, and (ii) every detector's segment-average rate scales down by
 nearly the same fraction (29.8%--33.2% across all 18 detectors, median 31.3%;
-Table A2), preserving the focal-plane spatial pattern (Spearman $\rho=0.92$
+Table A2), preserving the focal-plane spatial pattern (Spearman $\rho=0.94$
 between Segment 3 and Segment 4 detector mean rates).
 
 The nearly uniform fractional reduction across detectors, together with the
@@ -1531,12 +1555,12 @@ although a common multiplicative change in deposition efficiency or thermal
 conditions—as well as the shorter post-dryout interval, delayed monitoring
 resumption, and intra-segment rate evolution—complicate a unique causal
 attribution. For example, because the median instantaneous rate within Segment 3
-already declined to 6.7 nm/day by day 20 (compared with 6.1 nm/day at day 14 of
-Segment 4, a 9% difference across unequal elapsed times; Table 5), the 31%
+already declined to 6.5 nm/day by day 20 (compared with 6.1 nm/day at day 14 of
+Segment 4, a 6% difference across unequal elapsed times; Table 5), the 31%
 figure should be interpreted as a comparison of full segment averages rather
 than an isolated measurement of dryout efficiency. By contrast, the absence of
 an early post-reset surge in the Segment 4 rate curve (5.3 nm/day at $+0.5$ days
-after the first post-dryout observation, versus 15.2 and 11.8 nm/day after
+after the first post-dryout observation, versus 15.3 and 11.9 nm/day after
 Decon2 and Decon3) cannot be attributed to the dryout alone: because RCS
 monitoring resumed only after roughly three days of accumulation (~20.5 nm
 starting thickness), any brief post-reset surge would normally have ended
@@ -1629,7 +1653,7 @@ at 6.3 nm/day (Table A2) would still reach 300 nm in roughly 48 days (or ~44--45
 ~20 nm of initial ice is present), whereas the slowest detector (WFI06) at 4.9 nm/day
 would reach ~300 nm near 61 days. These estimates use detector-averaged
 deposition rates; individual tiles with higher local deposition rates (up to
-6.48 nm/day on WFI01) may reach the operational limit earlier. Avoiding mid-season decontaminations across a
+6.43 nm/day on WFI01) may reach the operational limit earlier. Avoiding mid-season decontaminations across a
 full 70.5-day GBTDS season therefore still requires roughly another ~30%
 reduction on the thickest detectors (from 6.3 down to $\lesssim 4.3$ nm/day, or
 lower if residual starting ice remains). Whether continued secular outgassing
@@ -1655,28 +1679,32 @@ LED bands. The commissioning results have five main implications:
 
 1. **Spatially varying deposition, operational margin, and the extended dryout.**
    Before Decon4, segment-average deposition declined gradually from 10.0 to
-   9.1 and 8.0 nm/day (Table 5), reaching a pre-dryout maximum of 314.0 nm on
-   WFI10 (with 802 of 4,608 tiles across 10 upper/central detectors above the
+   9.1 and 8.0 nm/day (Table 5), reaching a pre-dryout maximum of 314.3 nm on
+   WFI01 (with 751 of 4,608 tiles across 9 upper/central detectors above the
    nominal 300 nm limit for fixed $n_{\mathrm{ice}}=1.25$) after a median
    post-Decon3 starting thickness of 49.6 nm. Following the extended Decon4
    dryout, the mean rate fell 31% to 5.5 nm/day (4.9--6.3 nm/day), scaling down
    by 30%--33% across all 18 detectors while preserving the focal-plane spatial
-   hierarchy (Spearman $\rho=0.92$)—behavior consistent with a substantial
+   hierarchy (Spearman $\rho=0.94$)—behavior consistent with a substantial
    reduction in volatile supply under broadly unchanged transport geometry
    (Section 7.1). The RCS-only and joint ice histories agree closely across all
    4,608 tiles (Table 6).
 2. **External validation of the RCS-derived response model.** Conditional on the adopted
-   photometric nuisance corrections (roll adjustment and profiled star/filter
+   photometric nuisance corrections (roll adjustments and profiled star/filter
    baselines), the RCS-only optical model—carrying forward both its
    wavelength-dependent thin-film response and fixed Stage 1 reset-grey
    offsets—lowers CAR201 NMAD in all 144 detector/filter combinations relative
-   to zero modeled ice and grey offset, with median reductions of 80.8% in
-   F129, 76.3% in F087, and 38.5%--61.0% in the remaining six filters
-   (Table 7; covering CAR201 observations through 31 October 2026).
+   to zero modeled ice and grey offset, with median reductions of 77.1% in
+   F129, 74.4% in F087, and 43.3%--67.4% in the remaining six filters
+   (Table 7; covering CAR201 observations from 28 September through 6 December
+   2026 across Segments 2--4, including the pre-Decon4 peak and post-dryout
+   recovery).
 3. **Broad-band extrapolation.** The joint fit lowers CAR201
-   NMAD further in 132 of 144 detector/filter combinations (unrounded) and RCS
-   weighted $\chi^2$ in 98 of 108 detector/LED groups. The largest median
-   additional NMAD reductions occur in F213 (14.0%) and F062 (13.3%), whose
+   NMAD and Student-$t$ NLL further in 140 of 144 detector/filter combinations
+   (unrounded; improving all 18 detectors in aggregate) and lowers RCS weighted
+   $\chi^2$ in 91 of 108 detector/LED groups (improving total RCS log-likelihood
+   on all 18 detectors). The largest median
+   additional NMAD reductions occur in F213 (19.9%) and F062 (10.9%), whose
    bandpasses extend beyond the red and blue LED anchors.
 4. **Galactic Bulge Time-Domain Survey impacts.** The 31% lower post-Decon4
    segment-average rate moves Roman substantially closer to the ~4.3 nm/day
@@ -1736,7 +1764,6 @@ CAR201 stellar photometry for comparison.
 - Roman Observations Time Allocation Committee & Core Community Survey Definition Committees 2025, “Roman Observations Time Allocation Committee: Final Report and Recommendations,” arXiv:2505.10574 ([doi:10.48550/arXiv.2505.10574](https://doi.org/10.48550/arXiv.2505.10574)).
 - Schlieder, J. E., Barclay, T., Barnes, A., et al. 2024, “Survey Science with the Nancy Grace Roman Space Telescope Wide Field Instrument,” *Proceedings of SPIE*, 13092, 130920S ([doi:10.1117/12.3020622](https://doi.org/10.1117/12.3020622)).
 - Skrutskie, M. F., Cutri, R. M., Stiening, R., et al. 2006, “The Two Micron All Sky Survey (2MASS),” *The Astronomical Journal*, 131, 1163 ([doi:10.1086/498708](https://doi.org/10.1086/498708)).
-- Speagle, J. S. 2020, “dynesty: A Dynamic Nested Sampling Package for Estimating Bayesian Posteriors and Evidences,” *Monthly Notices of the Royal Astronomical Society*, 493, 3132 ([doi:10.1093/mnras/staa278](https://doi.org/10.1093/mnras/staa278)).
 - Westley, M. S., Baratta, G. A., & Baragiola, R. A. 1998, “Density and Index of Refraction of Water Ice Films Vapor Deposited at Low Temperatures,” *The Journal of Chemical Physics*, 108, 3321 ([doi:10.1063/1.475730](https://doi.org/10.1063/1.475730)).
 
 \clearpage
@@ -1745,12 +1772,12 @@ CAR201 stellar photometry for comparison.
 
 The likelihood convention defined in Section 6.4 applies throughout this
 appendix; a positive $\Delta\bar{\ell}_{J-R}$ favors the joint fit. Pooled mean
-CAR201 log-likelihood gains are largest in F213 (+0.165) and F062 (+0.145),
-followed by F087 (+0.061). For WFI02, the mean CAR201 log-likelihood gain per
-measurement lies below the detector median (ranking 14th of 18; total gain
-ranks 12th of 18), whereas the mean RCS log-likelihood gain per group ranks
-first of 18 (1.72 times the median), with NMAD improving in all eight filters
-and weighted $\chi^2$ improving in all six LEDs.
+CAR201 log-likelihood gains are largest in F213 (+0.206) and F062 (+0.119),
+followed by F087 (+0.049). For WFI02, the mean CAR201 log-likelihood gain per
+measurement and total CAR201 gain both lie below the detector median (ranking
+15th of 18), whereas the mean RCS log-likelihood gain per group ranks
+first of 18 (2.24 times the median), with NMAD improving in seven of eight
+filters and weighted $\chi^2$ improving in all six LEDs.
 
 Figure A1 summarizes all 144 detector/filter CAR201 evaluations and all 108
 detector/LED RCS evaluations across the 18 WFI detectors; the complete
@@ -1759,13 +1786,13 @@ and [108-row RCS CSV](https://github.com/dylannpaterson/car190/blob/main/docs/pa
 are hosted in the [project repository](https://github.com/dylannpaterson/car190/tree/main/docs/paper_data)
 (see Data Availability).
 Improvement counts cited in the main text (144/144 RCS-only over no-ice,
-132/144 joint over RCS-only, and 98/108 detector/LED groups) are calculated
+140/144 joint over RCS-only, and 91/108 detector/LED groups) are calculated
 from those unrounded values.
 
 ![Figure A1. All-detector CAR201 photometry and RCS flat-field comparison between the RCS-only and joint fits.](./figures/wfi_all_detector_performance_heatmaps.png)
 
 **Figure A1. All-detector comparison of the RCS-only and joint fits across all
-18 WFI detectors.** (a) CAR201 stellar photometry (605,084 total measurements):
+18 WFI detectors.** (a) CAR201 stellar photometry (988,611 total measurements):
 cell shading encodes the Student-$t$ data log-likelihood change per measurement
 $\Delta\bar{\ell}_{J-R}$/obs (positive warm tones favor the joint fit), and
 cell numbers report the joint-fit NMAD in mmag. (b) RCS flat fields (237,824
@@ -1778,15 +1805,15 @@ as machine-readable CSVs.
 Two distinct patterns account for the largest detector-level RCS residuals in
 Figure A1(b) and Table A1. On WFI08 (and to a lesser extent WFI13), the
 elevated detector-wide weighted $\chi^2$/group is driven by isolated edge tiles
-rather than a detector-wide degradation: WFI08's median tile RMS is 0.71
-millilog and its all-LED NMAD is 0.52 millilog, but a single high-residual edge
-tile (tile 143, RMS 33.5 millilog) dominates its overall RMSE. By contrast,
+rather than a detector-wide degradation: WFI08's median tile RMS is 0.68
+millilog and its all-LED NMAD is 0.53 millilog, but a single high-residual edge
+tile (tile 143, RMS 33.4 millilog) dominates its overall RMSE. By contrast,
 although WFI18's CAR201 NMADs are comparable to the array, its RCS residuals
-are elevated broadly across tiles and all six LEDs (median tile RMS 1.45
-millilog; NMAD 0.97 millilog). Its median valid-pair count is 48,780 per
+are elevated broadly across tiles and all six LEDs (median tile RMS 1.44
+millilog; NMAD 0.99 millilog). Its median valid-pair count is 48,780 per
 tile/group, compared with 64,487 for the median of the other 17 detectors,
 which may increase group-mean noise. The unweighted RMS of its tile/group mean
-residuals rises from 1.41 millilog before elapsed day 60 to 2.32 millilog in
+residuals rises from 1.40 millilog before elapsed day 60 to 2.34 millilog in
 late Segment 3 (from elapsed day 60 to the final pre-dryout observation on
 day 67.8) before returning to 1.42 millilog after Decon4;
 the diagnostics do not identify a specific hardware defect.
@@ -1798,24 +1825,24 @@ the diagnostics do not identify a specific hardware defect.
 
 | Det. | $N$ | $\sigma_{\mathrm{det}}$ | Med. err | NMAD (R/J) | CAR201 $\Delta\bar{\ell}$ | RCS (R/N) | RCS $\Delta\bar{\ell}$ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| WFI01 | 36,819 | 3.089 | 3.37 | 4.88 / 4.73 | +0.0668 | 0.76 / 0.52 | +0.00158 |
-| WFI02 | 33,645 | 1.933 | 3.29 | 4.16 / 4.09 | +0.0495 | 0.78 / 0.57 | +0.00236 |
-| WFI03 | 36,523 | 0.907 | 3.36 | 3.79 / 3.53 | +0.0670 | 0.68 / 0.48 | +0.00131 |
-| WFI04 | 36,489 | 1.214 | 3.41 | 3.77 / 3.63 | +0.0587 | 0.93 / 0.72 | +0.00176 |
-| WFI05 | 33,975 | 0.015 | 3.35 | 3.59 / 3.53 | +0.0534 | 0.74 / 0.51 | +0.00136 |
-| WFI06 | 35,902 | 0.914 | 3.33 | 3.71 / 3.50 | +0.1016 | 0.85 / 0.62 | +0.00118 |
-| WFI07 | 30,358 | 0.002 | 3.42 | 3.56 / 3.50 | +0.0639 | 0.70 / 0.45 | +0.00138 |
-| WFI08 | 35,681 | 0.014 | 3.33 | 3.52 / 3.51 | +0.0585 | 2.23 / 0.52 | +0.00163 |
-| WFI09 | 25,231 | 0.012 | 3.29 | 3.46 / 3.38 | +0.0516 | 0.71 / 0.50 | +0.00132 |
-| WFI10 | 35,521 | 2.673 | 3.41 | 4.60 / 4.51 | +0.0398 | 0.67 / 0.48 | +0.00198 |
-| WFI11 | 32,878 | 1.264 | 3.35 | 3.89 / 3.89 | +0.0471 | 0.78 / 0.51 | +0.00140 |
-| WFI12 | 35,620 | 0.033 | 3.21 | 3.37 / 3.38 | +0.0560 | 0.83 / 0.53 | +0.00122 |
-| WFI13 | 32,993 | 1.263 | 3.36 | 3.69 / 3.61 | +0.0414 | 1.29 / 0.55 | +0.00229 |
-| WFI14 | 33,426 | 0.052 | 3.37 | 3.81 / 3.58 | +0.0526 | 0.79 / 0.58 | +0.00189 |
-| WFI15 | 34,701 | 0.019 | 3.37 | 3.52 / 3.45 | +0.0396 | 0.65 / 0.51 | +0.00120 |
-| WFI16 | 35,426 | 0.013 | 3.27 | 3.46 / 3.33 | +0.0574 | 0.70 / 0.55 | +0.00130 |
-| WFI17 | 31,391 | 0.765 | 3.25 | 3.50 / 3.46 | +0.0523 | 0.73 / 0.46 | +0.00116 |
-| WFI18 | 28,505 | 0.045 | 3.28 | 3.70 / 3.52 | +0.0811 | 1.45 / 0.97 | +0.00108 |
+| WFI01 | 54,505 | 3.670 | 3.15 | 5.28 / 5.14 | +0.0533 | 0.77 / 0.53 | +0.00147 |
+| WFI02 | 58,108 | 3.079 | 3.02 | 4.59 / 4.51 | +0.0421 | 0.79 / 0.57 | +0.00221 |
+| WFI03 | 58,215 | 1.111 | 3.06 | 3.46 / 3.36 | +0.0651 | 0.70 / 0.49 | +0.00094 |
+| WFI04 | 65,634 | 1.804 | 3.05 | 3.75 / 3.72 | +0.0597 | 0.94 / 0.73 | +0.00136 |
+| WFI05 | 60,595 | 1.484 | 3.05 | 3.62 / 3.52 | +0.0521 | 0.75 / 0.51 | +0.00098 |
+| WFI06 | 60,505 | 1.211 | 3.07 | 3.42 / 3.27 | +0.0980 | 0.87 / 0.63 | +0.00060 |
+| WFI07 | 46,737 | 0.008 | 3.09 | 3.25 / 3.20 | +0.0636 | 0.71 / 0.46 | +0.00099 |
+| WFI08 | 54,729 | 0.779 | 3.10 | 3.29 / 3.21 | +0.0666 | 2.23 / 0.53 | +0.00109 |
+| WFI09 | 54,286 | 0.784 | 3.13 | 3.31 / 3.25 | +0.0529 | 0.73 / 0.51 | +0.00079 |
+| WFI10 | 51,780 | 3.980 | 3.19 | 5.36 / 5.31 | +0.0255 | 0.67 / 0.47 | +0.00197 |
+| WFI11 | 54,509 | 2.624 | 3.05 | 4.31 / 4.25 | +0.0418 | 0.79 / 0.50 | +0.00130 |
+| WFI12 | 64,470 | 1.287 | 2.92 | 3.32 / 3.29 | +0.0564 | 0.84 / 0.54 | +0.00074 |
+| WFI13 | 49,968 | 2.404 | 3.20 | 4.21 / 4.18 | +0.0350 | 1.30 / 0.55 | +0.00219 |
+| WFI14 | 51,400 | 1.445 | 3.09 | 3.63 / 3.54 | +0.0558 | 0.80 / 0.58 | +0.00163 |
+| WFI15 | 54,534 | 0.854 | 3.12 | 3.39 / 3.38 | +0.0560 | 0.67 / 0.52 | +0.00074 |
+| WFI16 | 50,956 | 0.869 | 3.17 | 3.36 / 3.30 | +0.0592 | 0.71 / 0.55 | +0.00093 |
+| WFI17 | 51,923 | 1.387 | 3.07 | 3.72 / 3.56 | +0.0808 | 0.76 / 0.50 | +0.00055 |
+| WFI18 | 45,757 | 1.421 | 3.08 | 3.85 / 3.59 | +0.1272 | 1.47 / 0.99 | +0.00035 |
 
 ```{=latex}
 \endgroup
@@ -1839,24 +1866,24 @@ across 237,824 groups per detector).
 
 | Detector | Seg 1 (nm/day) | Seg 2 (nm/day) | Seg 3 (nm/day) | Seg 4 (nm/day) | Seg 3 $\to$ Seg 4 reduction |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| WFI01 | 10.77 | 9.80 | 9.10 | 6.27 | 31.1% |
-| WFI02 | 10.55 | 9.51 | 8.39 | 5.60 | 33.2% |
-| WFI03 | 9.22 | 8.36 | 7.20 | 4.92 | 31.6% |
-| WFI04 | 10.76 | 9.69 | 8.41 | 5.76 | 31.6% |
-| WFI05 | 10.29 | 9.34 | 8.14 | 5.55 | 31.8% |
-| WFI06 | 9.17 | 8.32 | 7.13 | 4.90 | 31.3% |
-| WFI07 | 9.97 | 9.18 | 8.27 | 5.74 | 30.5% |
-| WFI08 | 9.87 | 9.05 | 8.10 | 5.55 | 31.4% |
-| WFI09 | 9.22 | 8.42 | 7.29 | 4.98 | 31.7% |
-| WFI10 | 10.90 | 9.89 | 8.88 | 6.14 | 30.8% |
-| WFI11 | 10.50 | 9.49 | 8.15 | 5.63 | 31.0% |
-| WFI12 | 9.10 | 8.22 | 7.01 | 4.92 | 29.8% |
+| WFI01 | 10.77 | 9.80 | 9.10 | 6.28 | 31.1% |
+| WFI02 | 10.56 | 9.51 | 8.39 | 5.60 | 33.2% |
+| WFI03 | 9.22 | 8.36 | 7.21 | 4.92 | 31.7% |
+| WFI04 | 10.77 | 9.69 | 8.41 | 5.76 | 31.5% |
+| WFI05 | 10.30 | 9.34 | 8.13 | 5.55 | 31.7% |
+| WFI06 | 9.17 | 8.32 | 7.14 | 4.90 | 31.4% |
+| WFI07 | 9.98 | 9.18 | 8.25 | 5.73 | 30.5% |
+| WFI08 | 9.87 | 9.05 | 8.07 | 5.54 | 31.4% |
+| WFI09 | 9.22 | 8.42 | 7.30 | 4.98 | 31.8% |
+| WFI10 | 10.90 | 9.89 | 8.87 | 6.14 | 30.8% |
+| WFI11 | 10.51 | 9.49 | 8.15 | 5.63 | 30.9% |
+| WFI12 | 9.11 | 8.22 | 7.02 | 4.93 | 29.8% |
 | WFI13 | 10.83 | 9.81 | 8.61 | 5.81 | 32.6% |
-| WFI14 | 10.36 | 9.40 | 8.25 | 5.55 | 32.8% |
-| WFI15 | 9.30 | 8.42 | 7.21 | 5.04 | 30.1% |
-| WFI16 | 10.13 | 9.15 | 8.07 | 5.54 | 31.3% |
-| WFI17 | 9.99 | 9.07 | 8.06 | 5.63 | 30.1% |
-| WFI18 | 9.24 | 8.49 | 7.89 | 5.51 | 30.1% |
+| WFI14 | 10.37 | 9.40 | 8.24 | 5.55 | 32.7% |
+| WFI15 | 9.30 | 8.43 | 7.23 | 5.05 | 30.1% |
+| WFI16 | 10.13 | 9.16 | 8.06 | 5.54 | 31.2% |
+| WFI17 | 9.98 | 9.07 | 8.06 | 5.62 | 30.2% |
+| WFI18 | 9.24 | 8.47 | 7.87 | 5.50 | 30.1% |
 | **Array mean** | **10.01** | **9.09** | **8.01** | **5.50** | **31.3%** |
 
 ```{=latex}
@@ -1869,7 +1896,7 @@ joint model.** Each entry is the mean of the 256 tile-wise thickness slopes
 between the first and last RCS nodes of that segment (durations 11.3, 24.7,
 29.0, and 15.5 days for Segments 1--4, respectively). The rightmost column
 reports the fractional reduction from Segment 3 to Segment 4 (median 31.3%,
-range 29.8%--33.2%; Spearman rank correlation $\rho=0.92$ between Segment 3 and
+range 29.8%--33.2%; Spearman rank correlation $\rho=0.94$ between Segment 3 and
 Segment 4 detector rates). The array-mean row averages the 18 detector means
 and reports the fractional reduction between the Segment 3 and Segment 4 array
 means.
