@@ -35,37 +35,30 @@ $^{9}$Lawrence Livermore National Laboratory, Livermore, CA 94550, USA\\
 $^{10}$Department of Physics and Astronomy, Louisiana State University, Baton Rouge, LA 70803, USA
 \end{center}
 
-**Abstract.** Water ice deposited on the Nancy Grace Roman Space Telescope's
-Wide Field Instrument (WFI) detectors alters their wavelength-dependent response
-through thin-film interference. We combine high-cadence Relative Calibration
-System (RCS) flat fields in six LED bands (624--1670 nm) with multi-epoch stellar
-photometry in eight broad filters (470--2335 nm). A thin-film optical model
-infers spatially resolved ice thickness from the flats, and joint fitting with
-stellar photometry refines the histories and detector response between and
-beyond the LED bands. Across 12 September--14 December 2026 (four intervals
-separated by two brief decontaminations and an extended dryout, allowing residual
-ice after each reset), mean deposition declined from 10.0 to 9.1 and
-8.0 nm/day, reaching 314.3 nm in WFI01 (above the 300 nm limit for
-fixed $n_{\mathrm{ice}}=1.25$) before the dryout. Afterward, the mean rate fell
-31% to 5.5 nm/day (4.9--6.3 nm/day across detectors), scaling down nearly
-uniformly across the focal plane, consistent with substantial depletion of a
-local volatile reservoir. Conditional on adopted nuisance corrections, the
-RCS-only model (including its fitted reset-grey offsets) lowers stellar residual
-scatter in all 144 detector/filter combinations across 28 September--6 December
-2026 (median reductions up to 77.1% in F129 and 74.4% in F087); joint fitting
-yields the largest further gains in F213 (19.9%) and F062 (10.9%) while changing
-the inferred pre-dryout ice thickness by a median absolute difference of only
-0.99 nm across tiles. Sensitivity tests show that deposition rates and the 31%
-post-dryout fractional reduction are tightly constrained across prior, optical,
-and refractive-index variations, whereas absolute ice thickness is more weakly
-constrained—carrying a ~10--15 nm zero-point uncertainty from degeneracies
-between the detector optical stack and total thickness (conditioned on the
-initial-thickness prior), in addition to inverse scaling with the fixed
-$n_{\mathrm{ice}}$. For the Galactic Bulge Time-Domain Survey (GBTDS), avoiding mid-season
-decontaminations across 70.5-day seasons (~4.3 nm/day) still requires a further
-~30% drop on the fastest detectors, and blended microlensing targets benefit
-from composite-SED ice modeling. Slitless-prism spectroscopy can independently
-test the reconstruction.
+**Abstract.** Water ice on the Nancy Grace Roman Space Telescope's Wide Field
+Instrument (WFI) detectors alters their spectral response via thin-film
+interference. We combine Relative Calibration System (RCS) flat fields in six
+LED bands (624--1670 nm) with multi-epoch stellar photometry in eight filters
+(470--2335 nm). A thin-film optical model infers spatially resolved ice
+histories from the flats, and joint fitting with stellar photometry refines the
+histories and detector response between and beyond the LED bands. Across
+12 September--14 December 2026 (separated by two brief decontaminations and an
+extended dryout), mean deposition declined from 10.0 to 9.1 and 8.0 nm/day,
+reaching 314.3 nm in WFI01 (above 300 nm for fixed $n_{\mathrm{ice}}=1.25$)
+before the dryout. Afterward, the mean rate fell 31% to 5.5 nm/day
+(4.9--6.3 nm/day across detectors) nearly uniformly across the focal plane,
+consistent with local volatile-reservoir depletion. Conditional on adopted
+nuisance corrections, the RCS-only model (with fitted reset-grey offsets) lowers
+stellar residual scatter in all 144 detector/filter combinations (median
+reductions up to 77.1% in F129 and 74.4% in F087); joint fitting improves F213
+(19.9%) and F062 (10.9%) most while shifting pre-dryout thicknesses by a median
+of only 0.99 nm. Deposition rates and the 31% post-dryout drop are tightly
+constrained, whereas absolute thickness carries a ~10--15 nm zero-point
+uncertainty from optics--thickness degeneracies and the initial-thickness prior
+(plus inverse $n_{\mathrm{ice}}$ scaling). Avoiding mid-season decontaminations
+over 70.5-day Galactic Bulge Time-Domain Survey seasons (~4.3 nm/day) still
+requires a further ~30% rate drop on the fastest detectors; slitless-prism
+spectroscopy can independently test the reconstruction.
 
 ## 1. Introduction
 
