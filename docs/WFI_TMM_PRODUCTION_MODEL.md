@@ -1569,14 +1569,22 @@ estimated ~10--15 nm systematic floor (combined with the $\pm 4\%$ refractive-in
 scale), whereas the inferred deposition rates and post-dryout fractional
 reduction are robust across prior, optical, and refractive-index variations.
 
-\needspace{14\baselineskip}
+\needspace{16\baselineskip}
 
-| Sensitivity component | Test basis | Effect on thickness | Effect on deposition rate | Effect on post-Decon4 fractional drop |
+```{=latex}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.5pt}\setlength{\extrarowheight}{6pt}\renewcommand{\arraystretch}{1.0}
+```
+
+| Sensitivity component | Test basis | Effect on thickness | Effect on rate | Post-Decon4 drop |
 | --- | --- | --- | --- | --- |
-| Fixed-optics RCS nuisance marginalization | WFI02 tile 135 Laplace (LED + grey offsets) | 0.4--1.8 nm ($1\sigma$ on $d_0$; $|\rho|\le 0.14$) | 0.03--0.18 nm/day ($1\sigma$) | $<1$ pp |
-| Stage 1 $\to$ Stage 2 spectral refinement | All 4,608 tiles (Table 6) | 0.8--2.9 nm medians (0.99 nm median tile shift at pre-Decon4) | $\le 0.12$ nm/day | 29.0% $\to$ 31.3% |
-| Initial/reset prior & optical-stack phase | WFI02 tile 135 full-TMM (10 nm $\to$ 1 nm prior) | $-9.2$ to $-13.5$ nm common shift (peak $-11.7$ nm) | $\le 0.31$ nm/day ($-0.04$ to $+0.31$) | 29.0% $\to$ 30.8% (tile 135) |
-| Assumed ice refractive index | Analytic optical-path scaling ($\pm 4\%$ around $n_{\mathrm{ice}}=1.25$) | $\pm 4\%$ ($\approx\pm 12$ nm at 300 nm) | $\pm 4\%$ ($\pm 0.22$--0.40 nm/day) | Invariant (0 pp) |
+| Fixed-optics RCS nuisances | WFI02 tile 135 Laplace (LED + grey) | 0.4--1.8 nm ($1\sigma$ on $d_0$; $|\rho|\le 0.14$) | 0.03--0.18 nm/day ($1\sigma$) | $<1$ pp |
+| Stage 1 $\to$ Stage 2 refinement | All 4,608 tiles (Table 6) | 0.8--2.9 nm medians (0.99 nm med. at peak) | $\le 0.12$ nm/day | 29.0% $\to$ 31.3% |
+| Thickness prior & stack phase | WFI02 tile 135 full-TMM (10 $\to$ 1 nm) | $-9.2$ to $-13.5$ nm shift (peak $-11.7$ nm) | $\le 0.31$ nm/day ($-0.04$ to $+0.31$) | 29.0% $\to$ 30.8% (tile 135) |
+| Fixed ice refractive index | Optical-path scaling ($\pm 4\%$ on $n_{\mathrm{ice}}=1.25$) | $\pm 4\%$ ($\approx\pm 12$ nm at 300 nm) | $\pm 4\%$ ($\pm 0.22$--0.40 nm/day) | Invariant (0 pp) |
+
+```{=latex}
+\endgroup
+```
 
 **Table 10. Sensitivity decomposition for inferred ice thicknesses, deposition
 rates, and the post-Decon4 fractional rate reduction.** The first row reports
