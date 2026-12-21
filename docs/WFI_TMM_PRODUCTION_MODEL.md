@@ -1569,6 +1569,12 @@ these diagnostics show that the absolute thickness zero point carries an
 estimated ~10--15 nm systematic floor (combined with the $\pm 4\%$ refractive-index
 scale), whereas the inferred deposition rates and post-dryout fractional
 reduction are robust across prior, optical, and refractive-index variations.
+Operationally, a uniform ~12 nm downward zero-point shift of the magnitude seen
+in the 1 nm prior test would reduce the pre-Decon4 focal-plane maximum from
+14.3 nm above the 300 nm limit (314.3 nm) to roughly 2 nm above it (~302 nm),
+substantially reducing the number of tiles exceeding the nominal threshold;
+absolute threshold-crossing counts therefore remain sensitive to the adopted
+initial-thickness prior.
 
 \needspace{16\baselineskip}
 
@@ -1719,7 +1725,13 @@ commissioning rates (segment averages of 8.0--10.0 nm/day; Table 5), the
 thickest detectors would cross the 300 nm operational limit roughly halfway
 through a 70.5-day season—consistent with the fitted thicknesses exceeding the
 nominal limit on parts of the focal plane by 18 November, 29 days after
-Decon3—requiring at least one mid-season decontamination event.
+Decon3—requiring at least one mid-season decontamination event. Because the
+absolute thickness zero point carries a ~10--15 nm prior and optical-stack
+sensitivity (Section 6.5, Table 10)—enough to move the pre-Decon4 maximum from
+~14 nm to only ~2 nm above 300 nm—operational decontamination triggers near the
+300 nm threshold should incorporate this ~10--15 nm (roughly 2--3 days at
+post-dryout rates) zero-point margin alongside the inverse-$n_{\mathrm{ice}}$
+scaling.
 
 The extended Decon4 dryout substantially improves this outlook. Following the
 extended Decon4 dryout, the array-mean deposition rate was 31% lower than in
@@ -1759,15 +1771,21 @@ LED bands. The commissioning results have five main implications:
 1. **Spatially varying deposition, operational margin, and the extended dryout.**
    Before Decon4, segment-average deposition declined gradually from 10.0 to
    9.1 and 8.0 nm/day (Table 5), reaching a pre-dryout maximum of 314.3 nm on
-   WFI01 (with 751 of 4,608 tiles across 9 upper/central detectors above the
-   nominal 300 nm limit for fixed $n_{\mathrm{ice}}=1.25$) after a median
-   post-Decon3 starting thickness of 49.6 nm. Following the extended Decon4
-   dryout, the mean rate fell 31% to 5.5 nm/day (4.9--6.3 nm/day), scaling down
-   by 30%--33% across all 18 detectors while preserving the focal-plane spatial
-   hierarchy (Spearman $\rho=0.94$)—behavior consistent with a substantial
-   reduction in volatile supply under broadly unchanged transport geometry
-   (Section 7.1). The RCS-only and joint ice histories agree closely across all
-   4,608 tiles (Table 6).
+   WFI01 (751 of 4,608 tiles across 9 upper/central detectors above the nominal
+   300 nm limit for fixed $n_{\mathrm{ice}}=1.25$) after a median post-Decon3
+   starting thickness of 49.6 nm. Because the absolute thickness zero point
+   carries a ~10--15 nm sensitivity to the initial-thickness prior and
+   optical-stack phase degeneracy (Section 6.5, Table 10)—enough to reduce that
+   pre-dryout peak from ~14 nm to only ~2 nm above 300 nm under a 1 nm
+   prior—operational decontamination triggers near 300 nm must account for this
+   zero-point margin. By contrast, the inferred deposition rates and the 31%
+   post-Decon4 drop (to 5.5 nm/day; 4.9--6.3 nm/day across detectors, scaling
+   down by 30%--33% across all 18 detectors while preserving the spatial
+   hierarchy, Spearman $\rho=0.94$) are robust across prior, optical, and
+   refractive-index variations and are consistent with a substantial reduction
+   in volatile supply under broadly unchanged transport geometry (Section 7.1).
+   The RCS-only and joint ice histories agree closely across all 4,608 tiles
+   (Table 6).
 2. **External validation of the RCS-derived response model.** Conditional on the adopted
    photometric nuisance corrections (roll adjustments and profiled star/filter
    baselines), the RCS-only optical model—carrying forward both its
