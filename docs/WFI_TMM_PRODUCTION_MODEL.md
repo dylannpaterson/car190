@@ -57,7 +57,7 @@ initial-thickness prior (plus inverse $n_{\mathrm{ice}}$ scaling). Avoiding
 mid-season decontaminations over 70.5-day Galactic Bulge Time-Domain Survey
 seasons (~4.3 nm/day) still requires a further ~30% drop on the fastest
 detectors, and blended microlensing targets benefit from composite-SED ice
-modeling; slitless-prism spectroscopy can independently test this
+modeling. Slitless-prism spectroscopy can independently test this
 reconstruction.
 
 ## 1. Introduction
