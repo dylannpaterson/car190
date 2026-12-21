@@ -41,24 +41,24 @@ interference. We combine Relative Calibration System (RCS) flat fields in six
 LED bands (624--1670 nm) with multi-epoch stellar photometry in eight filters
 (470--2335 nm). A thin-film optical model infers spatially resolved ice
 histories from the flats, and joint fitting with stars refines the histories and
-response between and beyond the LED bands. Across 12 September--14 December 2026
+response across and beyond the LED bands. Across 12 September--14 December 2026
 (separated by two brief decontaminations and an extended dryout), mean
 deposition fell from 10.0 to 9.1 and 8.0 nm/day, reaching 314.3 nm in WFI01
 (above 300 nm for fixed $n_{\mathrm{ice}}=1.25$) before the dryout. Afterward,
-the mean rate dropped 31% to 5.5 nm/day (4.9--6.3 nm/day across detectors)
-nearly uniformly across the focal plane, consistent with local
-volatile-reservoir depletion. Conditional on adopted nuisance corrections, the
-RCS-only model (with fitted reset-grey offsets) lowers stellar residual scatter
-in all 144 detector/filter combinations (median reductions up to 77.1% in F129
-and 74.4% in F087); joint fitting improves F213 (19.9%) and F062 (10.9%) most
-while shifting pre-dryout thicknesses by a median of 0.99 nm. Deposition rates
-and the 31% drop are tightly constrained, whereas absolute thickness carries a
+the mean rate dropped 31% to 5.5 nm/day (4.9--6.3 nm/day) nearly uniformly
+across detectors, consistent with local volatile-reservoir depletion. Given
+adopted nuisance corrections, the RCS-only model (with reset-grey offsets) lowers stellar residual scatter in all
+144 detector/filter combinations (median reductions up to 77.1% in F129 and
+74.4% in F087); joint fitting improves F213 (19.9%) and F062 (10.9%) most while
+shifting pre-dryout thicknesses by a median of 0.99 nm. Deposition rates and the
+31% drop are tightly constrained, whereas absolute thickness carries a
 ~10--15 nm zero-point uncertainty from optics--thickness degeneracies and the
 initial-thickness prior (plus inverse $n_{\mathrm{ice}}$ scaling). Avoiding
 mid-season decontaminations over 70.5-day Galactic Bulge Time-Domain Survey
-seasons (~4.3 nm/day) still requires a further ~30% rate drop on the fastest
+seasons (~4.3 nm/day) still requires a further ~30% drop on the fastest
 detectors, and blended microlensing targets benefit from composite-SED ice
-modeling. Slitless-prism spectroscopy can independently test the reconstruction.
+modeling; slitless-prism spectroscopy can independently test this
+reconstruction.
 
 ## 1. Introduction
 
