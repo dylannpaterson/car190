@@ -1624,8 +1624,10 @@ model—avoids this bias.
 
 On the CAR201 field, matched stars observed in a single roll across Decon4
 (15 November--6 December) show full-width-at-half-maximum (FWHM) changes below
-0.004 pixels in F087, F146, and F213 as the modeled ice thickness spanned
-~17--274 nm. Larger PSF changes earlier in commissioning coincide with
+0.004 pixels in F087, F146, and F213 as the focal-plane median modeled ice
+thickness dropped from 263--286 nm before Decon4 (15--18 November) to 31--65 nm
+afterward (30 November--6 December, following 20.5 nm at the first post-dryout
+RCS observation on 28 November). Larger PSF changes earlier in commissioning coincide with
 focus-mechanism adjustments in early October and during the late
 October--early November thermal experiments, a guiding-jitter excursion, and
 unguided exposures; across the 18 detectors, their correlation with modeled ice
