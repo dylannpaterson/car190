@@ -1622,6 +1622,16 @@ ice transmission separately to the magnified and unmagnified spectral
 components—or incorporating it directly into the microlensing forward
 model—avoids this bias.
 
+On the CAR201 field, matched stars observed in a single roll across Decon4
+(15 November--6 December) show full-width-at-half-maximum (FWHM) changes below
+0.004 pixels in F087, F146, and F213 as the modeled ice thickness spanned
+~17--274 nm. Larger PSF changes earlier in commissioning coincide with
+focus-mechanism adjustments in early October and during the late
+October--early November thermal experiments, a guiding-jitter excursion, and
+unguided exposures; across the 18 detectors, their correlation with modeled ice
+thickness is positive but not significant at $p < 0.01$ (Spearman
+$\rho = 0.3$--$0.57$).
+
 ### 7.3 Mid-Season Decontamination Scheduling and Survey Yields
 
 The measured commissioning deposition rates also place tight constraints on
@@ -1720,11 +1730,13 @@ LED bands. The commissioning results have five main implications:
    or joint ice modeling.
 5. **Limitations and independent validation.** Stellar predictions use
    posterior-median SEDs without propagating the full spectral-parameter
-   covariance, and the remaining millimagnitude residuals are not calibrated
-   prediction intervals. CAR192 (Program 1042) WFI slitless prism
-   spectrophotometry, covering roughly 750--1800 nm, is a natural held-out test
-   of the inter-LED spectral modulation and reconstructed ice histories when
-   those data are reduced; it does not enter the fits presented here.
+   covariance, the remaining millimagnitude residuals are not calibrated
+   prediction intervals, and the CAR201 PSF-stability check in Section 7.2
+   relies on a post-hoc single-roll window across Decon4 rather than an
+   uncontaminated full-commissioning trend. CAR192 (Program 1042) WFI slitless
+   prism spectrophotometry, covering roughly 750--1800 nm, is a natural held-out
+   test of the inter-LED spectral modulation and reconstructed ice histories
+   when those data are reduced; it does not enter the fits presented here.
 
 ## Data Availability
 
