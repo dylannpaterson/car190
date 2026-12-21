@@ -50,12 +50,13 @@ across detectors, consistent with local volatile-reservoir depletion. Given
 adopted nuisance corrections, the RCS-only model (with reset-grey offsets) lowers stellar residual scatter in all
 144 detector/filter combinations (median reductions up to 77.1% in F129 and
 74.4% in F087); joint fitting improves F213 (19.9%) and F062 (10.9%) most while
-shifting pre-dryout thicknesses by a median of 0.99 nm. Deposition rates and the
-31% drop are tightly constrained, whereas absolute thickness carries a
-~10--15 nm zero-point uncertainty from optics--thickness degeneracies and the
+shifting pre-dryout thicknesses by a median of 0.99 nm. Segment-average
+deposition rates and the 31% drop are robust across sensitivity tests,
+whereas a representative-tile test indicates ~10--15 nm absolute-thickness
+zero-point sensitivity from optics--thickness degeneracies and the
 initial-thickness prior (plus inverse $n_{\mathrm{ice}}$ scaling). Avoiding
 mid-season decontaminations over 70.5-day Galactic Bulge Time-Domain Survey
-seasons (~4.3 nm/day) still requires a further ~30% drop on the fastest
+seasons (~4.3 nm/day) still requires another ~30% drop on the fastest
 detectors, and blended microlensing targets benefit from composite-SED ice
 modeling. Slitless-prism spectroscopy can independently test this
 reconstruction.
@@ -1099,9 +1100,9 @@ We illustrate the model in detail with detector WFI02 and representative tile
 135, then summarize performance across all 18 WFI detectors in Appendix A. On
 WFI02, the joint fit improves agreement with RCS and reduces CAR201
 residual scatter, most strongly in F213 and F062. Across the 18 detectors, WFI02's mean CAR201 log-likelihood gain per
-measurement lies below the array median (ranking 14th of 18; its total CAR201
-gain ranks 12th of 18), whereas its mean RCS log-likelihood gain per group is
-the largest of all 18 detectors (1.72 times the median; Appendix A).
+measurement and total CAR201 gain both lie below the array median (ranking 15th
+of 18), whereas its mean RCS log-likelihood gain per group is the largest of all
+18 detectors (2.24 times the median; Appendix A).
 
 All comparisons below are in-sample with respect to at least one fit: RCS
 measurements enter both fits, and CAR201 measurements enter the joint fit. The
@@ -1401,7 +1402,7 @@ Decon2, Decon3, and the post-Decon4 segment start; dashed lines mark spacecraft
 roll transitions on 18 October and 11 November. Between visits, curves use a
 0.25-day grid and nearest available tile assignment, splitting at resets and
 omitting the unobserved extended Decon4 dryout gap (9.8 days). CAR201 visits
-continue through 6 December 2026, validating both the pre-Decon4 peak and
+continue through 6 December 2026, sampling both the pre-Decon4 peak and
 post-dryout recovery; model curves continue to 14 December.
 
 The wide F062 model band is driven primarily by stellar SED diversity rather
@@ -1546,9 +1547,12 @@ $|\rho|\le 0.14$) and segment-average rates (0.03--0.18 nm/day). Second, across 
 adding the Stage 2 spectral modulation and CAR201 photometry shifts
 starting/final thickness medians by 0.8--2.9 nm and segment-average rates by at
 most 0.12 nm/day (Table 6). Third, refitting WFI02 tile 135 from scratch in
-Stage 1 after lowering all four lognormal initial/reset thickness prior medians
-by an order of magnitude (from 10 nm to 1 nm, keeping $\sigma_{\ln d}=1.5$)
-shifts every segment's starting thickness downward coherently by 9.2--13.5 nm
+Stage 1 after lowering the broad lognormal initial/reset thickness prior medians
+(Segments 1, 2, and 4, as well as the preliminary constant-rate warm-up) by an
+order of magnitude (from 10 nm to 1 nm, keeping $\sigma_{\ln d}=1.5$) and
+regenerating the warm-up-centered post-Decon3 anchor ($\sigma_{\ln d}=0.10$,
+shifting from 60.3 to 51.6 nm) before the deterministic MAP fit shifts every
+segment's starting thickness downward coherently by 9.2--13.5 nm
 (Segment 1: $15.8\to 2.4$ nm; Segment 2: $11.7\to 0.9$ nm; Segment 3:
 $50.3\to 41.2$ nm; Segment 4: $17.2\to 5.1$ nm; pre-Decon4 peak
 $287.4\to 275.8$ nm) at comparable RCS residual RMS (0.83 versus 0.91 millilog),
@@ -1560,21 +1564,23 @@ common zero-point shift reflects a genuine Stage 1 degeneracy between the
 absolute starting thickness and the fitted optical-stack phase, whereas
 deposition rates, inter-segment differences (including the ~35--39 nm
 post-Decon3 residual jump), and fractional rate changes remain tightly
-constrained. Fourth, a $\pm 4\%$ uncertainty in the assumed water-ice
-refractive index ($n_{\mathrm{ice}}=1.25$; Section 3.1) scales all physical
-thicknesses and deposition rates multiplicatively by $\pm 4\%$
+constrained. Fourth, a $\pm 4\%$ shift in the fixed water-ice
+refractive index ($n_{\mathrm{ice}}=1.25$; Section 3.1) scales physical
+thicknesses and deposition rates approximately inversely by $\mp 4\%$
 ($\approx\pm 12$ nm at 300 nm) while leaving the 31% post-Decon4 fractional
-reduction and focal-plane spatial rank ordering strictly invariant. Together,
-these diagnostics show that the absolute thickness zero point carries an
-estimated ~10--15 nm systematic floor (combined with the $\pm 4\%$ refractive-index
-scale), whereas the inferred deposition rates and post-dryout fractional
-reduction are robust across prior, optical, and refractive-index variations.
-Operationally, a uniform ~12 nm downward zero-point shift of the magnitude seen
-in the 1 nm prior test would reduce the pre-Decon4 focal-plane maximum from
-14.3 nm above the 300 nm limit (314.3 nm) to roughly 2 nm above it (~302 nm),
-substantially reducing the number of tiles exceeding the nominal threshold;
-absolute threshold-crossing counts therefore remain sensitive to the adopted
-initial-thickness prior.
+reduction and focal-plane spatial rank ordering invariant under that common
+inverse-index rescaling (neglecting secondary changes in the interface
+reflection coefficients of Eq. 16). Together,
+these diagnostics indicate an estimated ~10--15 nm absolute-thickness zero-point
+sensitivity on the representative tile (combined with the $\pm 4\%$
+refractive-index scaling), whereas the inferred segment-average deposition rates
+and post-dryout fractional reduction remain robust across the prior, optical,
+and refractive-index variations considered. Operationally, an illustrative
+uniform ~12 nm downward zero-point shift of the magnitude seen on WFI02 tile 135
+would reduce the pre-Decon4 focal-plane maximum from 14.3 nm above the 300 nm
+limit (314.3 nm) to roughly 2 nm above it (~302 nm), substantially reducing the
+number of tiles exceeding the nominal threshold; absolute threshold-crossing
+counts therefore remain sensitive to the adopted initial-thickness prior.
 
 \needspace{16\baselineskip}
 
@@ -1599,9 +1605,9 @@ local Laplace $1\sigma$ widths from the empirical residual RMS (lower bound) to
 the conservative $\sigma_{\log}=0.005$ scale (upper bound) under fixed Stage 1
 optics; the second summarizes full-array Stage 1 versus Stage 2 shifts (Table 6);
 the third compares full-TMM Stage 1 refits of WFI02 tile 135 with 10 nm versus
-1 nm lognormal prior medians on all four segments; and the fourth gives the
-analytic inverse-$n_{\mathrm{ice}}$ scaling. Entries in percentage points are
-denoted pp.
+1 nm broad lognormal prior medians (and regenerated warm-up post-Decon3 anchor);
+and the fourth gives the analytic inverse-$n_{\mathrm{ice}}$ scaling. Entries
+in percentage points are denoted pp.
 
 ## 7. Discussion
 
@@ -1695,6 +1701,8 @@ ice transmission separately to the magnified and unmagnified spectral
 components—or incorporating it directly into the microlensing forward
 model—avoids this bias.
 
+In addition to chromatic throughput variations, ice accumulation could affect
+crowded-field photometry through changes in the detector point-spread function.
 On the CAR201 field, matched stars observed in a single roll across Decon4
 (15 November--6 December) show full-width-at-half-maximum (FWHM) changes below
 0.004 pixels in F087, F146, and F213 as the focal-plane median modeled ice
@@ -1725,13 +1733,13 @@ commissioning rates (segment averages of 8.0--10.0 nm/day; Table 5), the
 thickest detectors would cross the 300 nm operational limit roughly halfway
 through a 70.5-day season—consistent with the fitted thicknesses exceeding the
 nominal limit on parts of the focal plane by 18 November, 29 days after
-Decon3—requiring at least one mid-season decontamination event. Because the
-absolute thickness zero point carries a ~10--15 nm prior and optical-stack
-sensitivity (Section 6.5, Table 10)—enough to move the pre-Decon4 maximum from
-~14 nm to only ~2 nm above 300 nm—operational decontamination triggers near the
-300 nm threshold should incorporate this ~10--15 nm (roughly 2--3 days at
-post-dryout rates) zero-point margin alongside the inverse-$n_{\mathrm{ice}}$
-scaling.
+Decon3—requiring at least one mid-season decontamination event. Because a representative-tile sensitivity test indicates a ~10--15 nm
+absolute-thickness zero-point sensitivity to the initial-thickness prior and
+optical-stack phase degeneracy (Section 6.5, Table 10)—an illustrative shift
+large enough to move the pre-Decon4 maximum from ~14 nm to only ~2 nm above
+300 nm—operational decontamination triggers near the 300 nm threshold should
+incorporate this ~10--15 nm (roughly 2--3 days at post-dryout rates) zero-point
+margin alongside the inverse-$n_{\mathrm{ice}}$ scaling.
 
 The extended Decon4 dryout substantially improves this outlook. Following the
 extended Decon4 dryout, the array-mean deposition rate was 31% lower than in
@@ -1773,16 +1781,17 @@ LED bands. The commissioning results have five main implications:
    9.1 and 8.0 nm/day (Table 5), reaching a pre-dryout maximum of 314.3 nm on
    WFI01 (751 of 4,608 tiles across 9 upper/central detectors above the nominal
    300 nm limit for fixed $n_{\mathrm{ice}}=1.25$) after a median post-Decon3
-   starting thickness of 49.6 nm. Because the absolute thickness zero point
-   carries a ~10--15 nm sensitivity to the initial-thickness prior and
-   optical-stack phase degeneracy (Section 6.5, Table 10)—enough to reduce that
+   starting thickness of 49.6 nm. Because a representative-tile sensitivity test
+   indicates a ~10--15 nm absolute-thickness zero-point sensitivity to the
+   initial-thickness prior and optical-stack phase degeneracy (Section 6.5,
+   Table 10)—an illustrative extrapolation that would reduce the WFI01
    pre-dryout peak from ~14 nm to only ~2 nm above 300 nm under a 1 nm
    prior—operational decontamination triggers near 300 nm must account for this
-   zero-point margin. By contrast, the inferred deposition rates and the 31%
-   post-Decon4 drop (to 5.5 nm/day; 4.9--6.3 nm/day across detectors, scaling
-   down by 30%--33% across all 18 detectors while preserving the spatial
-   hierarchy, Spearman $\rho=0.94$) are robust across prior, optical, and
-   refractive-index variations and are consistent with a substantial reduction
+   zero-point margin. By contrast, the inferred segment-average deposition rates
+   and the 31% post-Decon4 drop (to 5.5 nm/day; 4.9--6.3 nm/day across
+   detectors, scaling down by 30%--33% across all 18 detectors while preserving
+   the spatial hierarchy, Spearman $\rho=0.94$) are robust across the
+   sensitivity tests considered and are consistent with a substantial reduction
    in volatile supply under broadly unchanged transport geometry (Section 7.1).
    The RCS-only and joint ice histories agree closely across all 4,608 tiles
    (Table 6).
@@ -1833,7 +1842,7 @@ LED bands. The commissioning results have five main implications:
 - Detector-specific WFI effective areas: [Roman Space Telescope technical-information repository, revision `14a9b0c98b0da723d0f2e4c6277956183c1fdd06`](https://github.com/RomanSpaceTelescope/roman-technical-information/tree/14a9b0c98b0da723d0f2e4c6277956183c1fdd06).
 - RCS LED spectral-energy distributions: relative output measurements transcribed from the 2024-Oct-25 `sRCS_PersonalityTable.xlsx`, “LED Spectrum” sheet, into the [public Roman WFI technical-information ECSV](https://github.com/RomanSpaceTelescope/roman-technical-information/blob/ff3bcfea58b5693169d7c30fa71dc90fc8346ea3/roman_technical_information/data/WideFieldInstrument/RelativeCalibrationSystem/WFI_RCS_LEDP_spectral_energy_distribution.ecsv) ([data review PR #93](https://github.com/RomanSpaceTelescope/roman-technical-information/pull/93)).
 - Public water-ice optical response model and reader interface: the joint-fit model covering all 18 WFI detectors (version 1.0) is archived on Zenodo ([doi:10.5281/zenodo.25427594](https://doi.org/10.5281/zenodo.25427594)) in two complementary formats: an HDF5 release (`rges_pit_ice_model_v1.h5`) conforming to the `rcs_response_model/1` schema for drop-in use with the public Python interface maintained in the [Roman WFI throughput repository](https://github.com/RomanSpaceTelescope/roman-wfi-throughput), and a full per-tile archive (`rges_pit_ice_model_v1_full_tiles.npz`) preserving the exact independent per-tile ice histories and per-tile rank-16 spectral response tables analyzed in this paper without the schema's rank-one deposition approximation.
-- Modeling code and machine-readable table and figure data: the analysis software and CSV datasets underlying every numerical table (Tables 5--9 and A1--A2) and figure (Figures 1--7 and A1, including the full 144-row detector/filter CAR201 and 108-row detector/LED RCS evaluations) are publicly available in the [project GitHub repository](https://github.com/dylannpaterson/car190) and its [machine-readable data archive](https://github.com/dylannpaterson/car190/tree/main/docs/paper_data). Figure 6 provides only the plotted per-visit summary percentiles and model curves rather than star-by-star CAR201 photometry catalogs.
+- Modeling code and machine-readable table and figure data: the analysis software and CSV datasets underlying the focal-plane and detector summary tables (Tables 5--9 and A1--A2) and figures (Figures 1--7 and A1, including the full 144-row detector/filter CAR201 and 108-row detector/LED RCS evaluations) are publicly available in the [project GitHub repository](https://github.com/dylannpaterson/car190) and its [machine-readable data archive](https://github.com/dylannpaterson/car190/tree/main/docs/paper_data). Figure 6 provides only the plotted per-visit summary percentiles and model curves rather than star-by-star CAR201 photometry catalogs.
 
 ## Acknowledgements
 
