@@ -1184,7 +1184,7 @@ median of 286.4 nm (10th--90th percentile 257.3--304.4 nm) and a maximum of
 751 of 4,608 tiles (16.3%) across 9 upper and central detectors above the
 nominal 300 nm operational limit for fixed $n_{\mathrm{ice}}=1.25$. Because
 these MAP estimates have no calibrated thickness uncertainty (and scale
-inversely with the assumed ice refractive index; Section 3.1), they place the
+inversely with the assumed ice refractive index; Sections 3.1 and 6.5, Table 10), they place the
 upper/central focal plane near or slightly above the operational limit rather
 than establishing a precise tile-level threshold crossing. At the Decon3
 boundary, the fitted starting thickness is 49.6 nm median across 4,608 tiles
@@ -1529,6 +1529,64 @@ fitted Student-$t$ scale is not a residual RMS; estimated from the same
 residuals, it captures unexplained width but cannot distinguish intrinsic
 stellar variability from visit/detector systematics or residual model error,
 and the correspondence with ice thickness is descriptive rather than causal.
+
+### 6.5 Ice-Thickness and Rate Sensitivity Summary
+
+Because the production fits report MAP point estimates without full joint
+posterior sampling, Table 10 decomposes the dominant sensitivity scales
+affecting the inferred ice thicknesses, deposition rates, and post-Decon4
+fractional rate reduction across four distinct tests. First, under fixed Stage 1
+detector optics on representative WFI02 tile 135, a local Laplace
+approximation marginalizing over the six per-LED offsets and three reset-grey
+offsets yields small formal uncertainties on both starting thicknesses
+(0.4--0.8 nm at the empirical residual RMS, or 0.9--1.8 nm at
+$\sigma_{\log}=0.005$, with inter-segment correlations $|\rho|\le 0.14$) and
+segment-average rates (0.03--0.18 nm/day). Second, across all 4,608 tiles,
+adding the Stage 2 spectral modulation and CAR201 photometry shifts
+starting/final thickness medians by 0.8--2.9 nm and segment-average rates by at
+most 0.12 nm/day (Table 6). Third, refitting WFI02 tile 135 from scratch in
+Stage 1 after lowering all four lognormal initial/reset thickness prior medians
+by an order of magnitude (from 10 nm to 1 nm, keeping $\sigma_{\ln d}=1.5$)
+shifts every segment's starting thickness downward coherently by 9.2--13.5 nm
+(Segment 1: $15.8\to 2.4$ nm; Segment 2: $11.7\to 0.9$ nm; Segment 3:
+$50.3\to 41.2$ nm; Segment 4: $17.2\to 5.1$ nm; pre-Decon4 peak
+$287.4\to 275.8$ nm) at comparable RCS residual RMS (0.83 versus 0.91 millilog),
+while changing segment-average rates by at most 0.31 nm/day ($-0.04$, $-0.04$,
+$+0.31$, and $+0.07$ nm/day across Segments 1--4) and shifting the tile's
+post-Decon4 fractional rate drop only from 29.0% to 30.8%. Because the RCS
+measurements are normalized to each LED's first observation, this ~10--13 nm
+common zero-point shift reflects a genuine Stage 1 degeneracy between the
+absolute starting thickness and the fitted optical-stack phase, whereas
+deposition rates, inter-segment differences (including the ~35--39 nm
+post-Decon3 residual jump), and fractional rate changes remain tightly
+constrained. Fourth, a $\pm 4\%$ uncertainty in the assumed water-ice
+refractive index ($n_{\mathrm{ice}}=1.25$; Section 3.1) scales all physical
+thicknesses and deposition rates multiplicatively by $\pm 4\%$
+($\approx\pm 12$ nm at 300 nm) while leaving the 31% post-Decon4 fractional
+reduction and focal-plane spatial rank ordering strictly invariant. Together,
+these diagnostics show that the absolute thickness zero point carries an
+estimated ~10--15 nm systematic floor (combined with the $\pm 4\%$ refractive-index
+scale), whereas the inferred deposition rates and post-dryout fractional
+reduction are robust across prior, optical, and refractive-index variations.
+
+\needspace{14\baselineskip}
+
+| Sensitivity component | Test basis | Effect on thickness | Effect on deposition rate | Effect on post-Decon4 fractional drop |
+| --- | --- | --- | --- | --- |
+| Fixed-optics RCS nuisance marginalization | WFI02 tile 135 Laplace (LED + grey offsets) | 0.4--1.8 nm ($1\sigma$ on $d_0$; $|\rho|\le 0.14$) | 0.03--0.18 nm/day ($1\sigma$) | $<1$ pp |
+| Stage 1 $\to$ Stage 2 spectral refinement | All 4,608 tiles (Table 6) | 0.8--2.9 nm medians (0.99 nm median tile shift at pre-Decon4) | $\le 0.12$ nm/day | 29.0% $\to$ 31.3% |
+| Initial/reset prior & optical-stack phase | WFI02 tile 135 full-TMM (10 nm $\to$ 1 nm prior) | $-9.2$ to $-13.5$ nm common shift (peak $-11.7$ nm) | $\le 0.31$ nm/day ($-0.04$ to $+0.31$) | 29.0% $\to$ 30.8% (tile 135) |
+| Assumed ice refractive index | Analytic optical-path scaling ($\pm 4\%$ around $n_{\mathrm{ice}}=1.25$) | $\pm 4\%$ ($\approx\pm 12$ nm at 300 nm) | $\pm 4\%$ ($\pm 0.22$--0.40 nm/day) | Invariant (0 pp) |
+
+**Table 10. Sensitivity decomposition for inferred ice thicknesses, deposition
+rates, and the post-Decon4 fractional rate reduction.** The first row reports
+local Laplace $1\sigma$ widths from the empirical residual RMS (lower bound) to
+the conservative $\sigma_{\log}=0.005$ scale (upper bound) under fixed Stage 1
+optics; the second summarizes full-array Stage 1 versus Stage 2 shifts (Table 6);
+the third compares full-TMM Stage 1 refits of WFI02 tile 135 with 10 nm versus
+1 nm lognormal prior medians on all four segments; and the fourth gives the
+analytic inverse-$n_{\mathrm{ice}}$ scaling. Entries in percentage points are
+denoted pp.
 
 ## 7. Discussion
 
